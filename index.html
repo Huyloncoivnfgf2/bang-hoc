@@ -3845,9 +3845,17 @@ document.getElementById("addForm").addEventListener("submit", async function (ev
   function fail(msg) { errBox.textContent = msg; errBox.classList.add("show"); }
   errBox.classList.remove("show");
   let topic = document.getElementById("fTopic").value.trim();
-  if (!topic && board === "ex") topic = "Câu sai " + (lessons.length + 1);
-  if (!topic) { fail("Chưa nhập Chủ đề."); return; }
   const subject = document.getElementById("fSubject").value;
+  if (!topic && board === "ex") {
+    let mx = 0;
+    lessons.forEach(function (L) {
+      if ((L.subject || "") !== subject) return;
+      const m = String(L.topic || "").match(/^Câu sai (\d+)$/);
+      if (m) mx = Math.max(mx, +m[1]);
+    });
+    topic = "Câu sai " + (mx + 1);
+  }
+  if (!topic) { fail("Chưa nhập Chủ đề."); return; }
   const grade = document.getElementById("fGrade").value;
   const dateStr = normDMY(document.getElementById("fDate").value);
   if (!validDMY(dateStr)) { fail("Ngày học nhập theo dạng ngày/tháng/năm, ví dụ 25/11/2026."); return; }
