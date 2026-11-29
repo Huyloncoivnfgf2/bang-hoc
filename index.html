@@ -292,10 +292,31 @@
   .pomo-stats{position:absolute; left:22px; bottom:98px; z-index:3; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.55); font-weight:600}
   .pomo-progress{position:absolute; left:0; right:0; bottom:0; height:4px; background:rgba(255,255,255,.12); z-index:3}
   .pomo-progressfill{height:100%; width:100%; background:#A78BFA; transition:width .3s linear}
-  .pomo-musicpanel{position:absolute; left:50%; transform:translateX(-50%); bottom:104px; z-index:4; display:none; background:rgba(15,15,22,.92); border:1px solid rgba(255,255,255,.14); border-radius:16px; padding:14px 16px; backdrop-filter:blur(8px); width:min(340px, calc(100% - 32px))}
+  .pomo-musicpanel{position:absolute; left:50%; transform:translateX(-50%); bottom:104px; z-index:4; display:none; background:rgba(7,6,14,.95); border:1px solid rgba(255,255,255,.12); border-radius:22px; padding:18px; box-shadow:rgba(0,0,0,.5) 0 24px 60px; backdrop-filter:blur(10px); width:min(420px, calc(100% - 24px)); max-height:62vh; overflow-y:auto}
   .pomo-musicpanel.show{display:block}
+  .pomo-seclabel{font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#9CA3AF; font-weight:600; margin-bottom:8px}
+  .pomo-chan{display:flex; align-items:center; gap:12px; width:100%; text-align:left; border:1.5px solid transparent; background:transparent; border-radius:13px; padding:11px 13px; cursor:pointer; color:#fff; font:inherit; transition:background 200ms, border-color 200ms}
+  .pomo-chan:hover{background:rgba(255,255,255,.06)}
+  .pomo-chan.sel{border-color:#A78BFA; background:rgba(167,139,250,.09)}
+  .pomo-chanplay{font-size:15px; width:22px; text-align:center; flex:none}
+  .pomo-channame{font-size:15px; font-weight:600; line-height:1.25}
+  .pomo-chansub{font-size:12.5px; color:#9CA3AF; line-height:1.3}
+  .pomo-chandel{margin-left:auto; border:0; background:transparent; color:#9CA3AF; cursor:pointer; font-size:14px; padding:4px 6px; flex:none}
+  .pomo-linkrow{display:flex; gap:8px}
+  .pomo-linkrow input{flex:1; min-width:0; font:inherit; font-size:14px; padding:12px 14px; border:1px solid rgba(255,255,255,.14); border-radius:13px; background:rgba(255,255,255,.06); color:#fff}
+  .pomo-linkrow input::placeholder{color:#8B8FA3}
+  .pomo-linkadd{border:0; background:#A78BFA; color:#14101F; font-size:19px; font-weight:800; width:48px; border-radius:13px; cursor:pointer; flex:none; transition:background 200ms}
+  .pomo-linkadd:hover{background:#B8A6FF}
+  .pomo-linknote{font-size:12px; color:#8B8FA3; margin:10px 0 0; line-height:1.45}
+  .pomo-volrow{display:flex; gap:10px; align-items:center; margin-top:14px}
+  .pomo-volrow .pomovol{accent-color:#A78BFA}
   .pomo-musicpanel .fchip{background:rgba(255,255,255,.08); color:#fff; border-color:rgba(255,255,255,.22)}
   .pomo-musicpanel .fchip.active{background:#A78BFA; color:#14101F; border-color:#A78BFA}
+  .pomo-scene{font-family:"Space Grotesk","Be Vietnam Pro",system-ui,sans-serif}
+  .pomo-scene button:focus-visible, .pomo-scene input:focus-visible{outline:2px solid #A78BFA; outline-offset:2px}
+  .pomo-barbtn, .pomo-start, .pomotab, .pomo-railbtn{transition:background 200ms, color 200ms, opacity 200ms}
+  .pomo-barbtn:hover{opacity:.75}
+  .pomotab:hover{color:#fff}
   .pomoamb{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
   .pomovol{flex:1}
   .pomo-setpanel{position:absolute; top:64px; right:16px; z-index:4; display:none; background:rgba(15,15,22,.94); border:1px solid rgba(255,255,255,.14); border-radius:16px; padding:16px; width:min(360px, calc(100% - 32px)); backdrop-filter:blur(8px)}
@@ -464,6 +485,7 @@
   .pdfnav{display:flex; align-items:center; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap}
   .pdfnav .btn:disabled{opacity:.45; cursor:default}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="gate">
@@ -676,13 +698,23 @@
         <div class="pomo-quote"><span id="pomoQuote"></span> <button class="pomo-qbtn" id="pomoQuoteBtn" type="button" title="Đổi câu nói">🔄</button></div>
       </div>
       <div class="pomo-musicpanel" id="pomoMusicPanel">
-        <div style="font-weight:700;margin-bottom:8px">🎵 Âm nền</div>
+        <div class="pomo-seclabel">Kênh</div>
+        <div id="pomoChannels"></div>
+        <div class="pomo-seclabel" style="margin-top:14px">Âm nền</div>
         <div class="pomoamb">
           <button class="fchip active" id="pomoAmb-off" type="button">Tắt</button>
           <button class="fchip" id="pomoAmb-rain" type="button">🌧 Mưa</button>
           <button class="fchip" id="pomoAmb-forest" type="button">🌲 Rừng</button>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><span>🔊</span><input class="pomovol" id="pomoVol" type="range" min="0" max="100" aria-label="Âm lượng âm nền"></div>
+        <div class="pomo-seclabel" style="margin-top:14px">Liên kết của bạn</div>
+        <div class="pomo-linkrow">
+          <input id="pomoLinkInput" type="text" placeholder="Dán liên kết YouTube hoặc Spotify" aria-label="Dán liên kết YouTube hoặc Spotify">
+          <button class="pomo-linkadd" id="pomoLinkAdd" type="button" title="Thêm liên kết">＋</button>
+        </div>
+        <div id="pomoLinks"></div>
+        <p class="pomo-linknote">Liên kết được lưu trên thiết bị này. YouTube và Spotify chỉ tải khi bạn phát một liên kết.</p>
+        <div id="pomoSpotifyBox"></div>
+        <div class="pomo-volrow"><span>🔊</span><input class="pomovol" id="pomoVol" type="range" min="0" max="100" aria-label="Âm lượng"></div>
       </div>
       <div class="pomo-setpanel" id="pomoSetPanel">
         <div style="display:flex;justify-content:space-between;align-items:center"><b>⚙️ Cài đặt</b><button class="pomo-qbtn" id="pomoSetClose" type="button">✕</button></div>
@@ -3279,7 +3311,7 @@ function pomoFinish() {
 }
 function pomoStart() {
   pomoCtx();
-  if (pomoSet.ambient !== "off" && !pomoAmb) startAmbient(pomoSet.ambient);
+  if (pomoSet.ambient !== "off" && !pomoAmb && !pomoNow) { pomoNow = { kind: "ambient", key: pomoSet.ambient }; startAmbient(pomoSet.ambient); renderPomoMusic(); }
   pomo.endAt = Date.now() + pomo.remain * 1000;
   pomo.running = true;
   savePomoState();
@@ -3398,8 +3430,10 @@ function wirePomoUI() {
     b.classList.toggle("active", pomoSet.ambient === k);
     b.addEventListener("click", function () {
       pomoSet.ambient = k; savePomoSet();
-      ["off", "rain", "forest"].forEach(function (x) { const bb = document.getElementById("pomoAmb-" + x); if (bb) bb.classList.toggle("active", x === k); });
+      pomoNow = k === "off" ? null : { kind: "ambient", key: k };
+      pomoStopMusic();
       startAmbient(k);
+      renderPomoMusic();
     });
   });
   const vol = document.getElementById("pomoVol");
@@ -3408,6 +3442,7 @@ function wirePomoUI() {
     vol.addEventListener("input", function () {
       pomoSet.volume = +vol.value; savePomoSet();
       if (pomoAmb) pomoAmb.gain.gain.value = (pomoSet.volume / 100) * 0.5;
+      if (pomoNow && pomoNow.kind === "yt") pomoYtCmd("setVolume", [pomoSet.volume]);
     });
   }
   document.addEventListener("keydown", function (e) {
@@ -3436,6 +3471,124 @@ function wirePomoUI() {
   if (scene && pomoSet.dim) scene.classList.add("dim2");
   if (dimB && scene) dimB.addEventListener("click", function () { pomoSet.dim = !pomoSet.dim; savePomoSet(); scene.classList.toggle("dim2", !!pomoSet.dim); });
   pomoNewQuote();
+}
+
+/* ===== Pomodoro: kênh nhạc + liên kết YouTube/Spotify ===== */
+const POMO_CHANNELS = [
+  { id: "lofi", name: "Lofi", sub: "Lofi để học", yt: "jfKfPfyJRdk" },
+  { id: "claudefm", name: "Claude FM", sub: "Nhạc trực tiếp để suy nghĩ và sáng tạo", yt: "tRsQsTMvPNg" }
+];
+let pomoNow = null; // {kind:"yt"|"spotify"|"ambient", key:string}
+let pomoLinks = [];
+try { pomoLinks = JSON.parse(localStorage.getItem("sb-pomo-links") || "[]") || []; } catch (e) { pomoLinks = []; }
+function savePomoLinks() { try { localStorage.setItem("sb-pomo-links", JSON.stringify(pomoLinks)); } catch (e) {} }
+function pomoPlayer() {
+  let f = document.getElementById("pomoPlayer");
+  if (!f) {
+    f = document.createElement("iframe");
+    f.id = "pomoPlayer";
+    f.setAttribute("allow", "autoplay; encrypted-media");
+    f.style.cssText = "position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0";
+    document.getElementById("pomoScene").appendChild(f);
+  }
+  return f;
+}
+function pomoYtCmd(func, args) {
+  const f = document.getElementById("pomoPlayer");
+  if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "*");
+}
+function pomoStopMusic() {
+  const f = document.getElementById("pomoPlayer");
+  if (f) f.removeAttribute("src");
+  const sb = document.getElementById("pomoSpotifyBox");
+  if (sb) sb.innerHTML = "";
+  if (pomoNow && pomoNow.kind !== "ambient") pomoNow = null;
+  renderPomoMusic();
+}
+function pomoPlayYt(videoId, key) {
+  if (pomoNow && pomoNow.kind === "yt" && pomoNow.key === key) { pomoStopMusic(); return; }
+  stopAmbient();
+  const sb = document.getElementById("pomoSpotifyBox");
+  if (sb) sb.innerHTML = "";
+  const f = pomoPlayer();
+  f.src = "https://www.youtube.com/embed/" + videoId + "?autoplay=1&enablejsapi=1&playsinline=1&rel=0";
+  pomoNow = { kind: "yt", key: key };
+  setTimeout(function () { pomoYtCmd("setVolume", [pomoSet.volume]); }, 1200);
+  renderPomoMusic();
+}
+function pomoPlaySpotify(embedUrl, key) {
+  if (pomoNow && pomoNow.kind === "spotify" && pomoNow.key === key) { pomoStopMusic(); return; }
+  stopAmbient();
+  const f = document.getElementById("pomoPlayer");
+  if (f) f.removeAttribute("src");
+  const sb = document.getElementById("pomoSpotifyBox");
+  if (sb) sb.innerHTML = '<iframe src="' + embedUrl + '" width="100%" height="80" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" style="border-radius:13px;margin-top:12px" loading="lazy"></iframe>';
+  pomoNow = { kind: "spotify", key: key };
+  renderPomoMusic();
+}
+function pomoParseLink(url) {
+  url = (url || "").trim();
+  let m = url.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|live\/|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
+  if (m) return { kind: "yt", id: m[1], label: "YouTube • " + m[1].slice(0, 6) + "…" };
+  m = url.match(/open\.spotify\.com\/(track|playlist|album|episode|show)\/([A-Za-z0-9]+)/);
+  if (m) return { kind: "spotify", id: m[2], embed: "https://open.spotify.com/embed/" + m[1] + "/" + m[2], label: "Spotify • " + m[1] };
+  return null;
+}
+function renderPomoMusic() {
+  const box = document.getElementById("pomoChannels");
+  if (box) {
+    box.innerHTML = POMO_CHANNELS.map(function (c) {
+      const playing = pomoNow && pomoNow.kind === "yt" && pomoNow.key === "chan:" + c.id;
+      return '<button class="pomo-chan' + (playing ? " sel" : "") + '" type="button" data-chan="' + c.id + '"><span class="pomo-chanplay">' + (playing ? "⏸" : "▶") + '</span><span><span class="pomo-channame">' + c.name + '</span><br><span class="pomo-chansub">' + c.sub + "</span></span></button>";
+    }).join("");
+    box.querySelectorAll("[data-chan]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        const c = POMO_CHANNELS.find(function (x) { return x.id === b.getAttribute("data-chan"); });
+        if (c) pomoPlayYt(c.yt, "chan:" + c.id);
+      });
+    });
+  }
+  const lb = document.getElementById("pomoLinks");
+  if (lb) {
+    lb.innerHTML = pomoLinks.map(function (l, i) {
+      const key = "link:" + i;
+      const playing = pomoNow && pomoNow.key === key;
+      return '<div class="pomo-chan' + (playing ? " sel" : "") + '" style="cursor:default"><button class="pomo-chanplay" type="button" data-link="' + i + '" style="border:0;background:transparent;color:#fff;cursor:pointer;font:inherit;padding:0">' + (playing ? "⏸" : "▶") + '</button><span><span class="pomo-channame">' + l.label + '</span><br><span class="pomo-chansub">' + (l.kind === "yt" ? "YouTube" : "Spotify") + '</span></span><button class="pomo-chandel" type="button" data-del="' + i + '" title="Xoá liên kết">✕</button></div>';
+    }).join("");
+    lb.querySelectorAll("[data-link]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        const i = +b.getAttribute("data-link"), l = pomoLinks[i];
+        if (!l) return;
+        if (l.kind === "yt") pomoPlayYt(l.id, "link:" + i); else pomoPlaySpotify(l.embed, "link:" + i);
+      });
+    });
+    lb.querySelectorAll("[data-del]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        const i = +b.getAttribute("data-del");
+        if (pomoNow && pomoNow.key === "link:" + i) pomoStopMusic();
+        pomoLinks.splice(i, 1); savePomoLinks(); renderPomoMusic();
+      });
+    });
+  }
+  ["off", "rain", "forest"].forEach(function (x) {
+    const bb = document.getElementById("pomoAmb-" + x);
+    if (bb) bb.classList.toggle("active", pomoNow && pomoNow.kind === "ambient" ? pomoNow.key === x : (x === "off" && !pomoNow));
+  });
+}
+function wirePomoMusic() {
+  const add = document.getElementById("pomoLinkAdd");
+  const inp = document.getElementById("pomoLinkInput");
+  function doAdd() {
+    const p = pomoParseLink(inp ? inp.value : "");
+    if (!p) { showToast("Liên kết chưa đúng dạng YouTube hoặc Spotify."); return; }
+    pomoLinks.push(p); savePomoLinks();
+    if (inp) inp.value = "";
+    renderPomoMusic();
+    showToast("Đã thêm liên kết 🎵");
+  }
+  if (add) add.addEventListener("click", doAdd);
+  if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Enter") doAdd(); });
+  renderPomoMusic();
 }
 
 function switchTab(name) {
@@ -4373,6 +4526,7 @@ if (_gb) _gb.addEventListener("click", async function () {
   wireTasksUI();
   renderPomo();
   wirePomoUI();
+  wirePomoMusic();
   try { const b = localStorage.getItem("sb-board"); if (b === "ex" || b === "study") { board = b; SR_TAB = BOARD_TABS[board]; } } catch (e) {}
   applyBoardUI();
   document.getElementById("boardStudy").addEventListener("click", function () { setBoard("study"); });
