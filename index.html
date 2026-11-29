@@ -1173,7 +1173,7 @@ function renderToday() {
   const urgentBox = document.getElementById("urgentBox");
   if (todayList.length) {
     const sorted = todayList.slice().sort(function (a, b) {
-      return overdueDays(b) - overdueDays(a) || ((recallNum(a) == null ? 999 : recallNum(a)) - (recallNum(b) == null ? 999 : recallNum(b)));
+      return ((recallNum(a) == null ? 999 : recallNum(a)) - (recallNum(b) == null ? 999 : recallNum(b))) || (overdueDays(b) - overdueDays(a));
     });
     const u = sorted[0];
     const s = subjStyle(u.subject);
@@ -1199,7 +1199,7 @@ function renderToday() {
   todayList.forEach(function (L) { (groups[L.subject] = groups[L.subject] || []).push(L); });
   const groupList = Object.keys(groups).map(function (name) {
     const items = groups[name].slice().sort(function (a, b) {
-      return overdueDays(b) - overdueDays(a) || ((recallNum(a) == null ? 999 : recallNum(a)) - (recallNum(b) == null ? 999 : recallNum(b)));
+      return ((recallNum(a) == null ? 999 : recallNum(a)) - (recallNum(b) == null ? 999 : recallNum(b))) || (overdueDays(b) - overdueDays(a));
     });
     return { name: name, items: items, maxOver: Math.max.apply(null, items.map(overdueDays)) };
   }).sort(function (a, b) { return b.maxOver - a.maxOver; });
@@ -3864,7 +3864,7 @@ async function createUserSheet(tok) {
 const TOUR_SAMPLE = "Bài mẫu: Hàm số bậc hai";
 const TOUR_STEPS = [
   { sel: ".boardswitch", tab: null, title: "👋 Chào bạn! Đây là hai bảng học", text: "Bảng học để ôn bài theo lịch nhớ. Bảng bài tập để luyện lại những câu bạn từng làm sai. Bấm qua lại ở đây." },
-  { sel: '.tabbtn[data-tab="today"]', tab: "today", title: "Tab Hôm nay", text: "Bài nào đến hạn ôn sẽ hiện ở đây, bài trễ nhất xếp lên đầu. Lát nữa mình làm thử luôn một bài mẫu cho quen tay." },
+  { sel: '.tabbtn[data-tab="today"]', tab: "today", title: "Tab Hôm nay", text: "Bài nào đến hạn ôn sẽ hiện ở đây, bài quên nhất (% nhớ thấp nhất) xếp lên đầu. Lát nữa mình làm thử luôn một bài mẫu cho quen tay." },
   { sel: "#btnAdd", tab: "all", wait: "formOpen", title: "Thử thêm một bài mẫu", text: "Bấm nút + Thêm bài mới được khoanh sáng để mở form thêm bài." },
   { sel: "#fTopic", fill: true, pass: true, title: "Điền thông tin bài", text: "Mình điền sẵn một bài mẫu: tên bài, môn TOÁN, ngày học hôm nay, kèm nơi viết và đáp án mẫu. Khi tự thêm, bạn chỉ cần nhập tên bài và chọn môn, còn lại để trống cũng được. Kéo xuống xem hết form rồi bấm Tiếp theo." },
   { sel: "#fSubmit", wait: "sampleSaved", title: "Lưu bài mẫu", text: "Bấm nút Lưu được khoanh sáng để tạo bài mẫu vào bảng của bạn." },
