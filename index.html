@@ -260,30 +260,51 @@
   .taskdonehead{border:0; background:transparent; font:inherit; font-weight:700; color:var(--muted); cursor:pointer; padding:10px 4px 2px}
   .chipcnt{background:rgba(255,255,255,.35); border-radius:999px; padding:0 6px; font-size:11.5px}
   .btn.danger{color:#B42318}
-  /* Pomodoro */
-  .pomowrap{display:flex; flex-direction:column; align-items:center; gap:10px; padding:8px 0 2px}
-  .pomomodes{display:flex; gap:6px; flex-wrap:wrap; justify-content:center}
-  .pomoringbox{position:relative; width:250px; height:250px; max-width:78vw; aspect-ratio:1}
-  .pomoringbox svg{width:100%; height:100%; transform:rotate(-90deg)}
-  .pomoringbg{fill:none; stroke:#E8EDF5; stroke-width:10}
-  .pomoringfg{fill:none; stroke:var(--accent); stroke-width:10; stroke-linecap:round; stroke-dasharray:653.45; stroke-dashoffset:0; transition:stroke-dashoffset .3s linear}
-  .pomoclock{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:62px; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums; letter-spacing:1px}
-  .pomolabel{font-weight:700; color:var(--accent)}
+  /* Pomodoro - giao diện tối kiểu pomodorotimer.online */
+  .pomo-scene{position:relative; border-radius:18px; overflow:hidden; min-height:72vh; background:url("assets/pomo-bg.jpg") center/cover no-repeat #0B0D14; color:#fff; display:flex; flex-direction:column}
+  .pomo-scene::before{content:""; position:absolute; inset:0; background:radial-gradient(ellipse at center, rgba(5,5,12,.28), rgba(5,5,12,.68) 78%), linear-gradient(rgba(5,5,12,.42), rgba(5,5,12,.55) 55%, rgba(3,3,8,.88)); pointer-events:none}
+  .pomo-scene.dim2::before{background:radial-gradient(ellipse at center, rgba(5,5,12,.55), rgba(5,5,12,.85) 80%), linear-gradient(rgba(5,5,12,.65), rgba(5,5,12,.75) 55%, rgba(3,3,8,.94))}
+  .pomo-title{position:absolute; top:18px; left:22px; font-weight:800; font-size:20px; z-index:3; text-shadow:0 2px 10px rgba(0,0,0,.6)}
+  .pomo-rail{position:absolute; left:14px; top:50%; transform:translateY(-60%); z-index:3; background:rgba(10,10,15,.72); border-radius:999px; padding:14px 0; width:52px; display:flex; flex-direction:column; align-items:center; gap:16px; backdrop-filter:blur(6px)}
+  .pomo-railitem{display:flex; flex-direction:column; align-items:center; font-size:18px; line-height:1.1}
+  .pomo-railitem span{font-size:11px; font-weight:700}
+  .pomo-raildiv{width:22px; height:1px; background:rgba(255,255,255,.22)}
+  .pomo-railbtn{border:0; background:transparent; font-size:19px; cursor:pointer; padding:2px}
+  .pomo-center{position:relative; z-index:2; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:64px 16px 110px; text-align:center}
+  .pomo-tabs{display:flex; gap:34px; flex-wrap:wrap; justify-content:center}
+  .pomotab{border:0; background:transparent; color:rgba(255,255,255,.62); font:inherit; font-size:15px; font-weight:600; cursor:pointer; padding:4px 2px 7px; position:relative}
+  .pomotab.active{color:#fff}
+  .pomotab.active::after{content:""; position:absolute; left:-4px; right:-4px; bottom:0; height:2px; border-radius:2px; background:#A78BFA}
+  .pomo-clock{display:flex; align-items:center; justify-content:center; font-size:clamp(84px,17vw,190px); font-weight:800; line-height:1; letter-spacing:-2px; font-variant-numeric:tabular-nums; text-shadow:0 6px 34px rgba(0,0,0,.55)}
+  .pomocolon{display:inline-flex; flex-direction:column; gap:.16em; margin:0 .06em}
+  .pomocolon i{width:.13em; height:.13em; border-radius:50%; background:#9BA0AB; display:block}
+  .pomo-pill{display:inline-flex; align-items:center; gap:8px; background:rgba(20,20,30,.55); border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:6px 14px; font-size:13px; font-weight:600; backdrop-filter:blur(6px)}
+  .pomo-pilldot{width:8px; height:8px; border-radius:50%; background:#A78BFA}
   .pomodots{display:flex; gap:6px}
-  .pomodot{width:10px; height:10px; border-radius:50%; background:#D7DEE9}
-  .pomodot.on{background:var(--accent)}
-  .pomoquote{color:var(--muted); font-style:italic; text-align:center; min-height:22px}
-  .pomobtns{display:flex; gap:8px; flex-wrap:wrap; justify-content:center}
-  .pomobig{font-size:16px; padding:11px 34px}
-  .pomostats{color:var(--muted); font-size:13.5px; font-weight:600}
-  .pomoamb{display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:center}
-  .pomovol{width:120px}
-  .pomoset{width:100%; max-width:520px; margin-top:6px}
-  .pomoset summary{cursor:pointer; font-weight:700; color:var(--ink); padding:6px 0}
-  .pomosetgrid{display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; margin-top:8px}
-  .pomosetgrid label{font-size:13.5px; color:var(--muted); font-weight:600; display:flex; flex-direction:column; gap:4px}
-  .pomosetgrid input[type=number]{font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:10px}
-  .pomocheck{display:flex; gap:8px; align-items:center; font-size:13.5px; font-weight:600; color:var(--ink); padding:4px 0}
+  .pomodot{width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,.28)}
+  .pomodot.on{background:#A78BFA}
+  .pomo-quote{font-family:Georgia,"Times New Roman",serif; font-style:italic; font-size:19px; color:#F3EFE6; margin-top:52px; text-shadow:0 2px 12px rgba(0,0,0,.7)}
+  .pomo-qbtn{border:0; background:transparent; cursor:pointer; font-size:14px; opacity:.85; color:#fff}
+  .pomo-bar{position:absolute; left:50%; transform:translateX(-50%); bottom:26px; z-index:3; display:flex; align-items:center; gap:10px; background:rgba(15,15,20,.86); border-radius:20px; padding:10px 14px; box-shadow:0 14px 40px rgba(0,0,0,.5); backdrop-filter:blur(8px); max-width:calc(100% - 24px); flex-wrap:wrap; justify-content:center}
+  .pomo-barbtn{border:0; background:transparent; color:#fff; font:inherit; font-size:14px; font-weight:600; cursor:pointer; padding:8px 6px}
+  .pomo-start{border:0; background:#A78BFA; color:#14101F; font:inherit; font-size:15px; font-weight:800; border-radius:16px; padding:12px 34px; cursor:pointer; min-width:140px}
+  .pomo-start:hover{background:#B8A6FF}
+  .pomo-stats{position:absolute; left:22px; bottom:20px; z-index:3; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.55); font-weight:600}
+  .pomo-progress{position:absolute; left:0; right:0; bottom:0; height:4px; background:rgba(255,255,255,.12); z-index:3}
+  .pomo-progressfill{height:100%; width:100%; background:#A78BFA; transition:width .3s linear}
+  .pomo-musicpanel{position:absolute; left:50%; transform:translateX(-50%); bottom:104px; z-index:4; display:none; background:rgba(15,15,22,.92); border:1px solid rgba(255,255,255,.14); border-radius:16px; padding:14px 16px; backdrop-filter:blur(8px); width:min(340px, calc(100% - 32px))}
+  .pomo-musicpanel.show{display:block}
+  .pomo-musicpanel .fchip{background:rgba(255,255,255,.08); color:#fff; border-color:rgba(255,255,255,.22)}
+  .pomo-musicpanel .fchip.active{background:#A78BFA; color:#14101F; border-color:#A78BFA}
+  .pomoamb{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .pomovol{flex:1}
+  .pomo-setpanel{position:absolute; top:64px; right:16px; z-index:4; display:none; background:rgba(15,15,22,.94); border:1px solid rgba(255,255,255,.14); border-radius:16px; padding:16px; width:min(360px, calc(100% - 32px)); backdrop-filter:blur(8px)}
+  .pomo-setpanel.show{display:block}
+  .pomosetgrid{display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; margin-top:10px}
+  .pomosetgrid label{font-size:13px; color:#C7CBD6; font-weight:600; display:flex; flex-direction:column; gap:4px}
+  .pomosetgrid input[type=number]{font:inherit; padding:8px 10px; border:1px solid rgba(255,255,255,.22); border-radius:10px; background:rgba(255,255,255,.06); color:#fff}
+  .pomocheck{display:flex; gap:8px; align-items:center; font-size:13.5px; font-weight:600; color:#fff; padding:5px 0}
+  @media (max-width:640px){ .pomo-rail{left:8px; width:44px} .pomo-tabs{gap:20px} .pomo-stats{display:none} }
   /* Ghi chú */
   .notetext{width:100%; font:inherit; padding:11px 13px; border-radius:13px; border:1px solid var(--line); background:#fff; outline:none; resize:vertical; line-height:1.55}
   .notetext:focus{border-color:var(--accent); box-shadow:var(--ring)}
@@ -635,49 +656,57 @@
 
   <!-- ===== TAB POMODORO ===== -->
   <section class="tabpane" id="pane-pomo">
-    <div class="card">
-      <h3>🍅 Pomodoro</h3>
-      <div class="pomowrap">
-        <div class="pomomodes">
-          <button class="fchip active" id="pomoMode-focus" type="button">Tập trung</button>
-          <button class="fchip" id="pomoMode-short" type="button">Nghỉ ngắn</button>
-          <button class="fchip" id="pomoMode-long" type="button">Nghỉ dài</button>
+    <div class="pomo-scene" id="pomoScene">
+      <div class="pomo-title">Pomodoro Timer</div>
+      <div class="pomo-rail">
+        <div class="pomo-railitem" title="Số phiên tập trung hôm nay">🔥<span id="pomoFlameCnt">0</span></div>
+        <div class="pomo-raildiv"></div>
+        <button class="pomo-railbtn" id="pomoDimBtn" type="button" title="Tối nền hơn">🎨</button>
+        <button class="pomo-railbtn" id="pomoGearBtn" type="button" title="Cài đặt">⚙️</button>
+      </div>
+      <div class="pomo-center">
+        <div class="pomo-tabs">
+          <button class="pomotab active" id="pomoMode-focus" type="button">Tập trung</button>
+          <button class="pomotab" id="pomoMode-short" type="button">Nghỉ ngắn</button>
+          <button class="pomotab" id="pomoMode-long" type="button">Nghỉ dài</button>
         </div>
-        <div class="pomoringbox">
-          <svg viewBox="0 0 250 250"><circle class="pomoringbg" cx="125" cy="125" r="104"/><circle class="pomoringfg" id="pomoRing" cx="125" cy="125" r="104"/></svg>
-          <div class="pomoclock" id="pomoClock">25:00</div>
-        </div>
-        <div class="pomolabel" id="pomoSessionLabel">● Phiên Tập trung</div>
+        <div class="pomo-clock" id="pomoClock">25:00</div>
+        <div class="pomo-pill"><span class="pomo-pilldot"></span><span id="pomoSessionLabel">Phiên Tập trung</span></div>
         <div class="pomodots" id="pomoDots"></div>
-        <div class="pomoquote"><span id="pomoQuote"></span> <button class="btn small" id="pomoQuoteBtn" type="button" title="Đổi câu nói">🔄</button></div>
-        <div class="pomobtns">
-          <button class="btn primary pomobig" id="pomoStartBtn" type="button">Bắt đầu</button>
-          <button class="btn" id="pomoResetBtn" type="button">Đặt lại</button>
-          <button class="btn" id="pomoSkipBtn" type="button">Bỏ qua ⏭</button>
-        </div>
-        <div class="pomostats" id="pomoStats"></div>
+        <div class="pomo-quote"><span id="pomoQuote"></span> <button class="pomo-qbtn" id="pomoQuoteBtn" type="button" title="Đổi câu nói">🔄</button></div>
+      </div>
+      <div class="pomo-musicpanel" id="pomoMusicPanel">
+        <div style="font-weight:700;margin-bottom:8px">🎵 Âm nền</div>
         <div class="pomoamb">
-          <span style="font-weight:700">🎵 Âm nền:</span>
           <button class="fchip active" id="pomoAmb-off" type="button">Tắt</button>
           <button class="fchip" id="pomoAmb-rain" type="button">🌧 Mưa</button>
           <button class="fchip" id="pomoAmb-forest" type="button">🌲 Rừng</button>
-          <input class="pomovol" id="pomoVol" type="range" min="0" max="100" aria-label="Âm lượng âm nền">
         </div>
-        <details class="pomoset">
-          <summary>⚙️ Cài đặt Pomodoro</summary>
-          <div class="pomosetgrid">
-            <label>Tập trung (phút)<input type="number" id="pomoSetFocus" min="1" max="180"></label>
-            <label>Nghỉ ngắn (phút)<input type="number" id="pomoSetShort" min="1" max="60"></label>
-            <label>Nghỉ dài (phút)<input type="number" id="pomoSetLong" min="1" max="120"></label>
-            <label>Nghỉ dài sau (phiên)<input type="number" id="pomoSetAfter" min="2" max="12"></label>
-          </div>
-          <label class="pomocheck"><input type="checkbox" id="pomoSetAutoBreak"> Tự bắt đầu nghỉ</label>
-          <label class="pomocheck"><input type="checkbox" id="pomoSetAutoFocus"> Tự bắt đầu tập trung</label>
-          <label class="pomocheck"><input type="checkbox" id="pomoSetSound"> Chuông báo hết phiên</label>
-          <label class="pomocheck"><input type="checkbox" id="pomoSetNotify"> Thông báo trình duyệt</label>
-          <p style="color:var(--muted);font-size:12.5px;margin:6px 0 0">Mẹo: bấm phím Space để bắt đầu / tạm dừng khi đang ở tab này.</p>
-        </details>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><span>🔊</span><input class="pomovol" id="pomoVol" type="range" min="0" max="100" aria-label="Âm lượng âm nền"></div>
       </div>
+      <div class="pomo-setpanel" id="pomoSetPanel">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b>⚙️ Cài đặt</b><button class="pomo-qbtn" id="pomoSetClose" type="button">✕</button></div>
+        <div class="pomosetgrid">
+          <label>Tập trung (phút)<input type="number" id="pomoSetFocus" min="1" max="180"></label>
+          <label>Nghỉ ngắn (phút)<input type="number" id="pomoSetShort" min="1" max="60"></label>
+          <label>Nghỉ dài (phút)<input type="number" id="pomoSetLong" min="1" max="120"></label>
+          <label>Nghỉ dài sau (phiên)<input type="number" id="pomoSetAfter" min="2" max="12"></label>
+        </div>
+        <label class="pomocheck"><input type="checkbox" id="pomoSetAutoBreak"> Tự bắt đầu nghỉ</label>
+        <label class="pomocheck"><input type="checkbox" id="pomoSetAutoFocus"> Tự bắt đầu tập trung</label>
+        <label class="pomocheck"><input type="checkbox" id="pomoSetSound"> Chuông báo hết phiên</label>
+        <label class="pomocheck"><input type="checkbox" id="pomoSetNotify"> Thông báo trình duyệt</label>
+        <p style="color:#9CA3AF;font-size:12.5px;margin:6px 0 0">Mẹo: bấm phím Space để bắt đầu / tạm dừng khi đang ở tab này.</p>
+      </div>
+      <div class="pomo-stats" id="pomoStats"></div>
+      <div class="pomo-bar">
+        <button class="pomo-barbtn" id="pomoMusicBtn" type="button">🎵 Nhạc</button>
+        <button class="pomo-start" id="pomoStartBtn" type="button">Bắt đầu</button>
+        <button class="pomo-barbtn" id="pomoResetBtn" type="button" title="Đặt lại">↺</button>
+        <button class="pomo-barbtn" id="pomoSkipBtn" type="button" title="Bỏ qua phiên">⏭</button>
+        <button class="pomo-barbtn" id="pomoTasksBtn" type="button">✅ Việc cần làm</button>
+      </div>
+      <div class="pomo-progress"><div class="pomo-progressfill" id="pomoBarFill"></div></div>
     </div>
   </section>
 </div>
@@ -3287,14 +3316,15 @@ function pomoSetMode(mode) {
 }
 function renderPomoClock(r) {
   const el = document.getElementById("pomoClock");
-  if (el) el.textContent = pomoFmt(r);
-  const ring = document.getElementById("pomoRing");
-  if (ring) {
+  const t = pomoFmt(r);
+  if (el) { const pp = t.split(":"); el.innerHTML = "<span>" + pp[0] + '</span><span class="pomocolon"><i></i><i></i></span><span>' + pp[1] + "</span>"; }
+  const bar = document.getElementById("pomoBarFill");
+  if (bar) {
     const total = pomoDur(pomo.mode);
     const frac = total > 0 ? Math.max(0, Math.min(1, r / total)) : 0;
-    ring.style.strokeDashoffset = (653.45 * (1 - frac)).toFixed(1);
+    bar.style.width = (frac * 100).toFixed(1) + "%";
   }
-  document.title = pomo.running ? pomoFmt(r) + " • " + pomoModeName(pomo.mode) : POMO_TITLE0;
+  document.title = pomo.running ? t + " • " + pomoModeName(pomo.mode) : POMO_TITLE0;
 }
 function renderPomo() {
   loadPomoStats();
@@ -3303,7 +3333,7 @@ function renderPomo() {
     if (b) b.classList.toggle("active", pomo.mode === m);
   });
   const lab = document.getElementById("pomoSessionLabel");
-  if (lab) lab.textContent = "● Phiên " + pomoModeName(pomo.mode);
+  if (lab) lab.textContent = "Phiên " + pomoModeName(pomo.mode);
   const dots = document.getElementById("pomoDots");
   if (dots) {
     let dh = "";
@@ -3314,6 +3344,8 @@ function renderPomo() {
   if (sb) sb.textContent = pomo.running ? "Tạm dừng" : "Bắt đầu";
   const st = document.getElementById("pomoStats");
   if (st) st.textContent = "Hôm nay: " + pomoStats.sessions + " phiên • " + pomoStats.minutes + " phút tập trung";
+  const fl = document.getElementById("pomoFlameCnt");
+  if (fl) fl.textContent = pomoStats.sessions;
   renderPomoClock(pomoRemaining());
 }
 function pomoNewQuote() {
@@ -3389,6 +3421,20 @@ function wirePomoUI() {
   });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) pomoTick(); });
   setInterval(pomoTick, 250);
+  const gear = document.getElementById("pomoGearBtn");
+  const setPanel = document.getElementById("pomoSetPanel");
+  if (gear && setPanel) gear.addEventListener("click", function () { setPanel.classList.toggle("show"); });
+  const setClose = document.getElementById("pomoSetClose");
+  if (setClose && setPanel) setClose.addEventListener("click", function () { setPanel.classList.remove("show"); });
+  const mus = document.getElementById("pomoMusicBtn");
+  const musPanel = document.getElementById("pomoMusicPanel");
+  if (mus && musPanel) mus.addEventListener("click", function () { musPanel.classList.toggle("show"); });
+  const tsk = document.getElementById("pomoTasksBtn");
+  if (tsk) tsk.addEventListener("click", function () { switchTab("tasks"); });
+  const dimB = document.getElementById("pomoDimBtn");
+  const scene = document.getElementById("pomoScene");
+  if (scene && pomoSet.dim) scene.classList.add("dim2");
+  if (dimB && scene) dimB.addEventListener("click", function () { pomoSet.dim = !pomoSet.dim; savePomoSet(); scene.classList.toggle("dim2", !!pomoSet.dim); });
   pomoNewQuote();
 }
 
