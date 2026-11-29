@@ -260,6 +260,30 @@
   .taskdonehead{border:0; background:transparent; font:inherit; font-weight:700; color:var(--muted); cursor:pointer; padding:10px 4px 2px}
   .chipcnt{background:rgba(255,255,255,.35); border-radius:999px; padding:0 6px; font-size:11.5px}
   .btn.danger{color:#B42318}
+  /* Pomodoro */
+  .pomowrap{display:flex; flex-direction:column; align-items:center; gap:10px; padding:8px 0 2px}
+  .pomomodes{display:flex; gap:6px; flex-wrap:wrap; justify-content:center}
+  .pomoringbox{position:relative; width:250px; height:250px; max-width:78vw; aspect-ratio:1}
+  .pomoringbox svg{width:100%; height:100%; transform:rotate(-90deg)}
+  .pomoringbg{fill:none; stroke:#E8EDF5; stroke-width:10}
+  .pomoringfg{fill:none; stroke:var(--accent); stroke-width:10; stroke-linecap:round; stroke-dasharray:653.45; stroke-dashoffset:0; transition:stroke-dashoffset .3s linear}
+  .pomoclock{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:62px; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums; letter-spacing:1px}
+  .pomolabel{font-weight:700; color:var(--accent)}
+  .pomodots{display:flex; gap:6px}
+  .pomodot{width:10px; height:10px; border-radius:50%; background:#D7DEE9}
+  .pomodot.on{background:var(--accent)}
+  .pomoquote{color:var(--muted); font-style:italic; text-align:center; min-height:22px}
+  .pomobtns{display:flex; gap:8px; flex-wrap:wrap; justify-content:center}
+  .pomobig{font-size:16px; padding:11px 34px}
+  .pomostats{color:var(--muted); font-size:13.5px; font-weight:600}
+  .pomoamb{display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:center}
+  .pomovol{width:120px}
+  .pomoset{width:100%; max-width:520px; margin-top:6px}
+  .pomoset summary{cursor:pointer; font-weight:700; color:var(--ink); padding:6px 0}
+  .pomosetgrid{display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; margin-top:8px}
+  .pomosetgrid label{font-size:13.5px; color:var(--muted); font-weight:600; display:flex; flex-direction:column; gap:4px}
+  .pomosetgrid input[type=number]{font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:10px}
+  .pomocheck{display:flex; gap:8px; align-items:center; font-size:13.5px; font-weight:600; color:var(--ink); padding:4px 0}
   /* Ghi chú */
   .notetext{width:100%; font:inherit; padding:11px 13px; border-radius:13px; border:1px solid var(--line); background:#fff; outline:none; resize:vertical; line-height:1.55}
   .notetext:focus{border-color:var(--accent); box-shadow:var(--ring)}
@@ -488,6 +512,10 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg>
       Việc cần làm <span class="cnt" id="tasksCnt" style="display:none">0</span>
     </button>
+    <button class="tabbtn" data-tab="pomo" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+      Pomodoro
+    </button>
   </nav>
 
   <!-- ===== TAB HÔM NAY ===== -->
@@ -602,6 +630,54 @@
       <div id="taskListOpts" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"></div>
       <div id="tasksList" style="margin-top:6px"></div>
       <div id="tasksDoneBox"></div>
+    </div>
+  </section>
+
+  <!-- ===== TAB POMODORO ===== -->
+  <section class="tabpane" id="pane-pomo">
+    <div class="card">
+      <h3>🍅 Pomodoro</h3>
+      <div class="pomowrap">
+        <div class="pomomodes">
+          <button class="fchip active" id="pomoMode-focus" type="button">Tập trung</button>
+          <button class="fchip" id="pomoMode-short" type="button">Nghỉ ngắn</button>
+          <button class="fchip" id="pomoMode-long" type="button">Nghỉ dài</button>
+        </div>
+        <div class="pomoringbox">
+          <svg viewBox="0 0 250 250"><circle class="pomoringbg" cx="125" cy="125" r="104"/><circle class="pomoringfg" id="pomoRing" cx="125" cy="125" r="104"/></svg>
+          <div class="pomoclock" id="pomoClock">25:00</div>
+        </div>
+        <div class="pomolabel" id="pomoSessionLabel">● Phiên Tập trung</div>
+        <div class="pomodots" id="pomoDots"></div>
+        <div class="pomoquote"><span id="pomoQuote"></span> <button class="btn small" id="pomoQuoteBtn" type="button" title="Đổi câu nói">🔄</button></div>
+        <div class="pomobtns">
+          <button class="btn primary pomobig" id="pomoStartBtn" type="button">Bắt đầu</button>
+          <button class="btn" id="pomoResetBtn" type="button">Đặt lại</button>
+          <button class="btn" id="pomoSkipBtn" type="button">Bỏ qua ⏭</button>
+        </div>
+        <div class="pomostats" id="pomoStats"></div>
+        <div class="pomoamb">
+          <span style="font-weight:700">🎵 Âm nền:</span>
+          <button class="fchip active" id="pomoAmb-off" type="button">Tắt</button>
+          <button class="fchip" id="pomoAmb-rain" type="button">🌧 Mưa</button>
+          <button class="fchip" id="pomoAmb-forest" type="button">🌲 Rừng</button>
+          <input class="pomovol" id="pomoVol" type="range" min="0" max="100" aria-label="Âm lượng âm nền">
+        </div>
+        <details class="pomoset">
+          <summary>⚙️ Cài đặt Pomodoro</summary>
+          <div class="pomosetgrid">
+            <label>Tập trung (phút)<input type="number" id="pomoSetFocus" min="1" max="180"></label>
+            <label>Nghỉ ngắn (phút)<input type="number" id="pomoSetShort" min="1" max="60"></label>
+            <label>Nghỉ dài (phút)<input type="number" id="pomoSetLong" min="1" max="120"></label>
+            <label>Nghỉ dài sau (phiên)<input type="number" id="pomoSetAfter" min="2" max="12"></label>
+          </div>
+          <label class="pomocheck"><input type="checkbox" id="pomoSetAutoBreak"> Tự bắt đầu nghỉ</label>
+          <label class="pomocheck"><input type="checkbox" id="pomoSetAutoFocus"> Tự bắt đầu tập trung</label>
+          <label class="pomocheck"><input type="checkbox" id="pomoSetSound"> Chuông báo hết phiên</label>
+          <label class="pomocheck"><input type="checkbox" id="pomoSetNotify"> Thông báo trình duyệt</label>
+          <p style="color:var(--muted);font-size:12.5px;margin:6px 0 0">Mẹo: bấm phím Space để bắt đầu / tạm dừng khi đang ở tab này.</p>
+        </details>
+      </div>
     </div>
   </section>
 </div>
@@ -3052,6 +3128,270 @@ function wireTasksUI() {
   });
 }
 
+/* ===== Pomodoro - hẹn giờ tập trung, âm nền tạo bằng WebAudio ===== */
+const POMO_QUOTES = [
+  "Làm tốt còn hơn nói hay.",
+  "Tập trung một việc, làm cho xong.",
+  "Mỗi phiên 25 phút là một bước tiến.",
+  "Đừng đếm ngày, hãy làm cho ngày đáng đếm.",
+  "Kỷ luật là cầu nối giữa mục tiêu và thành tựu.",
+  "Học ít mà chắc còn hơn học nhiều mà quên.",
+  "Bắt đầu ngay, hoàn hảo tính sau.",
+  "Nghỉ ngơi đúng lúc cũng là một phần của học tập."
+];
+let pomoSet = { focus: 25, short: 5, long: 15, longAfter: 4, autoBreak: true, autoFocus: false, sound: true, notify: false, ambient: "off", volume: 50 };
+try { const s0 = JSON.parse(localStorage.getItem("sb-pomo-settings") || "null"); if (s0) pomoSet = Object.assign(pomoSet, s0); } catch (e) {}
+let pomo = { mode: "focus", running: false, endAt: 0, remain: pomoSet.focus * 60, cycle: 0 };
+try { const p0 = JSON.parse(localStorage.getItem("sb-pomo-state") || "null"); if (p0 && p0.mode) pomo = p0; } catch (e) {}
+let pomoStats = { date: "", sessions: 0, minutes: 0 };
+function pomoDur(mode) { return (mode === "focus" ? pomoSet.focus : mode === "short" ? pomoSet.short : pomoSet.long) * 60; }
+function pomoModeName(mode) { return mode === "focus" ? "Tập trung" : mode === "short" ? "Nghỉ ngắn" : "Nghỉ dài"; }
+function pomoFmt(sec) { sec = Math.max(0, Math.ceil(sec)); return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0"); }
+function pomoNextMode(mode, cycle, set) {
+  if (mode !== "focus") return "focus";
+  return (cycle % set.longAfter === 0) ? "long" : "short";
+}
+function savePomoSet() { try { localStorage.setItem("sb-pomo-settings", JSON.stringify(pomoSet)); } catch (e) {} }
+function savePomoState() { try { localStorage.setItem("sb-pomo-state", JSON.stringify(pomo)); } catch (e) {} }
+function loadPomoStats() {
+  try { const s = JSON.parse(localStorage.getItem(userKey("sb-pomo-stats")) || "null"); if (s) pomoStats = s; } catch (e) {}
+  if (pomoStats.date !== todayDMYVN()) { pomoStats = { date: todayDMYVN(), sessions: 0, minutes: 0 }; savePomoStats(); }
+}
+function savePomoStats() { try { localStorage.setItem(userKey("sb-pomo-stats"), JSON.stringify(pomoStats)); } catch (e) {} }
+let pomoAudio = null, pomoAmb = null;
+function pomoCtx() {
+  if (!pomoAudio) { try { pomoAudio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (pomoAudio.state === "suspended") pomoAudio.resume();
+  return pomoAudio;
+}
+function pomoBeep() {
+  if (!pomoSet.sound) return;
+  const ctx = pomoCtx(); if (!ctx) return;
+  [0, 0.35, 0.7].forEach(function (t) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+    g.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.3);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.32);
+  });
+}
+function stopAmbient() {
+  if (!pomoAmb) return;
+  try { pomoAmb.src.stop(); } catch (e) {}
+  try { pomoAmb.lfo && pomoAmb.lfo.stop(); } catch (e) {}
+  pomoAmb = null;
+}
+function startAmbient(kind) {
+  stopAmbient();
+  if (kind === "off") return;
+  const ctx = pomoCtx(); if (!ctx) return;
+  const len = ctx.sampleRate * 3;
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  if (kind === "forest") {
+    let last = 0;
+    for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
+  } else {
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const filt = ctx.createBiquadFilter(); filt.type = "lowpass";
+  filt.frequency.value = kind === "forest" ? 420 : 1300;
+  const gain = ctx.createGain(); gain.gain.value = (pomoSet.volume / 100) * 0.5;
+  src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+  let lfo = null;
+  if (kind === "forest") {
+    lfo = ctx.createOscillator(); lfo.frequency.value = 0.08;
+    const lg = ctx.createGain(); lg.gain.value = 0.12;
+    lfo.connect(lg); lg.connect(gain.gain); lfo.start();
+  }
+  src.start();
+  pomoAmb = { src: src, gain: gain, lfo: lfo };
+}
+function pomoNotify(title, body) {
+  if (!pomoSet.notify || !("Notification" in window) || Notification.permission !== "granted") return;
+  try { new Notification(title, { body: body }); } catch (e) {}
+}
+const POMO_TITLE0 = document.title;
+function pomoRemaining() {
+  if (pomo.running) return Math.max(0, (pomo.endAt - Date.now()) / 1000);
+  return pomo.remain;
+}
+function pomoTick() {
+  if (!pomo.running) return;
+  const r = pomoRemaining();
+  if (r <= 0) { pomoFinish(); return; }
+  renderPomoClock(r);
+}
+function pomoFinish() {
+  const finished = pomo.mode;
+  pomo.running = false;
+  pomoBeep();
+  if (finished === "focus") {
+    pomo.cycle++;
+    loadPomoStats();
+    pomoStats.sessions++;
+    pomoStats.minutes += pomoSet.focus;
+    savePomoStats();
+    pomoNotify("Hết phiên tập trung 🎉", "Nghỉ ngơi một chút nhé.");
+    showToast("🎉 Hết phiên tập trung! Nghỉ ngơi một chút nhé.");
+  } else {
+    pomoNotify("Hết giờ nghỉ ⏰", "Quay lại tập trung thôi.");
+    showToast("⏰ Hết giờ nghỉ, quay lại tập trung thôi.");
+  }
+  pomo.mode = pomoNextMode(finished, pomo.cycle, pomoSet);
+  pomo.remain = pomoDur(pomo.mode);
+  const auto = pomo.mode === "focus" ? pomoSet.autoFocus : pomoSet.autoBreak;
+  savePomoState();
+  renderPomo();
+  if (auto) pomoStart();
+}
+function pomoStart() {
+  pomoCtx();
+  if (pomoSet.ambient !== "off" && !pomoAmb) startAmbient(pomoSet.ambient);
+  pomo.endAt = Date.now() + pomo.remain * 1000;
+  pomo.running = true;
+  savePomoState();
+  renderPomo();
+}
+function pomoPause() {
+  pomo.remain = pomoRemaining();
+  pomo.running = false;
+  savePomoState();
+  renderPomo();
+}
+function pomoReset() {
+  pomo.running = false;
+  pomo.remain = pomoDur(pomo.mode);
+  savePomoState();
+  renderPomo();
+}
+function pomoSkip() {
+  const wasFocus = pomo.mode === "focus";
+  pomo.running = false;
+  if (wasFocus) pomo.cycle++;
+  pomo.mode = pomoNextMode(wasFocus ? "focus" : pomo.mode, pomo.cycle, pomoSet);
+  if (!wasFocus) pomo.mode = "focus";
+  pomo.remain = pomoDur(pomo.mode);
+  savePomoState();
+  renderPomo();
+}
+function pomoSetMode(mode) {
+  pomo.mode = mode;
+  pomo.running = false;
+  pomo.remain = pomoDur(mode);
+  savePomoState();
+  renderPomo();
+}
+function renderPomoClock(r) {
+  const el = document.getElementById("pomoClock");
+  if (el) el.textContent = pomoFmt(r);
+  const ring = document.getElementById("pomoRing");
+  if (ring) {
+    const total = pomoDur(pomo.mode);
+    const frac = total > 0 ? Math.max(0, Math.min(1, r / total)) : 0;
+    ring.style.strokeDashoffset = (653.45 * (1 - frac)).toFixed(1);
+  }
+  document.title = pomo.running ? pomoFmt(r) + " • " + pomoModeName(pomo.mode) : POMO_TITLE0;
+}
+function renderPomo() {
+  loadPomoStats();
+  ["focus", "short", "long"].forEach(function (m) {
+    const b = document.getElementById("pomoMode-" + m);
+    if (b) b.classList.toggle("active", pomo.mode === m);
+  });
+  const lab = document.getElementById("pomoSessionLabel");
+  if (lab) lab.textContent = "● Phiên " + pomoModeName(pomo.mode);
+  const dots = document.getElementById("pomoDots");
+  if (dots) {
+    let dh = "";
+    for (let i = 0; i < pomoSet.longAfter; i++) dh += '<span class="pomodot' + (i < (pomo.cycle % pomoSet.longAfter) ? " on" : "") + '"></span>';
+    dots.innerHTML = dh;
+  }
+  const sb = document.getElementById("pomoStartBtn");
+  if (sb) sb.textContent = pomo.running ? "Tạm dừng" : "Bắt đầu";
+  const st = document.getElementById("pomoStats");
+  if (st) st.textContent = "Hôm nay: " + pomoStats.sessions + " phiên • " + pomoStats.minutes + " phút tập trung";
+  renderPomoClock(pomoRemaining());
+}
+function pomoNewQuote() {
+  const q = document.getElementById("pomoQuote");
+  if (q) q.textContent = "“" + POMO_QUOTES[Math.floor(Math.random() * POMO_QUOTES.length)] + "”";
+}
+function wirePomoUI() {
+  ["focus", "short", "long"].forEach(function (m) {
+    const b = document.getElementById("pomoMode-" + m);
+    if (b) b.addEventListener("click", function () { pomoSetMode(m); });
+  });
+  const sb = document.getElementById("pomoStartBtn");
+  if (sb) sb.addEventListener("click", function () { pomo.running ? pomoPause() : pomoStart(); });
+  const rb = document.getElementById("pomoResetBtn");
+  if (rb) rb.addEventListener("click", pomoReset);
+  const kb = document.getElementById("pomoSkipBtn");
+  if (kb) kb.addEventListener("click", pomoSkip);
+  const qb = document.getElementById("pomoQuoteBtn");
+  if (qb) qb.addEventListener("click", pomoNewQuote);
+  function num(id, key, min, max) {
+    const el = document.getElementById(id); if (!el) return;
+    el.value = pomoSet[key];
+    el.addEventListener("change", function () {
+      let v = parseInt(el.value, 10);
+      if (isNaN(v)) v = pomoSet[key];
+      v = Math.max(min, Math.min(max, v));
+      el.value = v; pomoSet[key] = v; savePomoSet();
+      if (!pomo.running) { pomo.remain = pomoDur(pomo.mode); savePomoState(); }
+      renderPomo();
+    });
+  }
+  num("pomoSetFocus", "focus", 1, 180);
+  num("pomoSetShort", "short", 1, 60);
+  num("pomoSetLong", "long", 1, 120);
+  num("pomoSetAfter", "longAfter", 2, 12);
+  function tog(id, key, after) {
+    const el = document.getElementById(id); if (!el) return;
+    el.checked = !!pomoSet[key];
+    el.addEventListener("change", function () { pomoSet[key] = el.checked; savePomoSet(); if (after) after(el.checked); });
+  }
+  tog("pomoSetAutoBreak", "autoBreak");
+  tog("pomoSetAutoFocus", "autoFocus");
+  tog("pomoSetSound", "sound");
+  tog("pomoSetNotify", "notify", function (on) {
+    if (on && "Notification" in window && Notification.permission === "default") Notification.requestPermission();
+  });
+  ["off", "rain", "forest"].forEach(function (k) {
+    const b = document.getElementById("pomoAmb-" + k);
+    if (!b) return;
+    b.classList.toggle("active", pomoSet.ambient === k);
+    b.addEventListener("click", function () {
+      pomoSet.ambient = k; savePomoSet();
+      ["off", "rain", "forest"].forEach(function (x) { const bb = document.getElementById("pomoAmb-" + x); if (bb) bb.classList.toggle("active", x === k); });
+      startAmbient(k);
+    });
+  });
+  const vol = document.getElementById("pomoVol");
+  if (vol) {
+    vol.value = pomoSet.volume;
+    vol.addEventListener("input", function () {
+      pomoSet.volume = +vol.value; savePomoSet();
+      if (pomoAmb) pomoAmb.gain.gain.value = (pomoSet.volume / 100) * 0.5;
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.code !== "Space") return;
+    const pane = document.getElementById("pane-pomo");
+    if (!pane || !pane.classList.contains("active")) return;
+    const t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+    e.preventDefault();
+    pomo.running ? pomoPause() : pomoStart();
+  });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) pomoTick(); });
+  setInterval(pomoTick, 250);
+  pomoNewQuote();
+}
+
 function switchTab(name) {
   document.querySelectorAll(".tabbtn").forEach(function (b) {
     b.classList.toggle("active", b.getAttribute("data-tab") === name);
@@ -3062,6 +3402,7 @@ function switchTab(name) {
   if (name === "stats") animateBars(document.getElementById("pane-stats"));
   if (name === "notes") loadNotes(!!getToken());
   if (name === "tasks") loadTasks(!!getToken());
+  if (name === "pomo") renderPomo();
   window.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" });
 }
 document.querySelectorAll(".tabbtn").forEach(function (b) {
@@ -3106,6 +3447,7 @@ try {
           lessons = cache ? cache.lessons : [];
           notes = []; notesLoaded = false; loadNotesCache(); renderNotes();
           tasks = []; tasksLoaded = false; taskLists = []; expandedTaskId = null; loadTasksCache(); renderTasks();
+          renderPomo();
           renderAll_Tabs(false);
         }
         if (getToken()) refreshWithToken(getToken());
@@ -3119,6 +3461,7 @@ try {
         lessons = [];
         notes = []; notesLoaded = false; renderNotes();
         tasks = []; tasksLoaded = false; taskLists = []; expandedTaskId = null; renderTasks();
+        renderPomo();
         renderAll_Tabs(false);
       }
     });
@@ -3982,6 +4325,8 @@ if (_gb) _gb.addEventListener("click", async function () {
   loadTasksCache();
   renderTasks();
   wireTasksUI();
+  renderPomo();
+  wirePomoUI();
   try { const b = localStorage.getItem("sb-board"); if (b === "ex" || b === "study") { board = b; SR_TAB = BOARD_TABS[board]; } } catch (e) {}
   applyBoardUI();
   document.getElementById("boardStudy").addEventListener("click", function () { setBoard("study"); });
