@@ -4553,7 +4553,7 @@ if (_gb) _gb.addEventListener("click", async function () {
   document.getElementById("fileGo").addEventListener("click", jumpToPage);
   document.getElementById("fileJump").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); jumpToPage(); } });
   document.getElementById("imgClose").addEventListener("click", closeImg);
-  document.getElementById("imgOverlay").addEventListener("click", function (e) { if (e.target === this) closeImg(); });
+  document.getElementById("imgOverlay").addEventListener("click", function (e) { if (e.target === this || e.target.classList.contains("modal") || e.target.id === "imgTitle") closeImg(); });
   document.getElementById("imgDelete").addEventListener("click", deleteCurrentImg);
   document.getElementById("fPreviewBtn").addEventListener("click", function () {
     toggleLessonPreview("fPreview", document.getElementById("fMistakes").value, document.getElementById("fAnswer").value, this, "👀 Xem trước", document.getElementById("fNotebook").value);
