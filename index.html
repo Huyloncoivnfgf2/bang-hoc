@@ -329,7 +329,15 @@
   .pomosetgrid label{font-size:13px; color:#C7CBD6; font-weight:600; display:flex; flex-direction:column; gap:4px}
   .pomosetgrid input[type=number]{font:inherit; padding:8px 10px; border:1px solid rgba(255,255,255,.22); border-radius:10px; background:rgba(255,255,255,.06); color:#fff}
   .pomocheck{display:flex; gap:8px; align-items:center; font-size:13.5px; font-weight:600; color:#fff; padding:5px 0}
-  @media (max-width:640px){ .pomo-rail{left:8px; width:44px} .pomo-tabs{gap:20px} .pomo-stats{display:none} }
+  @media (max-width:640px){ .pomo-rail{left:8px; width:44px} .pomo-tabs{gap:20px} .pomo-stats{display:none}
+    .pomo-bar{flex-wrap:nowrap; gap:4px; padding:8px 10px; bottom:18px; width:calc(100% - 16px)}
+    .pomo-start{min-width:0; padding:11px 24px; font-size:14px}
+    .pomo-barbtn{font-size:14px; padding:8px 4px}
+    .pomo-barlbl{display:none}
+    .pomo-center{padding:56px 12px 120px}
+    .pomo-quote{margin-top:26px; font-size:17px}
+    .pomo-musicpanel{bottom:92px}
+  }
   /* Ghi chú */
   .notetext{width:100%; font:inherit; padding:11px 13px; border-radius:13px; border:1px solid var(--line); background:#fff; outline:none; resize:vertical; line-height:1.55}
   .notetext:focus{border-color:var(--accent); box-shadow:var(--ring)}
@@ -450,7 +458,9 @@
 
   /* Điện thoại: thanh tab vừa khít màn hình, không tràn ngang */
   @media(max-width:640px){
-    .tabbtn{font-size:13px; padding:8px 2px; gap:4px}
+    .tabbar{overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+    .tabbar::-webkit-scrollbar{display:none}
+    .tabbtn{flex:none; font-size:13px; padding:8px 12px; gap:4px}
     .tabbtn svg{display:none}
     .tabbtn .cnt{padding:1px 6px; font-size:11px}
     #btnAuth{max-width:80vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -736,11 +746,11 @@
       </div>
       <div class="pomo-stats" id="pomoStats"></div>
       <div class="pomo-bar">
-        <button class="pomo-barbtn" id="pomoMusicBtn" type="button">🎵 Nhạc</button>
+        <button class="pomo-barbtn" id="pomoMusicBtn" type="button">🎵 <span class="pomo-barlbl">Nhạc</span></button>
         <button class="pomo-start" id="pomoStartBtn" type="button">Bắt đầu</button>
         <button class="pomo-barbtn" id="pomoResetBtn" type="button" title="Đặt lại">↺</button>
         <button class="pomo-barbtn" id="pomoSkipBtn" type="button" title="Bỏ qua phiên">⏭</button>
-        <button class="pomo-barbtn" id="pomoTasksBtn" type="button">✅ Việc cần làm</button>
+        <button class="pomo-barbtn" id="pomoTasksBtn" type="button">✅ <span class="pomo-barlbl">Việc cần làm</span></button>
       </div>
       <div class="pomo-progress"><div class="pomo-progressfill" id="pomoBarFill"></div></div>
     </div>
