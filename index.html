@@ -484,6 +484,8 @@
   #imgOverlay .btn{background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.28); color:#fff}
   #imgOverlay .btn:active{background:rgba(255,255,255,.22)}
   #imgOverlay .btn.primary{background:var(--accent); border-color:transparent}
+  #imgOverlay #imgTitle, #imgOverlay .imgdlrow{transition:opacity .2s}
+  #imgOverlay .modal.imgzoomed #imgTitle, #imgOverlay .modal.imgzoomed .imgdlrow{opacity:0; pointer-events:none}
   /* Hướng dẫn từng bước cho người mới */
   #tourOverlay{position:fixed; inset:0; z-index:200; display:none; touch-action:none}
   #tourOverlay.open{display:block}
@@ -787,7 +789,7 @@
     <button class="xbtn" id="imgClose" type="button" aria-label="Đóng">✕</button>
     <h3 id="imgTitle" style="margin:0 36px 10px 0;font-size:16px">Ảnh tài liệu</h3>
     <div id="imgFrameWrap"></div>
-    <div style="display:flex;gap:8px;margin-top:12px">
+    <div class="imgdlrow" style="display:flex;gap:8px;margin-top:12px">
       <a class="btn" id="imgDownload" href="#" target="_blank" rel="noopener" style="flex:1;justify-content:center;text-decoration:none">⬇️ Tải xuống</a>
       <button class="btn" id="imgDelete" type="button" style="flex:1;justify-content:center;color:#FCA5A5">🗑 Xoá ảnh này</button>
     </div>
@@ -2485,10 +2487,16 @@ let currentImg = null;
 let imgFitFn = null;
 let imgZoom = { s: 1, tx: 0, ty: 0, ts: 1, ttx: 0, tty: 0 };
 let imgZoomAnim = 0;
+const IMG_ZOOM_MAX = 6;
+const IMG_CLICK_ZOOM = 2.3;
 function applyImgZoom() {
   const img = document.getElementById("imgZoomImg");
   if (!img) return;
   img.style.transform = "translate(" + imgZoom.tx + "px," + imgZoom.ty + "px) scale(" + imgZoom.s + ")";
+  const wrap = document.getElementById("imgZoomWrap");
+  if (wrap) wrap.style.cursor = imgZoom.ts > 1.01 ? "grab" : "zoom-in";
+  const modal = document.querySelector("#imgOverlay .modal");
+  if (modal) modal.classList.toggle("imgzoomed", imgZoom.ts > 1.01);
 }
 function clampOne(sv, txv, tyv, wrap, img) {
   if (sv <= 1) return [1, 0, 0];
@@ -2505,26 +2513,29 @@ function clampImgZoom() {
   const b = clampOne(imgZoom.ts, imgZoom.ttx, imgZoom.tty, wrap, img);
   imgZoom.ts = b[0]; imgZoom.ttx = b[1]; imgZoom.tty = b[2];
 }
+function stopImgTween(sync) {
+  if (imgZoomAnim) { cancelAnimationFrame(imgZoomAnim); imgZoomAnim = 0; }
+  if (sync) { imgZoom.ts = imgZoom.s; imgZoom.ttx = imgZoom.tx; imgZoom.tty = imgZoom.ty; }
+}
 function animateImgZoom() {
-  if (imgZoomAnim) return;
-  const step = function () {
-    const k = 0.22;
-    imgZoom.s += (imgZoom.ts - imgZoom.s) * k;
-    imgZoom.tx += (imgZoom.ttx - imgZoom.tx) * k;
-    imgZoom.ty += (imgZoom.tty - imgZoom.ty) * k;
-    if (Math.abs(imgZoom.ts - imgZoom.s) < 0.002 && Math.abs(imgZoom.ttx - imgZoom.tx) < 0.5 && Math.abs(imgZoom.tty - imgZoom.ty) < 0.5) {
-      imgZoom.s = imgZoom.ts; imgZoom.tx = imgZoom.ttx; imgZoom.ty = imgZoom.tty;
-      clampImgZoom(); applyImgZoom();
-      imgZoomAnim = 0;
-      return;
-    }
+  stopImgTween(false);
+  const from = { s: imgZoom.s, tx: imgZoom.tx, ty: imgZoom.ty };
+  const to = { s: imgZoom.ts, tx: imgZoom.ttx, ty: imgZoom.tty };
+  const t0 = performance.now(), DUR = 200;
+  const step = function (now) {
+    const pr = Math.min(1, (now - t0) / DUR);
+    const e = 1 - Math.pow(1 - pr, 3);
+    imgZoom.s = from.s + (to.s - from.s) * e;
+    imgZoom.tx = from.tx + (to.tx - from.tx) * e;
+    imgZoom.ty = from.ty + (to.ty - from.ty) * e;
+    if (pr >= 1) { imgZoom.s = to.s; imgZoom.tx = to.tx; imgZoom.ty = to.ty; clampImgZoom(); applyImgZoom(); imgZoomAnim = 0; return; }
     clampImgZoom(); applyImgZoom();
     imgZoomAnim = requestAnimationFrame(step);
   };
   imgZoomAnim = requestAnimationFrame(step);
 }
 function zoomToTarget(newTs, px, py) {
-  newTs = Math.min(4, Math.max(1, newTs));
+  newTs = Math.min(IMG_ZOOM_MAX, Math.max(1, newTs));
   if (newTs <= 1) { imgZoom.ts = 1; imgZoom.ttx = 0; imgZoom.tty = 0; }
   else {
     imgZoom.ttx = px - newTs * (px - imgZoom.ttx) / imgZoom.ts;
@@ -2533,6 +2544,10 @@ function zoomToTarget(newTs, px, py) {
   }
   clampImgZoom();
   animateImgZoom();
+}
+function toggleImgZoom(px, py) {
+  if (imgZoom.ts > 1.01) zoomToTarget(1, 0, 0);
+  else zoomToTarget(IMG_CLICK_ZOOM, px, py);
 }
 function wrapCenterOffset(wrap, clientX, clientY) {
   const r = wrap.getBoundingClientRect();
@@ -2543,20 +2558,23 @@ function wireImgZoom() {
   const img = document.getElementById("imgZoomImg");
   if (!wrap || !img) return;
   imgZoom = { s: 1, tx: 0, ty: 0, ts: 1, ttx: 0, tty: 0 };
-  if (imgZoomAnim) { cancelAnimationFrame(imgZoomAnim); imgZoomAnim = 0; }
+  stopImgTween(false);
   applyImgZoom();
-  let mode = "", startDist = 0, startScale = 1, startX = 0, startY = 0, startTx = 0, startTy = 0, moved = false, lastTap = 0, lastTapX = 0, lastTapY = 0;
+  let mode = "", startDist = 0, startScale = 1, startX = 0, startY = 0, startTx = 0, startTy = 0, moved = false, lastTap = 0, lastTapX = 0, lastTapY = 0, touchOnImg = false;
   function dist(t) { const dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy); }
   wrap.addEventListener("touchstart", function (e) {
+    stopImgTween(true);
+    touchOnImg = (e.target === img);
     if (e.touches.length === 2) { mode = "pinch"; startDist = dist(e.touches); startScale = imgZoom.s; startTx = imgZoom.tx; startTy = imgZoom.ty; const o = wrapCenterOffset(wrap, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2); startX = o[0]; startY = o[1]; }
     else if (e.touches.length === 1) { mode = "pan"; startX = e.touches[0].clientX; startY = e.touches[0].clientY; startTx = imgZoom.tx; startTy = imgZoom.ty; moved = false; }
   }, { passive: false });
   wrap.addEventListener("touchmove", function (e) {
     e.preventDefault();
     if (mode === "pinch" && e.touches.length === 2 && startDist > 0) {
-      const ns = Math.min(4, Math.max(1, startScale * dist(e.touches) / startDist));
-      imgZoom.tx = startX - ns * (startX - startTx) / startScale;
-      imgZoom.ty = startY - ns * (startY - startTy) / startScale;
+      const ns = Math.min(IMG_ZOOM_MAX, Math.max(1, startScale * dist(e.touches) / startDist));
+      const o = wrapCenterOffset(wrap, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+      imgZoom.tx = o[0] - ns * (startX - startTx) / startScale;
+      imgZoom.ty = o[1] - ns * (startY - startTy) / startScale;
       imgZoom.s = ns;
       imgZoom.ts = ns; imgZoom.ttx = imgZoom.tx; imgZoom.tty = imgZoom.ty;
       clampImgZoom(); applyImgZoom();
@@ -2567,37 +2585,49 @@ function wireImgZoom() {
     }
   }, { passive: false });
   wrap.addEventListener("touchend", function (e) {
+    e.preventDefault();
     if (mode === "pan" && !moved && e.touches.length === 0) {
-      const now = Date.now();
       const ct = e.changedTouches && e.changedTouches[0];
+      if (!touchOnImg) { closeImg(); return; }
+      const now = Date.now();
       if (ct) { lastTapX = ct.clientX; lastTapY = ct.clientY; }
       if (now - lastTap < 320) {
         const o = wrapCenterOffset(wrap, lastTapX, lastTapY);
-        if (imgZoom.ts > 1) zoomToTarget(1, 0, 0); else zoomToTarget(2.5, o[0], o[1]);
+        toggleImgZoom(o[0], o[1]);
         lastTap = 0;
       } else lastTap = now;
     }
     if (e.touches.length === 0) { mode = ""; if (imgZoom.ts <= 1.01) zoomToTarget(1, 0, 0); }
-    else if (e.touches.length === 1) { mode = "pan"; startX = e.touches[0].clientX; startY = e.touches[0].clientY; startTx = imgZoom.tx; startTy = imgZoom.ty; }
-  });
+    else if (e.touches.length === 1) { mode = "pan"; startX = e.touches[0].clientX; startY = e.touches[0].clientY; startTx = imgZoom.tx; startTy = imgZoom.ty; moved = true; }
+  }, { passive: false });
   wrap.addEventListener("wheel", function (e) {
     e.preventDefault();
     const o = wrapCenterOffset(wrap, e.clientX, e.clientY);
     zoomToTarget(imgZoom.ts * (e.deltaY < 0 ? 1.12 : 0.89), o[0], o[1]);
   }, { passive: false });
-  let mDown = false, mX = 0, mY = 0, mTx = 0, mTy = 0;
-  wrap.addEventListener("mousedown", function (e) { mDown = true; mX = e.clientX; mY = e.clientY; mTx = imgZoom.tx; mTy = imgZoom.ty; });
-  wrap.addEventListener("mousemove", function (e) { if (!mDown || imgZoom.s <= 1) return; imgZoom.tx = mTx + (e.clientX - mX); imgZoom.ty = mTy + (e.clientY - mY); imgZoom.ttx = imgZoom.tx; imgZoom.tty = imgZoom.ty; clampImgZoom(); applyImgZoom(); });
-  wrap.addEventListener("mouseup", function () { mDown = false; });
-  wrap.addEventListener("mouseleave", function () { mDown = false; });
-  wrap.addEventListener("dblclick", function (e) {
-    const o = wrapCenterOffset(wrap, e.clientX, e.clientY);
-    if (imgZoom.ts > 1) zoomToTarget(1, 0, 0); else zoomToTarget(2.5, o[0], o[1]);
+  let mDown = false, mX = 0, mY = 0, mTx = 0, mTy = 0, mMoved = false, mTarget = null;
+  wrap.addEventListener("mousedown", function (e) { stopImgTween(true); mDown = true; mMoved = false; mTarget = e.target; mX = e.clientX; mY = e.clientY; mTx = imgZoom.tx; mTy = imgZoom.ty; });
+  wrap.addEventListener("mousemove", function (e) { if (!mDown) return; if (Math.abs(e.clientX - mX) + Math.abs(e.clientY - mY) > 5) mMoved = true; if (!mMoved || imgZoom.s <= 1) return; imgZoom.tx = mTx + (e.clientX - mX); imgZoom.ty = mTy + (e.clientY - mY); imgZoom.ttx = imgZoom.tx; imgZoom.tty = imgZoom.ty; clampImgZoom(); applyImgZoom(); });
+  wrap.addEventListener("mouseup", function (e) {
+    const wasDown = mDown; mDown = false;
+    if (!wasDown) return;
+    if (!mMoved) {
+      if (mTarget === img) { const o = wrapCenterOffset(wrap, e.clientX, e.clientY); toggleImgZoom(o[0], o[1]); }
+      else closeImg();
+    }
+    applyImgZoom();
   });
+  wrap.addEventListener("mouseleave", function () { mDown = false; });
   const zi = document.getElementById("imgZoomIn"), zo = document.getElementById("imgZoomOut"), zr = document.getElementById("imgZoomReset");
   if (zi) zi.addEventListener("click", function () { zoomToTarget(imgZoom.ts * 1.35, 0, 0); });
   if (zo) zo.addEventListener("click", function () { zoomToTarget(imgZoom.ts / 1.35, 0, 0); });
   if (zr) zr.addEventListener("click", function () { zoomToTarget(1, 0, 0); });
+  if (!window.__imgEscWired) {
+    window.__imgEscWired = true;
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && document.getElementById("imgOverlay").classList.contains("open")) closeImg();
+    });
+  }
 }
 
 function openImg(L, idx, kind) {
@@ -2613,29 +2643,25 @@ function openImg(L, idx, kind) {
   document.getElementById("imgOverlay").classList.add("open");
   fetchImgObjectUrl(id).then(function (u) {
     if (!currentImg || currentImg.id !== id) return;
-    wrap.innerHTML = '<div id="imgZoomWrap" style="position:relative;overflow:hidden;border-radius:6px;background:transparent;touch-action:none;width:fit-content;max-width:100%;margin:0 auto;display:flex;align-items:center;justify-content:center">' +
-      '<img id="imgZoomImg" src="' + u + '" alt="Ảnh tài liệu" draggable="false" style="max-width:100%;max-height:min(84vh,1400px);display:block;user-select:none;-webkit-user-drag:none;will-change:transform">' +
+    wrap.innerHTML = '<div id="imgZoomWrap" style="position:relative;overflow:hidden;border-radius:6px;background:transparent;touch-action:none;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center">' +
+      '<img id="imgZoomImg" src="' + u + '" alt="Ảnh tài liệu" draggable="false" style="max-width:100%;max-height:100%;display:block;user-select:none;-webkit-user-drag:none;will-change:transform">' +
       '</div>' +
       '<div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">' +
       '<button class="btn small" id="imgZoomOut" type="button">−</button>' +
       '<button class="btn small" id="imgZoomIn" type="button">＋</button>' +
       '<button class="btn small" id="imgZoomReset" type="button">Vừa khung</button>' +
-      '<span style="color:rgba(255,255,255,.65);font-size:12.5px">Chụm 2 ngón để phóng to, kéo để xem, chạm 2 lần để về vừa khung</span></div>';
+      '<span style="color:rgba(255,255,255,.65);font-size:12.5px">Bấm vào ảnh để phóng to / thu nhỏ · kéo để xem · chụm 2 ngón hoặc lăn chuột để zoom · bấm nền tối để đóng</span></div>';
     wireImgZoom();
     wrap.onclick = function (e) { if (e.target === wrap) closeImg(); };
     const zim = document.getElementById("imgZoomImg");
     const zwrap = document.getElementById("imgZoomWrap");
     function fitImgFrame() {
       if (!zim || !zwrap || !zim.naturalWidth) return;
-      const availW = zwrap.parentElement ? zwrap.parentElement.clientWidth : zwrap.clientWidth;
-      const maxH = zwrap.parentElement ? Math.max(160, zwrap.parentElement.clientHeight - 54) : Math.min(window.innerHeight * 0.84, 1400);
-      const sc = Math.min(availW / zim.naturalWidth, maxH / zim.naturalHeight);
-      zwrap.style.width = Math.round(zim.naturalWidth * sc) + "px";
-      zwrap.style.height = Math.round(zim.naturalHeight * sc) + "px";
-      zwrap.style.margin = "0 auto";
-      zim.style.width = "100%";
-      zim.style.height = "100%";
-      zim.style.maxHeight = "100%";
+      const availW = zwrap.clientWidth, availH = zwrap.clientHeight;
+      if (!availW || !availH) return;
+      const sc = Math.min(availW / zim.naturalWidth, availH / zim.naturalHeight);
+      zim.style.width = Math.round(zim.naturalWidth * sc) + "px";
+      zim.style.height = Math.round(zim.naturalHeight * sc) + "px";
     }
     imgFitFn = fitImgFrame;
     fitImgFrame();
