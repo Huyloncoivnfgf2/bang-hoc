@@ -501,7 +501,11 @@
   #tourStep{font-size:12.5px; color:var(--muted); font-weight:600}
   #tourNext{min-width:130px; justify-content:center}
   .pdfcanvas{display:block; margin:0 auto; height:auto; border-radius:8px; box-shadow:0 2px 14px rgba(26,35,50,.18); background:#fff}
-  #filePages{width:max-content; min-width:100%; margin:0 auto}
+  #filePages{width:max-content; min-width:100%; margin:0 auto; transform-origin:0 0; will-change:transform}
+  #fileBody{touch-action:pan-x pan-y}
+  #fileBody.pdfzoomed{touch-action:none; user-select:none; -webkit-user-select:none}
+  #fileOverlay #fileTitle, #fileOverlay #fileSub{transition:opacity .2s}
+  #fileOverlay .modal.pdfzoomed #fileTitle, #fileOverlay .modal.pdfzoomed #fileSub{opacity:0; pointer-events:none}
   .pdfnav{display:flex; align-items:center; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap}
   .pdfnav .btn:disabled{opacity:.45; cursor:default}
 </style>
@@ -2395,11 +2399,13 @@ async function openFile(L, idx) {
   if (!f) return;
   fileView = { L: L, f: f, idx: idx, page: 1, scale: 1.4, pdfDoc: null };
   document.getElementById("fileTitle").textContent = f.n;
-  document.getElementById("fileSub").textContent = "File PDF - xem ngay trên web";
+  document.getElementById("fileSub").textContent = "File PDF - xem ngay trên web · bấm 2 lần hoặc chụm 2 ngón để zoom · kéo để xem";
   document.getElementById("fileBody").innerHTML = '<div style="color:var(--muted);padding:40px 0">⏳ Đang tải file…</div>';
   document.getElementById("filePageInfo").textContent = "";
   const j0 = document.getElementById("fileJump"); if (j0) j0.value = "";
   document.getElementById("fileOverlay").classList.add("open");
+  resetPdfZoom();
+  wirePdfZoom();
   try {
     await loadPdfJs();
     const blob = await fetchFileBlob(f.id);
@@ -2425,6 +2431,7 @@ async function openFile(L, idx) {
   }
 }
 function closeFile() {
+  resetPdfZoom();
   document.getElementById("fileOverlay").classList.remove("open");
   document.getElementById("fileBody").innerHTML = "";
   if (fileView && fileView.pageObserver) { try { fileView.pageObserver.disconnect(); } catch (e) {} }
@@ -2433,6 +2440,7 @@ function closeFile() {
 }
 function jumpToPage() {
   if (!fileView) return;
+  if (pdfZoom.on) exitPdfZoom();
   const inp = document.getElementById("fileJump");
   const total = fileTotalPages();
   let n = parseInt(inp && inp.value, 10);
@@ -2502,21 +2510,288 @@ async function appendPdfPage(body, fv, i, io) {
   canvas.style.aspectRatio = viewport.width + " / " + viewport.height;
   canvas.style.marginBottom = "6px";
   body.appendChild(canvas);
+  canvas._pagenum = i;
   let done = false;
   async function paint() {
     if (done || fileView !== fv) return;
     done = true;
     const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-    canvas.width = Math.round(viewport.width * dpr);
-    canvas.height = Math.round(viewport.height * dpr);
+    const baseW = viewport.width / fv.scale;
+    let res = fv.scale * Math.max(1, pdfZoom.ts) * dpr;
+    res = Math.min(res, 4096 / baseW);
+    const rvp = page.getViewport({ scale: res });
+    canvas.width = Math.round(rvp.width);
+    canvas.height = Math.round(rvp.height);
     try {
-      const ctx = canvas.getContext("2d");
-      ctx.scale(dpr, dpr);
-      await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+      await page.render({ canvasContext: canvas.getContext("2d"), viewport: rvp }).promise;
+      canvas._painted = true;
+      canvas._res = res / dpr;
     } catch (e) {}
   }
   if (io) { canvas._paint = paint; io.observe(canvas); }
   else paint();
+}
+
+/* ===== Zoom PDF kieu anh (Discord): bam 2 lan / cham 2 ngon / lan chuot, keo de xem ===== */
+let pdfZoom = { s: 1, tx: 0, ty: 0, ts: 1, ttx: 0, tty: 0, on: false };
+let pdfZoomAnim = 0;
+let pdfRepaintTimer = 0;
+const PDF_ZOOM_MAX = 6;
+const PDF_CLICK_ZOOM = 2.3;
+function pdfBodyEl() { return document.getElementById("fileBody"); }
+function pdfWrapEl() { return document.getElementById("filePages"); }
+function applyPdfZoom() {
+  const body = pdfBodyEl(), wrap = pdfWrapEl();
+  if (!body || !wrap) return;
+  wrap.style.transform = pdfZoom.on ? ("translate(" + pdfZoom.tx + "px," + pdfZoom.ty + "px) scale(" + pdfZoom.s + ")") : "";
+  body.classList.toggle("pdfzoomed", pdfZoom.on);
+  body.style.cursor = pdfZoom.ts > 1.01 ? "grab" : "";
+  const modal = document.querySelector("#fileOverlay .modal");
+  if (modal) modal.classList.toggle("pdfzoomed", pdfZoom.ts > 1.01);
+}
+function clampPdfOne(sv, txv, tyv) {
+  const body = pdfBodyEl(), wrap = pdfWrapEl();
+  if (!body || !wrap) return [txv, tyv];
+  const vw = body.clientWidth, vh = body.clientHeight;
+  const dw = wrap.offsetWidth * sv, dh = wrap.offsetHeight * sv;
+  const nx = dw <= vw ? (vw - dw) / 2 : Math.min(0, Math.max(vw - dw, txv));
+  const ny = dh <= vh ? (vh - dh) / 2 : Math.min(0, Math.max(vh - dh, tyv));
+  return [nx, ny];
+}
+function clampPdfZoom() {
+  const a = clampPdfOne(pdfZoom.s, pdfZoom.tx, pdfZoom.ty);
+  pdfZoom.tx = a[0]; pdfZoom.ty = a[1];
+  const b = clampPdfOne(pdfZoom.ts, pdfZoom.ttx, pdfZoom.tty);
+  pdfZoom.ttx = b[0]; pdfZoom.tty = b[1];
+}
+function enterPdfZoom() {
+  if (pdfZoom.on) return;
+  const body = pdfBodyEl();
+  if (!body) return;
+  pdfZoom.tx = -body.scrollLeft; pdfZoom.ty = -body.scrollTop;
+  pdfZoom.s = 1; pdfZoom.ts = 1; pdfZoom.ttx = pdfZoom.tx; pdfZoom.tty = pdfZoom.ty;
+  pdfZoom.on = true;
+  body.style.overflow = "hidden";
+  body.scrollLeft = 0; body.scrollTop = 0;
+  applyPdfZoom();
+}
+function exitPdfZoom() {
+  const body = pdfBodyEl(), wrap = pdfWrapEl();
+  const tx = pdfZoom.tx, ty = pdfZoom.ty;
+  pdfZoom = { s: 1, tx: 0, ty: 0, ts: 1, ttx: 0, tty: 0, on: false };
+  if (wrap) wrap.style.transform = "";
+  if (body) {
+    body.style.overflow = "auto";
+    body.classList.remove("pdfzoomed");
+    body.style.cursor = "";
+    if (wrap) {
+      body.scrollLeft = Math.min(Math.max(0, -tx), Math.max(0, wrap.offsetWidth - body.clientWidth));
+      body.scrollTop = Math.min(Math.max(0, -ty), Math.max(0, wrap.offsetHeight - body.clientHeight));
+    }
+  }
+  const modal = document.querySelector("#fileOverlay .modal");
+  if (modal) modal.classList.remove("pdfzoomed");
+}
+function resetPdfZoom() {
+  if (pdfZoomAnim) { cancelAnimationFrame(pdfZoomAnim); pdfZoomAnim = 0; }
+  if (pdfRepaintTimer) { clearTimeout(pdfRepaintTimer); pdfRepaintTimer = 0; }
+  pdfZoom = { s: 1, tx: 0, ty: 0, ts: 1, ttx: 0, tty: 0, on: false };
+  const body = pdfBodyEl(), wrap = pdfWrapEl();
+  if (wrap) wrap.style.transform = "";
+  if (body) { body.style.overflow = "auto"; body.classList.remove("pdfzoomed"); body.style.cursor = ""; }
+  const modal = document.querySelector("#fileOverlay .modal");
+  if (modal) modal.classList.remove("pdfzoomed");
+}
+function stopPdfTween(sync) {
+  if (pdfZoomAnim) { cancelAnimationFrame(pdfZoomAnim); pdfZoomAnim = 0; }
+  if (sync) { pdfZoom.ts = pdfZoom.s; pdfZoom.ttx = pdfZoom.tx; pdfZoom.tty = pdfZoom.ty; }
+}
+function animatePdfZoom() {
+  stopPdfTween(false);
+  const from = { s: pdfZoom.s, tx: pdfZoom.tx, ty: pdfZoom.ty };
+  const to = { s: pdfZoom.ts, tx: pdfZoom.ttx, ty: pdfZoom.tty };
+  const t0 = performance.now(), DUR = 200;
+  const step = function (now) {
+    const pr = Math.min(1, (now - t0) / DUR);
+    const e = 1 - Math.pow(1 - pr, 3);
+    pdfZoom.s = from.s + (to.s - from.s) * e;
+    pdfZoom.tx = from.tx + (to.tx - from.tx) * e;
+    pdfZoom.ty = from.ty + (to.ty - from.ty) * e;
+    if (pr >= 1) {
+      pdfZoom.s = to.s; pdfZoom.tx = to.tx; pdfZoom.ty = to.ty;
+      clampPdfZoom(); applyPdfZoom(); pdfZoomAnim = 0;
+      if (pdfZoom.ts <= 1.01) exitPdfZoom(); else schedulePdfRepaint();
+      return;
+    }
+    clampPdfZoom(); applyPdfZoom();
+    pdfZoomAnim = requestAnimationFrame(step);
+  };
+  pdfZoomAnim = requestAnimationFrame(step);
+}
+function zoomPdfTo(newTs, px, py) {
+  if (!fileView) return;
+  newTs = Math.min(PDF_ZOOM_MAX, Math.max(1, newTs));
+  if (!pdfZoom.on) { if (newTs <= 1.01) return; enterPdfZoom(); }
+  pdfZoom.ttx = px - newTs * (px - pdfZoom.ttx) / pdfZoom.ts;
+  pdfZoom.tty = py - newTs * (py - pdfZoom.tty) / pdfZoom.ts;
+  pdfZoom.ts = newTs;
+  clampPdfZoom();
+  animatePdfZoom();
+}
+function togglePdfZoom(px, py) {
+  if (pdfZoom.ts > 1.01) zoomPdfTo(1, px, py);
+  else zoomPdfTo(PDF_CLICK_ZOOM, px, py);
+}
+function pdfBodyPoint(clientX, clientY) {
+  const r = pdfBodyEl().getBoundingClientRect();
+  return [clientX - r.left, clientY - r.top];
+}
+function pdfResScale() {
+  if (!fileView) return 1;
+  return fileView.scale * Math.max(1, pdfZoom.ts);
+}
+function schedulePdfRepaint() {
+  if (pdfRepaintTimer) clearTimeout(pdfRepaintTimer);
+  pdfRepaintTimer = setTimeout(function () { pdfRepaintTimer = 0; pdfRepaintVisible(); }, 250);
+}
+function pdfRepaintVisible() {
+  const fv = fileView;
+  if (!fv || !fv.pdfDoc) return;
+  const body = pdfBodyEl();
+  if (!body) return;
+  const br = body.getBoundingClientRect();
+  const need = pdfResScale();
+  document.querySelectorAll("#filePages canvas.pdfcanvas").forEach(function (c) {
+    if (!c._painted || c._repainting) return;
+    if ((c._res || 0) >= need * 0.95) return;
+    const r = c.getBoundingClientRect();
+    if (r.bottom < br.top - br.height || r.top > br.bottom + br.height) return;
+    repaintPdfCanvas(c);
+  });
+}
+async function repaintPdfCanvas(canvas) {
+  const fv = fileView;
+  if (!fv || !fv.pdfDoc || canvas._repainting) return;
+  canvas._repainting = true;
+  try {
+    const page = await fv.pdfDoc.getPage(canvas._pagenum);
+    if (fileView !== fv) { canvas._repainting = false; return; }
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    const baseW = page.getViewport({ scale: 1 }).width;
+    let res = pdfResScale() * dpr;
+    res = Math.min(res, 4096 / baseW);
+    const rvp = page.getViewport({ scale: res });
+    const tmp = document.createElement("canvas");
+    tmp.width = Math.round(rvp.width); tmp.height = Math.round(rvp.height);
+    await page.render({ canvasContext: tmp.getContext("2d"), viewport: rvp }).promise;
+    if (fileView !== fv) { canvas._repainting = false; return; }
+    canvas.width = tmp.width; canvas.height = tmp.height;
+    canvas.getContext("2d").drawImage(tmp, 0, 0);
+    canvas._res = res / dpr;
+  } catch (e) {}
+  canvas._repainting = false;
+}
+function wirePdfZoom() {
+  const body = pdfBodyEl();
+  if (!body || body._pdfWired) return;
+  body._pdfWired = true;
+  let mode = "", startDist = 0, startScale = 1, startX = 0, startY = 0, startTx = 0, startTy = 0, moved = false, lastTap = 0, lastTapX = 0, lastTapY = 0;
+  function dist(t) { const dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy); }
+  body.addEventListener("touchstart", function (e) {
+    if (!fileView) return;
+    stopPdfTween(true);
+    if (e.touches.length === 2) {
+      if (!pdfZoom.on) enterPdfZoom();
+      mode = "pinch"; startDist = dist(e.touches); startScale = pdfZoom.s; startTx = pdfZoom.tx; startTy = pdfZoom.ty;
+      const o = pdfBodyPoint((e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+      startX = o[0]; startY = o[1];
+    } else if (e.touches.length === 1) {
+      mode = "pan"; startX = e.touches[0].clientX; startY = e.touches[0].clientY; startTx = pdfZoom.tx; startTy = pdfZoom.ty; moved = false;
+    }
+  }, { passive: false });
+  body.addEventListener("touchmove", function (e) {
+    if (!fileView) return;
+    if (mode === "pinch" && e.touches.length === 2 && startDist > 0) {
+      e.preventDefault();
+      const ns = Math.min(PDF_ZOOM_MAX, Math.max(1, startScale * dist(e.touches) / startDist));
+      const o = pdfBodyPoint((e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+      pdfZoom.tx = o[0] - ns * (startX - startTx) / startScale;
+      pdfZoom.ty = o[1] - ns * (startY - startTy) / startScale;
+      pdfZoom.s = ns;
+      pdfZoom.ts = ns; pdfZoom.ttx = pdfZoom.tx; pdfZoom.tty = pdfZoom.ty;
+      clampPdfZoom(); applyPdfZoom();
+    } else if (mode === "pan" && e.touches.length === 1) {
+      const dx = e.touches[0].clientX - startX, dy = e.touches[0].clientY - startY;
+      if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+      if (moved && pdfZoom.on) {
+        e.preventDefault();
+        pdfZoom.tx = startTx + dx; pdfZoom.ty = startTy + dy;
+        pdfZoom.ttx = pdfZoom.tx; pdfZoom.tty = pdfZoom.ty;
+        clampPdfZoom(); applyPdfZoom();
+      }
+    }
+  }, { passive: false });
+  body.addEventListener("touchend", function (e) {
+    if (!fileView) return;
+    if (mode === "pan" && !moved && e.touches.length === 0) {
+      const t = e.target;
+      if (t && (t.tagName === "CANVAS" || t.id === "filePages" || t === body)) {
+        e.preventDefault();
+        const ct = e.changedTouches && e.changedTouches[0];
+        const now = Date.now();
+        if (ct) { lastTapX = ct.clientX; lastTapY = ct.clientY; }
+        if (now - lastTap < 320) {
+          const o = pdfBodyPoint(lastTapX, lastTapY);
+          togglePdfZoom(o[0], o[1]);
+          lastTap = 0;
+        } else lastTap = now;
+      }
+    }
+    if (e.touches.length === 0) {
+      const wasPinch = mode === "pinch";
+      mode = "";
+      if (pdfZoom.on && pdfZoom.ts <= 1.01) zoomPdfTo(1, 0, 0);
+      else if (wasPinch) schedulePdfRepaint();
+    } else if (e.touches.length === 1) {
+      mode = "pan"; startX = e.touches[0].clientX; startY = e.touches[0].clientY; startTx = pdfZoom.tx; startTy = pdfZoom.ty; moved = true;
+    }
+  }, { passive: false });
+  body.addEventListener("wheel", function (e) {
+    if (!fileView) return;
+    if (!pdfZoom.on && !e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const o = pdfBodyPoint(e.clientX, e.clientY);
+    zoomPdfTo(pdfZoom.ts * (e.deltaY < 0 ? 1.12 : 0.89), o[0], o[1]);
+  }, { passive: false });
+  body.addEventListener("dblclick", function (e) {
+    if (!fileView) return;
+    e.preventDefault();
+    const o = pdfBodyPoint(e.clientX, e.clientY);
+    togglePdfZoom(o[0], o[1]);
+  });
+  let mDown = false, mX = 0, mY = 0, mTx = 0, mTy = 0, mMoved = false;
+  body.addEventListener("mousedown", function (e) {
+    if (!fileView || !pdfZoom.on) return;
+    stopPdfTween(true);
+    mDown = true; mMoved = false; mX = e.clientX; mY = e.clientY; mTx = pdfZoom.tx; mTy = pdfZoom.ty;
+  });
+  body.addEventListener("mousemove", function (e) {
+    if (!mDown) return;
+    if (Math.abs(e.clientX - mX) + Math.abs(e.clientY - mY) > 5) mMoved = true;
+    if (!mMoved) return;
+    pdfZoom.tx = mTx + (e.clientX - mX); pdfZoom.ty = mTy + (e.clientY - mY);
+    pdfZoom.ttx = pdfZoom.tx; pdfZoom.tty = pdfZoom.ty;
+    clampPdfZoom(); applyPdfZoom();
+  });
+  body.addEventListener("mouseup", function () { mDown = false; });
+  body.addEventListener("mouseleave", function () { mDown = false; });
+  body.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+  if (!window.__pdfEscWired) {
+    window.__pdfEscWired = true;
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && document.getElementById("fileOverlay").classList.contains("open")) closeFile();
+    });
+  }
 }
 
 let currentImg = null;
@@ -4582,8 +4857,8 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   pickNoteSubject(noteSubject);
   document.getElementById("fileClose").addEventListener("click", closeFile);
   document.getElementById("fileOverlay").addEventListener("click", function (e) { if (e.target === this) closeFile(); });
-  document.getElementById("fileZoomIn").addEventListener("click", function () { if (fileView) { fileView.scale = Math.min(3, fileView.scale + 0.3); renderAllPages(); } });
-  document.getElementById("fileZoomOut").addEventListener("click", function () { if (fileView) { fileView.scale = Math.max(0.7, fileView.scale - 0.3); renderAllPages(); } });
+  document.getElementById("fileZoomIn").addEventListener("click", function () { if (fileView) { const b = pdfBodyEl(); zoomPdfTo(pdfZoom.ts * 1.4, b.clientWidth / 2, b.clientHeight / 2); } });
+  document.getElementById("fileZoomOut").addEventListener("click", function () { if (fileView) { const b = pdfBodyEl(); zoomPdfTo(pdfZoom.ts / 1.4, b.clientWidth / 2, b.clientHeight / 2); } });
   document.getElementById("fileGo").addEventListener("click", jumpToPage);
   document.getElementById("fileJump").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); jumpToPage(); } });
   document.getElementById("imgClose").addEventListener("click", closeImg);
