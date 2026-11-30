@@ -2160,15 +2160,18 @@ function compressImage(file) {
   return new Promise(function (resolve, reject) {
     function done(src, w, h, cleanup) {
       /* Ảnh vừa và nhẹ thì giữ NGUYÊN file gốc, không nén lại cho khỏi mờ chữ */
-      if (Math.max(w, h) <= 1920 && file.size <= 3 * 1024 * 1024) { if (cleanup) cleanup(); resolve(file); return; }
-      const max = 1920;
+      if (Math.max(w, h) <= 2560 && file.size <= 4 * 1024 * 1024) { if (cleanup) cleanup(); resolve(file); return; }
+      const max = 2560;
       const sc = Math.min(1, max / Math.max(w, h));
       const cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
       const c = document.createElement("canvas");
       c.width = cw; c.height = ch;
-      c.getContext("2d").drawImage(src, 0, 0, cw, ch);
+      const cx2 = c.getContext("2d");
+      cx2.imageSmoothingEnabled = true;
+      cx2.imageSmoothingQuality = "high";
+      cx2.drawImage(src, 0, 0, cw, ch);
       if (cleanup) cleanup();
-      c.toBlob(function (b) { if (b) resolve(b); else reject(new Error("compress")); }, "image/jpeg", 0.92);
+      c.toBlob(function (b) { if (b) resolve(b); else reject(new Error("compress")); }, "image/jpeg", 0.95);
     }
     function viaImg() {
       const url = URL.createObjectURL(file);
