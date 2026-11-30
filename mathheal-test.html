@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test chua cong thuc bi cat doi</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;margin:16px;background:#F6F8FC;color:#1A2332;line-height:1.6}
+.case{background:#fff;border:1px solid #D8E1EE;border-radius:12px;padding:12px 14px;margin:10px 0}
+.case h4{margin:0 0 6px;font-size:13px;color:#5B6B82}
+#dbg{position:fixed;left:8px;bottom:8px;z-index:99;background:#0f172a;color:#a5f3fc;font:12px/1.6 monospace;padding:8px 10px;border-radius:8px;max-width:94vw;white-space:pre-wrap}
+.katex-display{margin:8px 0;overflow-x:auto}
+</style></head><body>
+<h2>Trang test chua cong thuc bi cat doi boi the dinh dang</h2>
+
+<div class="case" id="case1"><h4>Case 1 - giong anh chup: to do cat giua cong thuc</h4>
+<div><span style="color:#DC2626;font-size:20px"><b>1. Cong thuc nen tang: $p = \frac{2}</b></span>{3}n_0\overline{W_đ}$</div></div>
+
+<div class="case" id="case2"><h4>Case 2 - cong thuc thuong trong 1 node</h4>
+<div>Thay $\overline{W_đ} = \frac{3}{2}k_BT$ vao, ta duoc $p = n_0k_BT$.</div></div>
+
+<div class="case" id="case3"><h4>Case 3 - the b nam giua cong thuc</h4>
+<div>Dong nang: $\frac{1}{2}<b>mv^2</b>$ la cong thuc quen thuoc.</div></div>
+
+<div class="case" id="case4"><h4>Case 4 - cong thuc hien thi $$ bi cat boi span</h4>
+<div><span>$$\int_0^1</span> x^2 \, dx$$</div></div>
+
+<div class="case" id="case5"><h4>Case 5 - dau $ le khong co cap (giu nguyen, khong loi)</h4>
+<div>Gia $5 mot cai, mua 2 cai la $10.</div></div>
+
+<div class="case" id="case6"><h4>Case 6 - dau thoat + cong thuc that</h4>
+<div>Gia \$5 va cong thuc $x^2 + y^2$ o day.</div></div>
+
+<div class="case" id="case7"><h4>Case 7 - hai cong thuc, cai thu hai bi cat</h4>
+<div>$a^2$ va <span>$b^2 +</span> c^2$ la hai cong thuc.</div></div>
+
+<div class="case" id="case8"><h4>Case 8 - cong thuc rai tren 3 node</h4>
+<div><span>$E =</span> mc<span>^2$</span> noi tieng.</div></div>
+
+<div class="case" id="case9"><h4>Case 9 - o soan .notetext (heal phai bo qua)</h4>
+<div class="notetext"><span>$p = \frac{2}</span>{3}n_0$</div></div>
+
+<div id="dbg">dbg…</div>
+
+<script>
+/* Chua cong thuc bi cat doi boi the dinh dang: gom cac doan $...$ nam rai tren nhieu text node
+   (vd to mau do mot phan dong lam cong thuc tach lam doi) ve mot text node duy nhat
+   de renderMathInElement nhan dien duoc. Chi chay o phan hien thi, khong dung o soan .notetext. */
+function healSplitMath(el) {
+  const BLOCKS = { DIV: 1, P: 1, LI: 1, TD: 1, TH: 1, H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, BLOCKQUOTE: 1, PRE: 1, SECTION: 1, ARTICLE: 1 };
+  const DELIMS = [["$$", "$$"], ["\\(", "\\)"], ["\\[", "\\]"], ["$", "$"]];
+  function blockOf(node) {
+    let n = node.parentNode;
+    while (n && n !== el) { if (n.nodeType === 1 && BLOCKS[n.tagName]) return n; n = n.parentNode; }
+    return el;
+  }
+  function findSpanFrom(str, from) {
+    for (let i = from; i < str.length; i++) {
+      if (str[i] === "\\" && str[i + 1] === "$") { i++; continue; }
+      for (let d = 0; d < DELIMS.length; d++) {
+        const L = DELIMS[d][0], R = DELIMS[d][1];
+        if (str.startsWith(L, i)) {
+          let j = i + L.length;
+          while (j < str.length) {
+            if (str[j] === "\\" && str[j + 1] === "$") { j += 2; continue; }
+            if (str.startsWith(R, j)) return [i, j + R.length];
+            j++;
+          }
+          return null;
+        }
+      }
+    }
+    return null;
+  }
+  function healGroup(nodes) {
+    for (let iter = 0; iter < 60; iter++) {
+      let str = ""; const offs = [];
+      for (let k = 0; k < nodes.length; k++) { offs.push(str.length); str += nodes[k].nodeValue; }
+      let pos = 0, merged = false;
+      while (pos < str.length) {
+        const span = findSpanFrom(str, pos);
+        if (!span) break;
+        const s0 = span[0], s1 = span[1];
+        let ni0 = -1, ni1 = -1;
+        for (let k = 0; k < nodes.length; k++) {
+          const a = offs[k], b = a + nodes[k].nodeValue.length;
+          if (s0 >= a && s0 < b) ni0 = k;
+          if (s1 - 1 >= a && s1 - 1 < b) ni1 = k;
+        }
+        if (ni0 >= 0 && ni1 > ni0) {
+          const spanText = str.slice(s0, s1);
+          const firstStart = s0 - offs[ni0];
+          const lastEnd = s1 - offs[ni1];
+          nodes[ni0].nodeValue = nodes[ni0].nodeValue.slice(0, firstStart) + spanText;
+          for (let k = ni0 + 1; k < ni1; k++) nodes[k].nodeValue = "";
+          nodes[ni1].nodeValue = nodes[ni1].nodeValue.slice(lastEnd);
+          merged = true;
+          break;
+        }
+        pos = s1;
+      }
+      if (!merged) return;
+    }
+  }
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+    acceptNode: function (nd) {
+      const p = nd.parentNode;
+      if (!p || !p.closest) return NodeFilter.FILTER_REJECT;
+      if (p.closest(".katex") || p.closest(".notetext") || p.closest("script") || p.closest("style") || p.closest("textarea")) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const groups = new Map();
+  let nd;
+  while ((nd = walker.nextNode())) {
+    const b = blockOf(nd);
+    if (!groups.has(b)) groups.set(b, []);
+    groups.get(b).push(nd);
+  }
+  groups.forEach(function (nodes) { healGroup(nodes); });
+}
+function typesetEl(el) {
+  if (!el || !window.renderMathInElement) return;
+  try { healSplitMath(el); } catch (e) {}
+  try {
+    renderMathInElement(el, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false },
+        { left: "\\(", right: "\\)", display: false },
+        { left: "\\[", right: "\\]", display: true }
+      ],
+      throwOnError: false
+    });
+  } catch (e) {}
+}
+function typesetWhenReady(el, tries) {
+  if (!el) return;
+  if (window.renderMathInElement) { typesetEl(el); return; }
+  if ((tries || 0) < 12) setTimeout(function () { typesetWhenReady(el, (tries || 0) + 1); }, 300);
+}
+/* ===== Ảnh tài liệu: lưu trên Google Drive của chủ, mã file ghi ở cột S ===== */
+
+</script>
+<script>
+const before9 = document.querySelector("#case9 .notetext").innerHTML;
+try { healSplitMath(document.getElementById("case9")); } catch (e) { console.error(e); }
+const after9 = document.querySelector("#case9 .notetext").innerHTML;
+window.__case9unchanged = (before9 === after9);
+
+["case1","case2","case3","case4","case5","case6","case7","case8"].forEach(function (id) {
+  typesetWhenReady(document.getElementById(id));
+});
+
+setInterval(function () {
+  function info(id) {
+    const el = document.getElementById(id);
+    const k = el.querySelectorAll(".katex").length;
+    const kd = el.querySelectorAll(".katex-display").length;
+    const t = el.textContent;
+    const raw = (t.indexOf("$") >= 0 || t.indexOf("\\frac") >= 0 || t.indexOf("\\overline") >= 0 || t.indexOf("\\int") >= 0) ? "RAW" : "clean";
+    return id + ": katex=" + k + " display=" + kd + " " + raw;
+  }
+  document.getElementById("dbg").textContent =
+    ["case1","case2","case3","case4","case5","case6","case7","case8"].map(info).join(" | ") +
+    " | case9unchanged=" + window.__case9unchanged;
+}, 400);
+</script>
+</body></html>
