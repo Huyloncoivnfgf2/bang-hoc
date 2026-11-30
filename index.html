@@ -1975,8 +1975,85 @@ function insertMathPair(ed) {
     }
   } catch (e) {}
 }
+/* Chua cong thuc bi cat doi boi the dinh dang: gom cac doan $...$ nam rai tren nhieu text node
+   (vd to mau do mot phan dong lam cong thuc tach lam doi) ve mot text node duy nhat
+   de renderMathInElement nhan dien duoc. Chi chay o phan hien thi, khong dung o soan .notetext. */
+function healSplitMath(el) {
+  const BLOCKS = { DIV: 1, P: 1, LI: 1, TD: 1, TH: 1, H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, BLOCKQUOTE: 1, PRE: 1, SECTION: 1, ARTICLE: 1 };
+  const DELIMS = [["$$", "$$"], ["\\(", "\\)"], ["\\[", "\\]"], ["$", "$"]];
+  function blockOf(node) {
+    let n = node.parentNode;
+    while (n && n !== el) { if (n.nodeType === 1 && BLOCKS[n.tagName]) return n; n = n.parentNode; }
+    return el;
+  }
+  function findSpanFrom(str, from) {
+    for (let i = from; i < str.length; i++) {
+      if (str[i] === "\\" && str[i + 1] === "$") { i++; continue; }
+      for (let d = 0; d < DELIMS.length; d++) {
+        const L = DELIMS[d][0], R = DELIMS[d][1];
+        if (str.startsWith(L, i)) {
+          let j = i + L.length;
+          while (j < str.length) {
+            if (str[j] === "\\" && str[j + 1] === "$") { j += 2; continue; }
+            if (str.startsWith(R, j)) return [i, j + R.length];
+            j++;
+          }
+          return null;
+        }
+      }
+    }
+    return null;
+  }
+  function healGroup(nodes) {
+    for (let iter = 0; iter < 60; iter++) {
+      let str = ""; const offs = [];
+      for (let k = 0; k < nodes.length; k++) { offs.push(str.length); str += nodes[k].nodeValue; }
+      let pos = 0, merged = false;
+      while (pos < str.length) {
+        const span = findSpanFrom(str, pos);
+        if (!span) break;
+        const s0 = span[0], s1 = span[1];
+        let ni0 = -1, ni1 = -1;
+        for (let k = 0; k < nodes.length; k++) {
+          const a = offs[k], b = a + nodes[k].nodeValue.length;
+          if (s0 >= a && s0 < b) ni0 = k;
+          if (s1 - 1 >= a && s1 - 1 < b) ni1 = k;
+        }
+        if (ni0 >= 0 && ni1 > ni0) {
+          const spanText = str.slice(s0, s1);
+          const firstStart = s0 - offs[ni0];
+          const lastEnd = s1 - offs[ni1];
+          nodes[ni0].nodeValue = nodes[ni0].nodeValue.slice(0, firstStart) + spanText;
+          for (let k = ni0 + 1; k < ni1; k++) nodes[k].nodeValue = "";
+          nodes[ni1].nodeValue = nodes[ni1].nodeValue.slice(lastEnd);
+          merged = true;
+          break;
+        }
+        pos = s1;
+      }
+      if (!merged) return;
+    }
+  }
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+    acceptNode: function (nd) {
+      const p = nd.parentNode;
+      if (!p || !p.closest) return NodeFilter.FILTER_REJECT;
+      if (p.closest(".katex") || p.closest(".notetext") || p.closest("script") || p.closest("style") || p.closest("textarea")) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const groups = new Map();
+  let nd;
+  while ((nd = walker.nextNode())) {
+    const b = blockOf(nd);
+    if (!groups.has(b)) groups.set(b, []);
+    groups.get(b).push(nd);
+  }
+  groups.forEach(function (nodes) { healGroup(nodes); });
+}
 function typesetEl(el) {
   if (!el || !window.renderMathInElement) return;
+  try { healSplitMath(el); } catch (e) {}
   try {
     renderMathInElement(el, {
       delimiters: [
