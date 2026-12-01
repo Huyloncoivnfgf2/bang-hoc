@@ -598,10 +598,6 @@ try{
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg>
       Tất cả bài học
     </button>
-    <button class="tabbtn" data-tab="stats" type="button">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-9"/></svg>
-      Thống kê
-    </button>
     <button class="tabbtn" data-tab="notes" type="button">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
       Ghi chú
@@ -627,7 +623,6 @@ try{
       <div class="card">
         <h3>Mức nhớ theo môn</h3>
         <div id="quickSummary"></div>
-        <button class="linklike" id="gotoStats" type="button">Xem thống kê đầy đủ →</button>
       </div>
     </div>
 
@@ -666,24 +661,6 @@ try{
     </div>
     <div class="duetxt" id="allCount" style="margin:2px 2px 10px"></div>
     <div class="rows" id="allRows"></div>
-  </section>
-
-  <!-- ===== TAB THỐNG KÊ ===== -->
-  <section class="tabpane" id="pane-stats">
-    <div class="summary-grid">
-      <div class="card">
-        <h3>Phân bố theo môn</h3>
-        <div id="distSubject2"></div>
-      </div>
-      <div class="card">
-        <h3>Phân bố theo % nhớ</h3>
-        <div id="distRecall"></div>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Theo trạng thái</h3>
-      <div id="distStatus"></div>
-    </div>
   </section>
 
   <!-- ===== TAB GHI CHÚ ===== -->
@@ -1341,33 +1318,10 @@ function renderAll() {
   animateBars(box);
 }
 
-function renderStats() {
-  const total = lessons.length;
-  document.getElementById("distSubject2").innerHTML =
-    distHTML(subjectCounts(lessons), total, function (c) { return c.chip.bar; });
-  const bands = [
-    { label: "≥ 90%", key: "g1" }, { label: "80 - 90%", key: "g2" }, { label: "70 - 80%", key: "g3" },
-    { label: "50 - 70%", key: "g4" }, { label: "< 50%", key: "g5" }
-  ].map(function (b) {
-    return { label: b.label, key: b.key, n: lessons.filter(function (L) { return recallBand(L) === b.key; }).length };
-  });
-  document.getElementById("distRecall").innerHTML =
-    distHTML(bands, total, function (c) { return bandColor(c.key); });
-  const sts = ["Trễ hạn", "Hôm nay cần ôn", "Chờ đặt lịch"].map(function (s) {
-    return { label: s, n: lessons.filter(function (L) { return L.status === s; }).length };
-  });
-  document.getElementById("distStatus").innerHTML =
-    distHTML(sts, total, function (c) {
-      return c.label === "Trễ hạn" ? "#DC2626" : c.label === "Hôm nay cần ôn" ? "#D97706" : "#94A3B8";
-    });
-  animateBars(document.getElementById("pane-stats"));
-}
-
 function renderAll_Tabs(animate) {
   renderHeader(animate);
   renderToday();
   renderAll();
-  renderStats();
   animateBars(document.getElementById("pane-today"));
 }
 
@@ -4090,7 +4044,6 @@ function switchTab(name) {
   document.querySelectorAll(".tabpane").forEach(function (p) {
     p.classList.toggle("active", p.id === "pane-" + name);
   });
-  if (name === "stats") animateBars(document.getElementById("pane-stats"));
   if (name === "notes") loadNotes(!!getToken());
   if (name === "tasks") loadTasks(!!getToken());
   if (name === "pomo") renderPomo();
@@ -4099,7 +4052,6 @@ function switchTab(name) {
 document.querySelectorAll(".tabbtn").forEach(function (b) {
   b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
 });
-document.getElementById("gotoStats").addEventListener("click", function () { switchTab("stats"); });
 
 /* ===== Bộ lọc ===== */
 const subjChipsBox = document.getElementById("subjChips");
