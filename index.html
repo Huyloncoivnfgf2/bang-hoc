@@ -2059,7 +2059,7 @@ function renderPhotos(L) {
   const grid = document.getElementById("photoGrid");
   if (!grid) return;
   if (!L.images.length) {
-    grid.innerHTML = '<div style="font-size:14px;color:var(--muted)">Chưa có ảnh nào. Chụp trang sách/vở của bài này đăng lên, đi học ở đâu mở web ra là xem lại được ngay.</div>';
+    grid.innerHTML = '<div style="font-size:14px;color:var(--muted);grid-column:1/-1">Chưa có ảnh nào. Chụp trang sách/vở của bài này đăng lên, đi học ở đâu mở web ra là xem lại được ngay.</div>';
     return;
   }
   grid.innerHTML = L.images.map(function (id, i) {
@@ -2115,7 +2115,7 @@ function renderWorkPhotos(L) {
   const grid = document.getElementById("workGrid");
   if (!grid) return;
   if (!L.workImages.length) {
-    grid.innerHTML = '<div style="font-size:14px;color:var(--muted)">Chưa có ảnh bài làm. Chụp bài làm của bạn đăng lên đây, hoặc thêm file PDF ở dưới.</div>';
+    grid.innerHTML = '<div style="font-size:14px;color:var(--muted);grid-column:1/-1">Chưa có ảnh bài làm. Chụp bài làm của bạn đăng lên đây, hoặc thêm file PDF ở dưới.</div>';
     return;
   }
   grid.innerHTML = L.workImages.map(function (id, i) {
