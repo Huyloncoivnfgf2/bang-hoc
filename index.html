@@ -247,6 +247,8 @@
 
   /* Việc cần làm */
   .taskrow{display:flex; gap:10px; align-items:flex-start; padding:10px 4px; border-bottom:1px solid var(--line)}
+  .tasknum{flex:none; min-width:24px; height:24px; padding:0 6px; border-radius:999px; background:var(--accent-soft); color:var(--accent); font-size:12.5px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px}
+  .taskdone .tasknum{background:var(--gray-soft); color:var(--faint)}
   .taskrow.tasksub{margin-left:34px}
   .taskcheck{flex:none; width:22px; height:22px; border-radius:50%; border:1.5px solid #C9C9C4; background:#fff; color:#fff; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; margin-top:1px; padding:0; transition:background .15s ease, border-color .15s ease}
   .taskcheck:hover{border-color:var(--accent)}
@@ -3505,11 +3507,12 @@ function taskDetailHTML(t, isSub) {
     (isSub ? "" : '<div class="tasksubadd" id="subAdd-' + t.id + '" style="display:none"><input class="taskin" id="subIn-' + t.id + '" placeholder="Tên việc phụ… rồi Enter"><button class="btn small primary" type="button" data-act="subadd">Thêm</button></div>') +
   '</div>';
 }
-function taskRowHTML(t, isSub) {
+function taskRowHTML(t, isSub, num) {
   const di = taskDateInfo(t);
   const subs = isSub ? [] : subtasksOf(t.id);
   const openSubs = subs.filter(function (s) { return !s.done; }).length;
   let h = '<div class="taskrow' + (isSub ? " tasksub" : "") + (t.done ? " taskdone" : "") + '" data-id="' + t.id + '">' +
+    (!isSub && num ? '<span class="tasknum">' + num + '</span>' : "") +
     '<button class="taskcheck' + (t.done ? " on" : "") + '" type="button" data-act="done" title="' + (t.done ? "Đánh dấu chưa xong" : "Đánh dấu đã xong") + '">' + (t.done ? "✓" : "") + '</button>' +
     '<div class="taskmain">' +
       '<div class="tasktitle" data-act="expand">' + esc(t.title) + '</div>' +
@@ -3554,15 +3557,16 @@ function renderTasks() {
   const open = tops.filter(function (t) { return !t.done; }).sort(taskCmp);
   const done = tops.filter(function (t) { return t.done; }).sort(taskCmp);
   let h = "";
+  let taskNo = 0;
   if (taskView === "__ALL__") {
     allTaskLists().forEach(function (ln) {
       const g = open.filter(function (t) { return t.list === ln; });
       if (!g.length) return;
       h += '<div class="taskgroup">' + esc(ln) + ' <span>(' + g.length + ')</span></div>';
-      g.forEach(function (t) { h += taskRowHTML(t, false); });
+      g.forEach(function (t) { taskNo++; h += taskRowHTML(t, false, taskNo); });
     });
   } else {
-    open.forEach(function (t) { h += taskRowHTML(t, false); });
+    open.forEach(function (t) { taskNo++; h += taskRowHTML(t, false, taskNo); });
   }
   box.innerHTML = h || '<div class="empty">Không có việc nào đang chờ ở mục này. 🎉</div>';
   if (dbox) {
@@ -3570,7 +3574,7 @@ function renderTasks() {
     else {
       let dh = '<button class="taskdonehead" type="button" id="tasksDoneToggle">Đã hoàn thành (' + done.length + ') ' + (tasksDoneOpen ? "▾" : "▸") + '</button>';
       if (tasksDoneOpen) {
-        done.forEach(function (t) { dh += taskRowHTML(t, false); });
+        done.forEach(function (t, i) { dh += taskRowHTML(t, false, i + 1); });
         dh += '<button class="btn small" type="button" id="taskClearDone" style="margin-top:8px">Xoá hết việc đã xong</button>';
       }
       dbox.innerHTML = dh;
