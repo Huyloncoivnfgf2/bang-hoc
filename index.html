@@ -438,6 +438,7 @@
   .t5group{margin-top:8px}
   .t5ghead{display:flex; align-items:center; gap:8px; width:100%; background:none; border:none; padding:4px 2px; margin-bottom:2px; cursor:pointer; font:inherit; text-align:left; color:inherit}
   .t5ghead .chev{margin-left:auto; color:var(--faint); font-size:13px}
+  .t5rows{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
   .t5rows.collapsed{display:none}
   .t5gcount{font-size:12.5px; color:var(--muted)}
   .boardswitch{display:flex; gap:2px; width:100%; margin-top:12px; background:var(--gray-soft); border:1px solid var(--line); border-radius:10px; padding:3px}
@@ -1247,12 +1248,7 @@ function renderToday() {
       const cnt = top.length + (g.items.length > top.length ? "/" + g.items.length : "") + " bài";
       const open = t5Closed[g.name] != null ? !t5Closed[g.name] : (gi === 0 || t5Desk);
       return '<div class="t5group"><button type="button" class="t5ghead" data-g="' + esc(g.name) + '" onclick="toggleT5Group(this)"><span class="subj" style="background:' + st.bg + ';color:' + st.fg + '">' + esc(g.name) + '</span><span class="t5gcount">' + cnt + '</span><span class="chev">' + (open ? "▾" : "▸") + '</span></button>' +
-        '<div class="t5rows' + (open ? "" : " collapsed") + '">' + top.map(function (L, i) {
-          return '<button type="button" class="t5row" onclick="openDetail(' + L.row + ')">' +
-            '<span class="t5num">' + (i + 1) + '</span>' +
-            '<span class="t5topic">' + esc(L.topic) + '</span>' +
-            '<span class="t5meta">' + dueText(L) + ' · Nhớ ' + esc(L.recall || "-") + '</span></button>';
-        }).join("") + '</div></div>';
+        '<div class="t5rows' + (open ? "" : " collapsed") + '">' + top.map(function (L, i) { return rowHTML(L, i); }).join("") + '</div></div>';
     }).join("") + '</div></div>';
   }
 
