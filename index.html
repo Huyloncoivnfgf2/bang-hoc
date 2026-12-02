@@ -433,6 +433,10 @@
   .t5num{font-weight:600; color:var(--faint); min-width:15px}
   .t5topic{font-weight:500; flex:1; min-width:140px}
   .t5meta{color:var(--muted); font-size:13px; white-space:nowrap}
+  .t5group{margin-top:12px}
+  .tn-title + .t5group{margin-top:4px}
+  .t5ghead{display:flex; align-items:center; gap:8px; margin-bottom:2px}
+  .t5gcount{font-size:12.5px; color:var(--muted)}
   .boardswitch{display:flex; gap:2px; width:100%; margin-top:12px; background:var(--gray-soft); border:1px solid var(--line); border-radius:10px; padding:3px}
   .boardswitch .boardbtn{flex:1; min-width:0; justify-content:center; font-weight:600; background:transparent; border:1px solid transparent; border-radius:8px; padding:8px 6px; white-space:nowrap}
   .boardswitch .boardbtn.active{background:#fff; color:var(--ink); border-color:var(--line); box-shadow:var(--shadow)}
@@ -1220,24 +1224,22 @@ function renderToday() {
     return { name: name, items: items, maxOver: Math.max.apply(null, items.map(overdueDays)) };
   }).sort(function (a, b) { return b.maxOver - a.maxOver; });
 
-  /* Dải thông báo: 5 bài cần ôn nhất hôm nay (% nhớ thấp nhất trước, trễ lâu nhất trước) */
+  /* Dải thông báo: mỗi môn 5 bài cần ôn nhất hôm nay (groupList đã xếp quên nhất lên đầu trong từng môn) */
   const notice = document.getElementById("todayNotice");
   if (!lessons.length || !todayList.length) {
     notice.innerHTML = "";
   } else {
-    const top5 = todayList.slice().sort(function (a, b) {
-      const ra = recallNum(a) == null ? 999 : recallNum(a);
-      const rb = recallNum(b) == null ? 999 : recallNum(b);
-      return ra - rb || overdueDays(b) - overdueDays(a);
-    }).slice(0, 5);
-    const title = top5.length >= 5 ? "🔔 5 bài cần ôn nhất hôm nay:" : ("🔔 " + top5.length + " bài cần ôn hôm nay:");
-    notice.innerHTML = '<div class="card today-top5"><div class="tn-title">' + title + '</div>' + top5.map(function (L, i) {
-      const st = subjStyle(L.subject);
-      return '<button type="button" class="t5row" onclick="openDetail(' + L.row + ')">' +
-        '<span class="t5num">' + (i + 1) + '</span>' +
-        '<span class="subj" style="background:' + st.bg + ';color:' + st.fg + '">' + esc(L.subject) + '</span>' +
-        '<span class="t5topic">' + esc(L.topic) + '</span>' +
-        '<span class="t5meta">' + dueText(L) + ' · Nhớ ' + esc(L.recall || "-") + '</span></button>';
+    notice.innerHTML = '<div class="card today-top5"><div class="tn-title">🔔 5 bài cần ôn nhất của mỗi môn hôm nay:</div>' + groupList.map(function (g) {
+      const st = subjStyle(g.name);
+      const top = g.items.slice(0, 5);
+      const cnt = top.length + (g.items.length > top.length ? "/" + g.items.length : "") + " bài";
+      return '<div class="t5group"><div class="t5ghead"><span class="subj" style="background:' + st.bg + ';color:' + st.fg + '">' + esc(g.name) + '</span><span class="t5gcount">' + cnt + '</span></div>' +
+        top.map(function (L, i) {
+          return '<button type="button" class="t5row" onclick="openDetail(' + L.row + ')">' +
+            '<span class="t5num">' + (i + 1) + '</span>' +
+            '<span class="t5topic">' + esc(L.topic) + '</span>' +
+            '<span class="t5meta">' + dueText(L) + ' · Nhớ ' + esc(L.recall || "-") + '</span></button>';
+        }).join("") + '</div>';
     }).join("") + '</div>';
   }
 
