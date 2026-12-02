@@ -428,14 +428,17 @@
   .today-notice .tn-title{font-weight:600; font-size:15px}
   .today-top5{margin-bottom:14px}
   .today-top5 .tn-title{font-weight:600; font-size:15px; margin-bottom:6px}
-  .t5row{display:flex; align-items:center; flex-wrap:wrap; gap:8px; width:100%; text-align:left; background:none; border:none; border-top:1px solid var(--line); padding:9px 2px; cursor:pointer; font:inherit; color:inherit}
+  .t5row{display:flex; align-items:center; flex-wrap:wrap; gap:8px; width:100%; text-align:left; background:none; border:none; border-top:1px solid var(--line); padding:7px 2px; cursor:pointer; font:inherit; color:inherit}
   .t5row:hover{background:#F7F7F5; border-radius:6px}
   .t5num{font-weight:600; color:var(--faint); min-width:15px}
   .t5topic{font-weight:500; flex:1; min-width:140px}
   .t5meta{color:var(--muted); font-size:13px; white-space:nowrap}
-  .t5group{margin-top:12px}
-  .tn-title + .t5group{margin-top:4px}
-  .t5ghead{display:flex; align-items:center; gap:8px; margin-bottom:2px}
+  .t5groups{display:grid; gap:4px 20px; grid-template-columns:1fr}
+  @media(min-width:1024px){.t5groups{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}}
+  .t5group{margin-top:8px}
+  .t5ghead{display:flex; align-items:center; gap:8px; width:100%; background:none; border:none; padding:4px 2px; margin-bottom:2px; cursor:pointer; font:inherit; text-align:left; color:inherit}
+  .t5ghead .chev{margin-left:auto; color:var(--faint); font-size:13px}
+  .t5rows.collapsed{display:none}
   .t5gcount{font-size:12.5px; color:var(--muted)}
   .boardswitch{display:flex; gap:2px; width:100%; margin-top:12px; background:var(--gray-soft); border:1px solid var(--line); border-radius:10px; padding:3px}
   .boardswitch .boardbtn{flex:1; min-width:0; justify-content:center; font-weight:600; background:transparent; border:1px solid transparent; border-radius:8px; padding:8px 6px; white-space:nowrap}
@@ -1160,8 +1163,16 @@ function renderHeader(animate) {
 
 let todaySubj = "";
 const closedGroups = {};
+const t5Closed = {};
 function setTodaySubj(n) { todaySubj = n || ""; renderToday(); }
 function toggleGroup(n) { closedGroups[n] = !closedGroups[n]; renderToday(); }
+function toggleT5Group(el) {
+  const n = el.getAttribute("data-g");
+  const rows = el.nextElementSibling;
+  const nowOpen = rows ? !rows.classList.contains("collapsed") : true;
+  t5Closed[n] = nowOpen;
+  renderToday();
+}
 function renderToday() {
   /* Khối tóm tắt lên đầu */
   const total = lessons.length;
@@ -1229,18 +1240,20 @@ function renderToday() {
   if (!lessons.length || !todayList.length) {
     notice.innerHTML = "";
   } else {
-    notice.innerHTML = '<div class="card today-top5"><div class="tn-title">🔔 5 bài cần ôn nhất của mỗi môn hôm nay:</div>' + groupList.map(function (g) {
+    const t5Desk = window.matchMedia("(min-width:1024px)").matches;
+    notice.innerHTML = '<div class="card today-top5"><div class="tn-title">🔔 5 bài cần ôn nhất của mỗi môn hôm nay:</div><div class="t5groups">' + groupList.map(function (g, gi) {
       const st = subjStyle(g.name);
       const top = g.items.slice(0, 5);
       const cnt = top.length + (g.items.length > top.length ? "/" + g.items.length : "") + " bài";
-      return '<div class="t5group"><div class="t5ghead"><span class="subj" style="background:' + st.bg + ';color:' + st.fg + '">' + esc(g.name) + '</span><span class="t5gcount">' + cnt + '</span></div>' +
-        top.map(function (L, i) {
+      const open = t5Closed[g.name] != null ? !t5Closed[g.name] : (gi === 0 || t5Desk);
+      return '<div class="t5group"><button type="button" class="t5ghead" data-g="' + esc(g.name) + '" onclick="toggleT5Group(this)"><span class="subj" style="background:' + st.bg + ';color:' + st.fg + '">' + esc(g.name) + '</span><span class="t5gcount">' + cnt + '</span><span class="chev">' + (open ? "▾" : "▸") + '</span></button>' +
+        '<div class="t5rows' + (open ? "" : " collapsed") + '">' + top.map(function (L, i) {
           return '<button type="button" class="t5row" onclick="openDetail(' + L.row + ')">' +
             '<span class="t5num">' + (i + 1) + '</span>' +
             '<span class="t5topic">' + esc(L.topic) + '</span>' +
             '<span class="t5meta">' + dueText(L) + ' · Nhớ ' + esc(L.recall || "-") + '</span></button>';
-        }).join("") + '</div>';
-    }).join("") + '</div>';
+        }).join("") + '</div></div>';
+    }).join("") + '</div></div>';
   }
 
   const box = document.getElementById("todayGroups");
