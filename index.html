@@ -131,7 +131,8 @@
   .empty{color:var(--muted); text-align:center; padding:26px 10px; grid-column:1/-1}
 
   /* ===== All tab toolbar ===== */
-  .toolbar{position:sticky; top:66px; z-index:20; background:var(--bg); padding:8px 0 10px}
+  .toolbar{position:sticky; top:54px; z-index:20; background:var(--bg); padding:8px 0 10px}
+  @media (max-width:1023px){ .toolbar{position:static} }
   .search{width:100%; font:inherit; padding:10px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; outline:none}
   .search:focus{border-color:var(--accent); box-shadow:var(--ring)}
   .filters{display:flex; gap:7px; flex-wrap:wrap; margin-top:9px; align-items:center}
