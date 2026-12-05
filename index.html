@@ -532,8 +532,8 @@
   #imgOverlay .imgnav.next{right:10px}
   #imgOverlay .imgnav:disabled{opacity:.3; cursor:default}
   #imgOverlay .modal.imgzoomed .imgnav{opacity:0; pointer-events:none}
-  .pdfcanvas{display:block; margin:0 auto; height:auto; border-radius:8px; box-shadow:0 2px 14px rgba(15,15,15,.16); background:#fff}
-  #filePages{width:max-content; min-width:100%; margin:0 auto; transform-origin:0 0; will-change:transform}
+  .pdfcanvas{display:block; margin:0 auto; height:auto; border-radius:8px; box-shadow:0 2px 14px rgba(15,15,15,.16); background:#fff; touch-action:none}
+  #filePages{width:max-content; min-width:100%; margin:0 auto; transform-origin:0 0; will-change:transform; touch-action:none}
   #fileBody{touch-action:none}
   #fileBody.pdfzoomed{user-select:none; -webkit-user-select:none}
   #fileOverlay #fileTitle, #fileOverlay #fileSub{transition:opacity .2s}
@@ -2598,10 +2598,11 @@ async function appendPdfPage(body, fv, i, io) {
   async function paint() {
     if (done || fileView !== fv) return;
     done = true;
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    const dpr = Math.min(2.5, window.devicePixelRatio || 1);
     const baseW = viewport.width / fv.scale;
+    const baseH = viewport.height / fv.scale;
     let res = fv.scale * Math.max(1, pdfZoom.ts) * dpr;
-    res = Math.min(res, 4096 / baseW);
+    res = Math.min(res, 4096 / baseW, Math.sqrt(16000000 / (baseW * baseH)));
     const rvp = page.getViewport({ scale: res });
     canvas.width = Math.round(rvp.width);
     canvas.height = Math.round(rvp.height);
@@ -2740,10 +2741,11 @@ async function repaintPdfCanvas(canvas) {
   try {
     const page = await fv.pdfDoc.getPage(canvas._pagenum);
     if (fileView !== fv) { canvas._repainting = false; return; }
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-    const baseW = page.getViewport({ scale: 1 }).width;
+    const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    const vp1 = page.getViewport({ scale: 1 });
+    const baseW = vp1.width, baseH = vp1.height;
     let res = pdfResScale() * dpr;
-    res = Math.min(res, 4096 / baseW);
+    res = Math.min(res, 4096 / baseW, Math.sqrt(16000000 / (baseW * baseH)));
     const rvp = page.getViewport({ scale: res });
     const tmp = document.createElement("canvas");
     tmp.width = Math.round(rvp.width); tmp.height = Math.round(rvp.height);
@@ -2815,7 +2817,7 @@ function wirePdfZoom() {
       const wasPinch = mode === "pinch";
       mode = "";
       if (pdfZoom.ts <= 1.01 && pdfZoom.ts > 1) zoomPdfTo(1, pdfZoom.ttx, pdfZoom.tty);
-      else if (wasPinch) schedulePdfRepaint();
+      else if (wasPinch || pdfZoom.ts > 1.01) schedulePdfRepaint();
     } else if (e.touches.length === 1) {
       mode = "pan"; startX = e.touches[0].clientX; startY = e.touches[0].clientY; startTx = pdfZoom.tx; startTy = pdfZoom.ty; moved = true;
     }
@@ -2860,7 +2862,7 @@ function wirePdfZoom() {
     pdfZoom.ttx = pdfZoom.tx; pdfZoom.tty = pdfZoom.ty;
     clampPdfZoom(); applyPdfZoom();
   });
-  body.addEventListener("mouseup", function () { mDown = false; });
+  body.addEventListener("mouseup", function () { mDown = false; if (pdfZoom.ts > 1.01) schedulePdfRepaint(); });
   body.addEventListener("mouseleave", function () { mDown = false; });
   body.addEventListener("gesturestart", function (e) { e.preventDefault(); });
   if (!window.__pdfEscWired) {
