@@ -310,6 +310,15 @@
   .pomo-stats{position:absolute; left:22px; bottom:98px; z-index:3; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.55); font-weight:600}
   .pomo-progress{position:absolute; left:0; right:0; bottom:0; height:4px; background:rgba(255,255,255,.12); z-index:3}
   .pomo-progressfill{height:100%; width:100%; background:#A78BFA; transition:width .3s linear}
+  #pomoFloat{position:fixed; right:14px; bottom:14px; z-index:60; display:none; background:rgba(10,10,18,.93); color:#fff; border:1px solid rgba(255,255,255,.16); border-radius:16px; padding:10px 14px 12px; box-shadow:0 16px 44px rgba(0,0,0,.5); backdrop-filter:blur(8px); font-family:"Space Grotesk","Be Vietnam Pro",system-ui,sans-serif; touch-action:none; user-select:none; -webkit-user-select:none; min-width:168px}
+  #pomoFloat.show{display:block}
+  #pomoFloat .pf-top{display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:grab}
+  #pomoFloat .pf-label{font-size:11.5px; font-weight:700; letter-spacing:.4px; color:#C9C4E8; text-transform:uppercase}
+  #pomoFloat .pf-x{border:0; background:transparent; color:rgba(255,255,255,.65); font-size:14px; cursor:pointer; padding:2px 4px}
+  #pomoFloat .pf-clock{font-size:34px; font-weight:800; line-height:1.05; text-align:center; font-variant-numeric:tabular-nums; margin:2px 0 6px}
+  #pomoFloat .pf-btn{display:block; width:100%; border:0; background:#A78BFA; color:#14101F; font:inherit; font-size:13.5px; font-weight:800; border-radius:11px; padding:7px 10px; cursor:pointer}
+  #pomoFloat .pf-bar{height:3px; background:rgba(255,255,255,.14); border-radius:2px; margin-top:8px; overflow:hidden}
+  #pomoFloat .pf-barfill{height:100%; background:#A78BFA; width:100%}
   .pomo-musicpanel{position:absolute; left:50%; transform:translateX(-50%); bottom:104px; z-index:4; display:none; background:rgba(7,6,14,.95); border:1px solid rgba(255,255,255,.12); border-radius:22px; padding:18px; box-shadow:rgba(0,0,0,.5) 0 24px 60px; backdrop-filter:blur(10px); width:min(420px, calc(100% - 24px)); max-height:62vh; overflow-y:auto}
   .pomo-musicpanel.show{display:block}
   .pomo-seclabel{font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#9CA3AF; font-weight:600; margin-bottom:8px}
@@ -708,6 +717,7 @@
         <div class="pomo-raildiv"></div>
         <button class="pomo-railbtn" id="pomoDimBtn" type="button" title="Tối nền hơn">🎨</button>
         <button class="pomo-railbtn" id="pomoGearBtn" type="button" title="Cài đặt">⚙️</button>
+        <button class="pomo-railbtn" id="pomoFloatBtn" type="button" title="Cửa sổ nổi">🪟</button>
       </div>
       <div class="pomo-center">
         <div class="pomo-tabs">
@@ -894,6 +904,13 @@
       <div id="fPreview" class="note-card" style="display:none"></div>
     </form>
   </div>
+</div>
+
+<div id="pomoFloat" role="status" aria-label="Đồng hồ Pomodoro nổi">
+  <div class="pf-top" id="pomoFloatDrag"><span class="pf-label" id="pomoFloatLabel">Phiên Tập trung</span><button class="pf-x" id="pomoFloatClose" type="button" title="Đóng cửa sổ nổi">✕</button></div>
+  <div class="pf-clock" id="pomoFloatClock">25:00</div>
+  <button class="pf-btn" id="pomoFloatToggle" type="button">Bắt đầu</button>
+  <div class="pf-bar"><div class="pf-barfill" id="pomoFloatBar"></div></div>
 </div>
 
 <div id="toast" role="status"></div>
@@ -3793,6 +3810,107 @@ function renderPomoClock(r) {
     bar.style.width = (frac * 100).toFixed(1) + "%";
   }
   document.title = pomo.running ? t + " • " + pomoModeName(pomo.mode) : POMO_TITLE0;
+  renderPomoFloat();
+}
+/* ===== Cua so noi Pomodoro: PiP that (Chrome/Edge may tinh) hoac the noi keo-tha trong trang ===== */
+let pomoPipWin = null;
+let pomoFloatOn = false;
+function renderPomoFloat() {
+  const r = pomoRemaining();
+  const t = pomoFmt(r);
+  const total = pomoDur(pomo.mode);
+  const frac = total > 0 ? Math.max(0, Math.min(1, r / total)) : 0;
+  const label = "Phiên " + pomoModeName(pomo.mode);
+  const btnTxt = pomo.running ? "Tạm dừng" : "Bắt đầu";
+  const fc = document.getElementById("pomoFloatClock");
+  if (fc) fc.textContent = t;
+  const fl = document.getElementById("pomoFloatLabel");
+  if (fl) fl.textContent = label;
+  const fb = document.getElementById("pomoFloatToggle");
+  if (fb) fb.textContent = btnTxt;
+  const fbar = document.getElementById("pomoFloatBar");
+  if (fbar) fbar.style.width = (frac * 100).toFixed(1) + "%";
+  if (pomoPipWin && !pomoPipWin.closed) {
+    const d = pomoPipWin.document;
+    const pc = d.getElementById("pipClock"); if (pc) pc.textContent = t;
+    const pl = d.getElementById("pipLabel"); if (pl) pl.textContent = label;
+    const pb = d.getElementById("pipToggle"); if (pb) pb.textContent = btnTxt;
+    const pbar = d.getElementById("pipBar"); if (pbar) pbar.style.width = (frac * 100).toFixed(1) + "%";
+  }
+}
+function pomoFloatRestorePos() {
+  const el = document.getElementById("pomoFloat");
+  if (!el) return;
+  try {
+    const p = JSON.parse(localStorage.getItem("sb-pomo-float-pos") || "null");
+    if (p && typeof p.x === "number" && typeof p.y === "number") {
+      el.style.left = Math.max(4, Math.min(window.innerWidth - 60, p.x)) + "px";
+      el.style.top = Math.max(4, Math.min(window.innerHeight - 60, p.y)) + "px";
+      el.style.right = "auto"; el.style.bottom = "auto";
+    }
+  } catch (e) {}
+}
+function pomoFloatShowPill(on) {
+  pomoFloatOn = on;
+  const el = document.getElementById("pomoFloat");
+  if (el) el.classList.toggle("show", on);
+  if (on) { pomoFloatRestorePos(); renderPomoFloat(); }
+}
+async function pomoFloatOpen() {
+  if (pomoPipWin && !pomoPipWin.closed) { try { pomoPipWin.close(); } catch (e) {} pomoPipWin = null; return; }
+  if (pomoFloatOn) { pomoFloatShowPill(false); return; }
+  if ("documentPictureInPicture" in window) {
+    try {
+      const win = await window.documentPictureInPicture.requestWindow({ width: 300, height: 190 });
+      pomoPipWin = win;
+      const d = win.document;
+      d.title = "Pomodoro";
+      d.body.style.cssText = "margin:0;height:100vh;background:#0B0A14;color:#fff;font-family:'Space Grotesk','Be Vietnam Pro',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;user-select:none;-webkit-user-select:none";
+      d.body.innerHTML = '<div id="pipLabel" style="font-size:12px;font-weight:700;letter-spacing:.5px;color:#C9C4E8;text-transform:uppercase">Phiên Tập trung</div>' +
+        '<div id="pipClock" style="font-size:56px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums">25:00</div>' +
+        '<button id="pipToggle" type="button" style="border:0;background:#A78BFA;color:#14101F;font:inherit;font-size:14px;font-weight:800;border-radius:12px;padding:8px 22px;cursor:pointer">Bắt đầu</button>' +
+        '<div style="width:80%;height:3px;background:rgba(255,255,255,.14);border-radius:2px;margin-top:6px;overflow:hidden"><div id="pipBar" style="height:100%;background:#A78BFA;width:100%"></div></div>';
+      d.getElementById("pipToggle").addEventListener("click", function () { pomo.running ? pomoPause() : pomoStart(); });
+      win.addEventListener("pagehide", function () { pomoPipWin = null; });
+      win.setInterval(renderPomoFloat, 250);
+      renderPomoFloat();
+      return;
+    } catch (e) { pomoPipWin = null; }
+  }
+  pomoFloatShowPill(true);
+}
+function wirePomoFloat() {
+  const b = document.getElementById("pomoFloatBtn");
+  if (b) b.addEventListener("click", pomoFloatOpen);
+  const tg = document.getElementById("pomoFloatToggle");
+  if (tg) tg.addEventListener("click", function () { pomo.running ? pomoPause() : pomoStart(); });
+  const cl = document.getElementById("pomoFloatClose");
+  if (cl) cl.addEventListener("click", function () { pomoFloatShowPill(false); });
+  const drag = document.getElementById("pomoFloatDrag");
+  const el = document.getElementById("pomoFloat");
+  if (drag && el) {
+    let dx = 0, dy = 0, moving = false;
+    drag.addEventListener("pointerdown", function (e) {
+      if (e.target && e.target.id === "pomoFloatClose") return;
+      moving = true;
+      const r = el.getBoundingClientRect();
+      dx = e.clientX - r.left; dy = e.clientY - r.top;
+      el.style.left = r.left + "px"; el.style.top = r.top + "px";
+      el.style.right = "auto"; el.style.bottom = "auto";
+      try { drag.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    drag.addEventListener("pointermove", function (e) {
+      if (!moving) return;
+      const x = Math.max(4, Math.min(window.innerWidth - el.offsetWidth - 4, e.clientX - dx));
+      const y = Math.max(4, Math.min(window.innerHeight - el.offsetHeight - 4, e.clientY - dy));
+      el.style.left = x + "px"; el.style.top = y + "px";
+    });
+    drag.addEventListener("pointerup", function () {
+      if (!moving) return;
+      moving = false;
+      try { localStorage.setItem("sb-pomo-float-pos", JSON.stringify({ x: el.offsetLeft, y: el.offsetTop })); } catch (e) {}
+    });
+  }
 }
 function renderPomo() {
   loadPomoStats();
@@ -3892,6 +4010,7 @@ function wirePomoUI() {
   });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) pomoTick(); });
   setInterval(pomoTick, 250);
+  wirePomoFloat();
   const gear = document.getElementById("pomoGearBtn");
   const setPanel = document.getElementById("pomoSetPanel");
   if (gear && setPanel) gear.addEventListener("click", function () { setPanel.classList.toggle("show"); });
