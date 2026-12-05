@@ -3878,8 +3878,7 @@ async function pomoFloatOpen() {
     return;
   }
   if (pomoFloatOn) { pomoFloatShowPill(false); return; }
-  const forceVideo = location.search.indexOf("floatvideo=1") >= 0;
-  if (!forceVideo && "documentPictureInPicture" in window) {
+  if ("documentPictureInPicture" in window) {
     try {
       const win = await window.documentPictureInPicture.requestWindow({ width: 300, height: 190 });
       pomoPipWin = win;
