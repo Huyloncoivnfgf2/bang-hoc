@@ -288,6 +288,7 @@
   .pomo-railitem span{font-size:11px; font-weight:700}
   .pomo-raildiv{width:22px; height:1px; background:rgba(255,255,255,.22)}
   .pomo-railbtn{border:0; background:transparent; font-size:21px; cursor:pointer; padding:2px}
+  .pomo-railbtn.on{background:rgba(167,139,250,.4); border-radius:10px}
   .pomo-center{position:relative; z-index:2; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:64px 16px 110px; text-align:center}
   .pomo-tabs{display:flex; gap:34px; flex-wrap:wrap; justify-content:center}
   .pomotab{border:0; background:transparent; color:rgba(255,255,255,.62); font:inherit; font-size:15px; font-weight:600; cursor:pointer; padding:4px 2px 7px; position:relative}
@@ -3841,6 +3842,12 @@ function renderPomoFloat() {
     pomoVidDraw();
     if (pomo.running && pomoVid && pomoVid.paused) pomoVid.play().catch(function () {});
   }
+  const fbtn = document.getElementById("pomoFloatBtn");
+  if (fbtn) {
+    const fon = pomoFloatOn || pomoVidOn || (pomoPipWin && !pomoPipWin.closed);
+    fbtn.classList.toggle("on", !!fon);
+    fbtn.setAttribute("aria-pressed", fon ? "true" : "false");
+  }
 }
 function pomoFloatRestorePos() {
   const el = document.getElementById("pomoFloat");
@@ -3884,7 +3891,7 @@ async function pomoFloatOpen() {
         '<button id="pipToggle" type="button" style="border:0;background:#A78BFA;color:#14101F;font:inherit;font-size:14px;font-weight:800;border-radius:12px;padding:8px 22px;cursor:pointer">Bắt đầu</button>' +
         '<div style="width:80%;height:3px;background:rgba(255,255,255,.14);border-radius:2px;margin-top:6px;overflow:hidden"><div id="pipBar" style="height:100%;background:#A78BFA;width:100%"></div></div>';
       d.getElementById("pipToggle").addEventListener("click", function () { pomo.running ? pomoPause() : pomoStart(); });
-      win.addEventListener("pagehide", function () { pomoPipWin = null; });
+      win.addEventListener("pagehide", function () { pomoPipWin = null; renderPomoFloat(); });
       win.setInterval(renderPomoFloat, 250);
       renderPomoFloat();
       return;
@@ -3955,9 +3962,9 @@ function pomoVidSetup() {
   document.body.appendChild(v);
   v.addEventListener("pause", function () { if (pomoVidOn && pomo.running) pomoPause(); });
   v.addEventListener("play", function () { if (pomoVidOn && !pomo.running) pomoStart(); });
-  v.addEventListener("enterpictureinpicture", function () { pomoVidOn = true; pomoVidDraw(); });
-  v.addEventListener("leavepictureinpicture", function () { pomoVidOn = false; });
-  v.addEventListener("webkitpresentationmodechanged", function () { pomoVidOn = v.webkitPresentationMode === "picture-in-picture"; if (pomoVidOn) pomoVidDraw(); });
+  v.addEventListener("enterpictureinpicture", function () { pomoVidOn = true; renderPomoFloat(); });
+  v.addEventListener("leavepictureinpicture", function () { pomoVidOn = false; renderPomoFloat(); });
+  v.addEventListener("webkitpresentationmodechanged", function () { pomoVidOn = v.webkitPresentationMode === "picture-in-picture"; renderPomoFloat(); });
   pomoVid = v;
   return v;
 }
