@@ -87,15 +87,6 @@
   section.tabpane.active{display:block; animation:paneIn .25s ease both}
   @keyframes paneIn{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
 
-  /* ===== Tab Ôn tập: sổ NotebookLM ===== */
-  .nbk-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px}
-  @media (max-width:640px){.nbk-grid{grid-template-columns:1fr}}
-  .nbk-card{background:var(--card); border:1px solid var(--line); border-left:5px solid var(--nbk, var(--accent)); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px}
-  .nbk-card h3{margin:0 0 6px; font-size:16px}
-  .nbk-card p{margin:0 0 12px; color:var(--muted); font-size:14px; line-height:1.55}
-  .nbk-open{display:inline-flex; align-items:center; gap:6px; background:var(--accent); color:#fff; font-weight:600; font-size:14px; padding:9px 14px; border-radius:8px; text-decoration:none}
-  .nbk-open:hover{filter:brightness(1.08)}
-
   /* ===== Cards & summary blocks ===== */
   .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px}
   .card h3{margin:0 0 12px; font-size:14px; font-weight:600; letter-spacing:.01em}
@@ -620,10 +611,6 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
       Pomodoro
     </button>
-    <button class="tabbtn" data-tab="review" type="button">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
-      Ôn tập
-    </button>
   </nav>
 
   <!-- ===== TAB HÔM NAY ===== -->
@@ -786,26 +773,6 @@
         <button class="pomo-barbtn" id="pomoTasksBtn" type="button">✅ <span class="pomo-barlbl">Việc cần làm</span></button>
       </div>
       <div class="pomo-progress"><div class="pomo-progressfill" id="pomoBarFill"></div></div>
-    </div>
-  </section>
-
-  <!-- ===== TAB ÔN TẬP (NotebookLM) ===== -->
-  <section class="tabpane" id="pane-review">
-    <div class="card">
-      <h3>Ôn lại lý thuyết bằng NotebookLM</h3>
-      <p style="color:var(--muted); line-height:1.6; margin:6px 0 0">Tài liệu lý thuyết của bạn đã có sẵn trong NotebookLM — bấm mở sổ để hỏi đáp, tóm tắt hoặc nghe lại. Chỉ 2 sổ Hóa và Lý HSA, đúng như bạn đã chọn.</p>
-    </div>
-    <div class="nbk-grid">
-      <div class="nbk-card" style="--nbk:#16a34a">
-        <h3>🧪 HÓA HSA TỔNG ÔN LÝ THUYẾT</h3>
-        <p>22 nguồn tài liệu lý thuyết Hóa HSA.</p>
-        <a class="nbk-open" href="https://notebook.google.com/notebook/bb6f35eb-cb32-4d5f-9d22-0de6c0bbf6f0" target="_blank" rel="noopener">Mở sổ Hóa ↗</a>
-      </div>
-      <div class="nbk-card" style="--nbk:#7c3aed">
-        <h3>⚛️ LÝ HSA LÝ THUYẾT</h3>
-        <p>34 nguồn tài liệu lý thuyết Lý HSA.</p>
-        <a class="nbk-open" href="https://notebook.google.com/notebook/98bd7d39-dbc6-4c9e-a63c-6ce7b0fc5bc5" target="_blank" rel="noopener">Mở sổ Lý ↗</a>
-      </div>
     </div>
   </section>
 </div>
@@ -4260,17 +4227,6 @@ document.querySelectorAll(".tabbtn").forEach(function (b) {
   b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
 });
 
-/* Tab Ôn tập (NotebookLM) chỉ hiện với tài khoản chủ sở hữu */
-function applyReviewVisibility() {
-  var isOwner = currentEmail === OWNER_EMAIL_SR;
-  var btn = document.querySelector('.tabbtn[data-tab="review"]');
-  if (btn) btn.style.display = isOwner ? "" : "none";
-  if (!isOwner) {
-    var pane = document.getElementById("pane-review");
-    if (pane && pane.classList.contains("active")) switchTab("today");
-  }
-}
-
 /* ===== Bộ lọc ===== */
 const subjChipsBox = document.getElementById("subjChips");
 subjChipsBox.innerHTML = ['<button class="fchip active" type="button" data-s="">Tất cả</button>']
@@ -4302,7 +4258,6 @@ try {
         currentEmail = em;
         try { localStorage.setItem("sb-last-email", currentEmail); } catch (e) {}
         btn.textContent = "✓ " + user.email;
-        applyReviewVisibility();
         var _g = document.getElementById("gate"); if (_g) _g.style.display = "none";
         if (switched) {
           const cache = loadCache();
@@ -4320,7 +4275,6 @@ try {
         setSheetId(OWNER_SHEET_ID);
         try { localStorage.removeItem("sb-last-email"); } catch (e) {}
         btn.textContent = "Đăng nhập Google";
-        applyReviewVisibility();
         lessons = [];
         notes = []; notesLoaded = false; renderNotes();
         tasks = []; tasksLoaded = false; taskLists = []; expandedTaskId = null; renderTasks();
@@ -5023,7 +4977,6 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   wirePomoMusic();
   try { const b = localStorage.getItem("sb-board"); if (b === "ex" || b === "study") { board = b; SR_TAB = BOARD_TABS[board]; } } catch (e) {}
   applyBoardUI();
-  applyReviewVisibility();
   document.getElementById("boardStudy").addEventListener("click", function () { setBoard("study"); });
   document.getElementById("boardEx").addEventListener("click", function () { setBoard("ex"); });
   const cache = loadCache();
