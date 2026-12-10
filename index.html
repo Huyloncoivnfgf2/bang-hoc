@@ -4260,6 +4260,17 @@ document.querySelectorAll(".tabbtn").forEach(function (b) {
   b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
 });
 
+/* Tab Ôn tập (NotebookLM) chỉ hiện với tài khoản chủ sở hữu */
+function applyReviewVisibility() {
+  var isOwner = currentEmail === OWNER_EMAIL_SR;
+  var btn = document.querySelector('.tabbtn[data-tab="review"]');
+  if (btn) btn.style.display = isOwner ? "" : "none";
+  if (!isOwner) {
+    var pane = document.getElementById("pane-review");
+    if (pane && pane.classList.contains("active")) switchTab("today");
+  }
+}
+
 /* ===== Bộ lọc ===== */
 const subjChipsBox = document.getElementById("subjChips");
 subjChipsBox.innerHTML = ['<button class="fchip active" type="button" data-s="">Tất cả</button>']
@@ -4291,6 +4302,7 @@ try {
         currentEmail = em;
         try { localStorage.setItem("sb-last-email", currentEmail); } catch (e) {}
         btn.textContent = "✓ " + user.email;
+        applyReviewVisibility();
         var _g = document.getElementById("gate"); if (_g) _g.style.display = "none";
         if (switched) {
           const cache = loadCache();
@@ -4308,6 +4320,7 @@ try {
         setSheetId(OWNER_SHEET_ID);
         try { localStorage.removeItem("sb-last-email"); } catch (e) {}
         btn.textContent = "Đăng nhập Google";
+        applyReviewVisibility();
         lessons = [];
         notes = []; notesLoaded = false; renderNotes();
         tasks = []; tasksLoaded = false; taskLists = []; expandedTaskId = null; renderTasks();
@@ -5010,6 +5023,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   wirePomoMusic();
   try { const b = localStorage.getItem("sb-board"); if (b === "ex" || b === "study") { board = b; SR_TAB = BOARD_TABS[board]; } } catch (e) {}
   applyBoardUI();
+  applyReviewVisibility();
   document.getElementById("boardStudy").addEventListener("click", function () { setBoard("study"); });
   document.getElementById("boardEx").addEventListener("click", function () { setBoard("ex"); });
   const cache = loadCache();
