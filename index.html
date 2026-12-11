@@ -1427,9 +1427,18 @@ function dueText(L) {
 }
 function subjStyle(name) { return SUBJ[name] || SUBJ_DEFAULT; }
 
-/* ===== Token & cache ===== */
-function saveToken(tok) {
-  try { localStorage.setItem(userKey("sb-gtoken"), JSON.stringify({ t: tok, exp: Date.now() + 55 * 60 * 1000 })); } catch (e) {}
+/* ===== Token & cache =====
+   Firebase nhớ TÀI KHOẢN lâu dài, nhưng Google chỉ cấp quyền đọc/ghi Sheet + Drive
+   khoảng một giờ một lần. Ba biến dưới chặn cảnh nhiều ảnh/việc cùng xin quyền một lúc
+   rồi bật nhiều cửa sổ xác minh chồng nhau. */
+let silentTokenPromise = null;
+let silentTokenFailedAt = 0;
+let signInPromise = null;
+function saveToken(tok, expiresInSec) {
+  const sec = Number(expiresInSec);
+  const ms = sec > 120 ? (sec - 60) * 1000 : 55 * 60 * 1000;
+  silentTokenFailedAt = 0;
+  try { localStorage.setItem(userKey("sb-gtoken"), JSON.stringify({ t: tok, exp: Date.now() + ms })); } catch (e) {}
 }
 function getToken() {
   try {
@@ -5195,43 +5204,64 @@ try {
   }
 } catch (e) { fbReady = false; }
 
-async function signIn() {
-  if (!fbReady) { showNotice("Chưa tải được thư viện đăng nhập Google - kiểm tra mạng rồi thử lại."); throw new Error("no-firebase"); }
-  const provider = new firebase.auth.GoogleAuthProvider();
-  provider.addScope("https://www.googleapis.com/auth/spreadsheets");
-  provider.addScope("https://www.googleapis.com/auth/drive.file");
-  const res = await firebase.auth().signInWithPopup(provider);
-  currentEmail = (res.user && res.user.email || "").toLowerCase();
-  try { localStorage.setItem("sb-last-email", currentEmail); } catch (e) {}
-  const tok = res.credential && res.credential.accessToken;
-  if (tok) saveToken(tok);
-  hideNotice();
-  return tok;
+function signIn() {
+  /* Nhiều việc cùng cần quyền thì chờ chung MỘT cửa sổ Google, không bật chồng nhau. */
+  if (signInPromise) return signInPromise;
+  signInPromise = (async function () {
+    if (!fbReady) { showNotice("Chưa tải được thư viện đăng nhập Google - kiểm tra mạng rồi thử lại."); throw new Error("no-firebase"); }
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.addScope("https://www.googleapis.com/auth/spreadsheets");
+    provider.addScope("https://www.googleapis.com/auth/drive.file");
+    /* Nhắc Google đúng tài khoản web đang nhớ để khỏi hỏi chọn lại tài khoản. */
+    if (currentEmail) provider.setCustomParameters({ login_hint: currentEmail });
+    const res = await firebase.auth().signInWithPopup(provider);
+    currentEmail = (res.user && res.user.email || "").toLowerCase();
+    try { localStorage.setItem("sb-last-email", currentEmail); } catch (e) {}
+    const tok = res.credential && res.credential.accessToken;
+    if (tok) saveToken(tok);
+    hideNotice();
+    return tok;
+  })().then(function (v) { signInPromise = null; return v; },
+          function (e) { signInPromise = null; throw e; });
+  return signInPromise;
 }
 
-/* Lấy token mới NGẦM khi token cũ hết hạn - chỉ gọi từ thao tác bấm của người dùng.
-   Google còn nhớ phiên + quyền đã cấp thì trả token ngay, không hiện cửa sổ nào.
-   Không lấy được thì trả null, nơi gọi lùi về đăng nhập thường như cũ. */
+/* Lấy token mới thật sự NGẦM khi token cũ hết hạn.
+   prompt "none" = Google còn nhớ phiên + quyền đã cấp thì trả token, còn nếu Google
+   muốn xác minh thì nó TỪ CHỐI luôn chứ không tự bật màn hình xác minh. Nhờ vậy mở bài
+   xem ảnh không bao giờ bị nhảy cửa sổ Google; chỉ khi bạn chủ động bấm Cập nhật / lưu /
+   chấm bài mà xin ngầm không được, web mới mở đúng một cửa sổ đăng nhập.
+   Mọi lời gọi cùng lúc chờ chung một lần xin; xin ngầm hỏng thì nghỉ 2 phút mới thử lại. */
 const GIS_CLIENT_ID = "1053830682519-qghvj4nia8g2j49pb10vtuh567mk74bd.apps.googleusercontent.com";
 function gisSilentToken() {
-  return new Promise(function (resolve) {
+  if (silentTokenPromise) return silentTokenPromise;
+  if (Date.now() - silentTokenFailedAt < 2 * 60 * 1000) return Promise.resolve(null);
+  silentTokenPromise = new Promise(function (resolve) {
     let done = false;
     function finish(v) { if (!done) { done = true; resolve(v); } }
     try {
       if (!window.google || !google.accounts || !google.accounts.oauth2) { finish(null); return; }
-      const client = google.accounts.oauth2.initTokenClient({
+      const cfg = {
         client_id: GIS_CLIENT_ID,
         scope: "https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file",
+        prompt: "none",
         callback: function (resp) {
-          if (resp && resp.access_token) { saveToken(resp.access_token); finish(resp.access_token); }
+          if (resp && resp.access_token) { saveToken(resp.access_token, resp.expires_in); finish(resp.access_token); }
           else finish(null);
         },
         error_callback: function () { finish(null); }
-      });
+      };
+      if (currentEmail) cfg.login_hint = currentEmail;
+      const client = google.accounts.oauth2.initTokenClient(cfg);
       setTimeout(function () { finish(null); }, 7000);
-      client.requestAccessToken({ prompt: "" });
+      client.requestAccessToken();
     } catch (e) { finish(null); }
+  }).then(function (v) {
+    silentTokenPromise = null;
+    if (!v) silentTokenFailedAt = Date.now();
+    return v;
   });
+  return silentTokenPromise;
 }
 async function tokenOrSilent() {
   let tok = getToken();
