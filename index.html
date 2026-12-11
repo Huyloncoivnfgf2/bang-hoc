@@ -52,7 +52,7 @@
   button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 
   /* ===== Header ===== */
-  header.top{display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; padding:2px 0 14px}
+  header.top{position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; padding:2px 0 14px}
   .title{display:flex; align-items:center; gap:9px; font-size:17px; font-weight:600; letter-spacing:-.01em; margin-right:auto}
   .title svg{flex:none}
   .hbtns{display:flex; gap:8px; flex-wrap:wrap}
@@ -70,6 +70,16 @@
     border-radius:999px; padding:5px 12px; font-size:13px; color:var(--muted); white-space:nowrap}
   .chipstat b{font-size:14.5px; color:var(--ink); font-weight:600}
   .chipstat .n-blue{color:var(--accent)} .chipstat .n-orange{color:var(--orange)} .chipstat .n-red{color:var(--red)}
+  .chipstat.chipbtn{cursor:pointer; font:inherit}
+  .chipstat.chipbtn:hover{border-color:var(--line-strong); background:var(--gray-soft)}
+  .missing-panel{position:absolute; top:calc(100% + 6px); right:0; z-index:40; width:min(430px,calc(100vw - 24px)); background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 8px 24px rgba(15,15,15,.14); padding:12px 14px; max-height:70vh; overflow:auto}
+  .missing-panel h4{margin:0 0 4px; font-size:14.5px}
+  .missing-panel .mp-sub{font-size:12.5px; color:var(--muted); margin-bottom:8px}
+  .missing-panel .mp-sec{font-size:13px; font-weight:600; margin:10px 0 4px}
+  .missing-panel .mp-row{display:flex; align-items:center; gap:8px; width:100%; background:none; border:none; border-top:1px solid var(--line); padding:7px 2px; cursor:pointer; font:inherit; color:inherit; text-align:left}
+  .missing-panel .mp-row:hover{background:#F7F7F5; border-radius:6px}
+  .missing-panel .mp-topic{font-weight:500; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .missing-panel .mp-empty{font-size:13px; color:var(--muted); padding:4px 0}
   #notice{display:none; background:#FFF8E6; border:1px solid #F0E2B6; color:#7A5410; border-radius:10px;
     padding:9px 13px; font-size:13.5px; margin:2px 0 10px}
   #notice.show{display:block}
@@ -627,12 +637,14 @@
       <span class="chipstat"><b class="n-orange" id="statToday">0</b> cần ôn hôm nay</span>
       <span class="chipstat"><b class="n-red" id="statOver">0</b> trễ hạn</span>
       <span class="chipstat" id="syncInfo" style="display:none"></span>
+      <button class="chipstat chipbtn" id="missingChip" type="button" onclick="toggleMissingPanel()">📎 <b id="missingCnt">0</b><span class="mp-lbl"> bài chưa có ảnh/file</span></button>
     </div>
     <div class="boardswitch">
       <button class="btn boardbtn active" id="boardStudy" type="button">📚 Bảng học</button>
       <button class="btn boardbtn" id="boardEx" type="button">📝 Bảng bài tập</button>
     </div>
     <div class="webswitch"><span class="wslbl">Chuyển web:</span><a class="wsbtn" href="https://huyloncoivnfgf2.github.io/thuvien-bammay/">🎬 Bấm Máy</a></div>
+    <div id="missingPanel" class="missing-panel" style="display:none"></div>
   </header>
 
   <div id="notice" role="status"></div>
@@ -1206,6 +1218,49 @@ function renderHeader(animate) {
     document.getElementById("statOver").textContent = over;
   }
   document.getElementById("todayCnt").textContent = today.length;
+  renderMissingChip();
+}
+
+/* ===== Góc nhỏ: bài chưa có ảnh tài liệu / file bài làm ===== */
+let missingPanelOpen = false;
+function missingLists() {
+  const noDoc = lessons.filter(function (L) { return !(L.images && L.images.length); });
+  const noWork = lessons.filter(function (L) { return !(L.workImages && L.workImages.length) && !(L.files && L.files.length); });
+  return { noDoc: noDoc, noWork: noWork };
+}
+function renderMissingChip() {
+  const chip = document.getElementById("missingChip");
+  if (!chip) return;
+  const m = missingLists();
+  const seen = {};
+  m.noDoc.concat(m.noWork).forEach(function (L) { seen[L.row] = true; });
+  const total = Object.keys(seen).length;
+  document.getElementById("missingCnt").textContent = total;
+  chip.querySelector(".mp-lbl").textContent = total ? " bài chưa có ảnh/file" : " Đủ ảnh/file ✓";
+  if (missingPanelOpen) renderMissingPanel();
+}
+function renderMissingPanel() {
+  const m = missingLists();
+  const box = document.getElementById("missingPanel");
+  if (!box) return;
+  function rows(list) {
+    if (!list.length) return '<div class="mp-empty">Không có bài nào 🎉</div>';
+    return list.map(function (L) {
+      const st = subjStyle(L.subject);
+      return '<button type="button" class="mp-row" onclick="openDetail(' + L.row + ');toggleMissingPanel(false)"><span class="subj" style="background:' + st.bg + ';color:' + st.fg + '">' + esc(L.subject) + '</span><span class="mp-topic">' + esc(L.topic) + '</span></button>';
+    }).join("");
+  }
+  box.innerHTML = '<h4>📎 Bài chưa có ảnh / file <span style="float:right;cursor:pointer" onclick="toggleMissingPanel(false)">✕</span></h4>' +
+    '<div class="mp-sub">' + esc(board === "ex" ? "Bảng bài tập" : "Bảng học") + ' · bấm vào bài để mở và thêm ảnh/file</div>' +
+    '<div class="mp-sec">Chưa có ảnh tài liệu (' + m.noDoc.length + ')</div>' + rows(m.noDoc) +
+    '<div class="mp-sec">Chưa có file bài làm (' + m.noWork.length + ')</div>' + rows(m.noWork);
+}
+function toggleMissingPanel(force) {
+  missingPanelOpen = force != null ? force : !missingPanelOpen;
+  const box = document.getElementById("missingPanel");
+  if (!box) return;
+  if (missingPanelOpen) { renderMissingPanel(); box.style.display = ""; }
+  else box.style.display = "none";
 }
 
 let todaySubj = "";
