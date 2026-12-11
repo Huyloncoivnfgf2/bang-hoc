@@ -1580,6 +1580,12 @@ function renderMissingChip() {
   chip.querySelector(".mp-lbl").textContent = total ? " bài chưa có ảnh/file" : " Đủ ảnh/file ✓";
   if (missingPanelOpen) renderMissingPanel();
 }
+function syncMediaState() {
+  /* Ảnh/file vừa ghi xong vào Sheet: lưu cache máy + đếm lại chip ngay,
+     không chờ lần Cập nhật sau (lỗi 11/12: bảng còn 58 mà chip vẫn đứng 61). */
+  saveCache(lessons);
+  renderMissingChip();
+}
 function renderMissingPanel() {
   const list = missingLessons();
   const box = document.getElementById("missingPanel");
@@ -1595,8 +1601,9 @@ function toggleMissingPanel(force) {
   missingPanelOpen = force != null ? force : !missingPanelOpen;
   const box = document.getElementById("missingPanel");
   if (!box) return;
-  if (missingPanelOpen) { renderMissingPanel(); box.style.display = ""; }
-  else box.style.display = "none";
+  /* Luôn đếm lại trước khi hiện để chip ngoài và số trong bảng không bao giờ lệch nhau. */
+  renderMissingChip();
+  box.style.display = missingPanelOpen ? "" : "none";
 }
 
 /* ===== Hình nền tuỳ chọn: ảnh của người dùng / link / mẫu / màu, lưu riêng theo tài khoản trên máy này ===== */
@@ -3093,6 +3100,7 @@ async function saveWorkPhotoIds(L) {
     body: JSON.stringify({ range: range, majorDimension: "ROWS", values: [[L.workImages.join(",")]] })
   });
   if (!r.ok) throw new Error("sheet-save-" + r.status);
+  syncMediaState();
 }
 async function uploadWorkPhotos(L, fileList) {
   const files = Array.prototype.slice.call(fileList || []);
@@ -3212,6 +3220,7 @@ async function savePhotoIds(L) {
     body: JSON.stringify({ range: range, majorDimension: "ROWS", values: [[L.images.join(",")]] })
   });
   if (!r.ok) throw new Error("sheet-save-" + r.status);
+  syncMediaState();
 }
 async function uploadPhotos(L, fileList) {
   const files = Array.prototype.slice.call(fileList || []);
@@ -3256,6 +3265,7 @@ async function saveFiles(L) {
     body: JSON.stringify({ range: range, majorDimension: "ROWS", values: [[JSON.stringify(L.files)]] })
   });
   if (!r.ok) throw new Error("sheet-save-" + r.status);
+  syncMediaState();
 }
 async function uploadFileResumable(tok, folderId, file) {
   const r = await fetch(DRIVE_UPLOAD + "?uploadType=resumable&fields=id", {
