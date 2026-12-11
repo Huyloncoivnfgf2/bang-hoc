@@ -597,10 +597,83 @@
   #fileOverlay .modal.pdfzoomed #fileTitle, #fileOverlay .modal.pdfzoomed #fileSub{opacity:0; pointer-events:none}
   .pdfnav{display:flex; align-items:center; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap}
   .pdfnav .btn:disabled{opacity:.45; cursor:default}
+
+  /* ===== Hình nền tuỳ chọn: ảnh cố định sau giao diện + lớp phủ sáng + thẻ kính mờ ===== */
+  #pageBackground{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; display:none; background:#E9E9E6}
+  body.custom-bg{background:#E9E9E6}
+  body.custom-bg #pageBackground{display:block}
+  #pageBackgroundImage{position:absolute; inset:-28px; background-position:center; background-size:cover; background-repeat:no-repeat; will-change:filter}
+  #pageBackgroundVeil{position:absolute; inset:0; background:#FAFAF9; opacity:0}
+  .wrap{position:relative; z-index:1}
+  body.custom-bg .title, body.custom-bg .webswitch .wslbl, body.custom-bg .grouphead, body.custom-bg .taskgroup{text-shadow:0 1px 12px rgba(255,255,255,.82)}
+  body.custom-bg.glass-bg .card, body.custom-bg.glass-bg .row, body.custom-bg.glass-bg .note-card,
+  body.custom-bg.glass-bg .gside-item, body.custom-bg.glass-bg .note{
+    background:rgba(255,255,255,.86); border-color:rgba(255,255,255,.74);
+    box-shadow:0 8px 28px rgba(31,31,30,.10)}
+  body.custom-bg.glass-bg .row:hover, body.custom-bg.glass-bg .gside-item:hover{background:rgba(255,255,255,.95)}
+  body.custom-bg.glass-bg .tabbar, body.custom-bg.glass-bg .boardswitch{
+    background:rgba(244,244,242,.74); border-color:rgba(255,255,255,.72);
+    backdrop-filter:blur(16px) saturate(1.08); -webkit-backdrop-filter:blur(16px) saturate(1.08)}
+  body.custom-bg.glass-bg .btn:not(.primary):not(.boardbtn), body.custom-bg.glass-bg .chipstat{
+    background:rgba(255,255,255,.84)}
+  body.custom-bg.glass-bg .toolbar{
+    background:rgba(250,250,249,.74); border-radius:14px; padding-left:8px; padding-right:8px;
+    backdrop-filter:blur(16px) saturate(1.08); -webkit-backdrop-filter:blur(16px) saturate(1.08)}
+  body.custom-bg.glass-bg .search, body.custom-bg.glass-bg .notetext{background:rgba(255,255,255,.92)}
+  body.custom-bg .missing-panel{background:rgba(255,255,255,.95); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px)}
+  #backgroundChip.active{color:var(--accent); border-color:rgba(94,106,210,.45); background:rgba(238,240,252,.92); font-weight:600}
+  .background-panel{position:fixed; top:14px; right:14px; z-index:55; width:min(392px,calc(100vw - 20px));
+    max-height:calc(100dvh - 28px); overflow:auto; display:none; padding:16px; border-radius:18px;
+    background:rgba(255,255,255,.96); border:1px solid rgba(255,255,255,.82);
+    box-shadow:0 18px 55px rgba(15,15,15,.22); backdrop-filter:blur(20px) saturate(1.08); -webkit-backdrop-filter:blur(20px) saturate(1.08)}
+  .background-panel.open{display:block; animation:bgPanelIn .18s ease both}
+  @keyframes bgPanelIn{from{opacity:0; transform:translateY(-6px) scale(.99)} to{opacity:1; transform:none}}
+  .bg-head{display:flex; align-items:flex-start; gap:12px; margin-bottom:13px}
+  .bg-head h4{margin:0; font-size:16px; line-height:1.3}
+  .bg-sub{font-size:12.5px; line-height:1.45; color:var(--muted); margin-top:3px}
+  .bg-close{margin-left:auto; flex:none; width:32px; height:32px; border-radius:9px; border:1px solid var(--line); background:#fff; color:var(--muted); cursor:pointer; font:inherit}
+  .bg-close:hover{color:var(--ink); background:var(--gray-soft)}
+  .bg-drop{border:1.5px dashed #B9BEE8; border-radius:15px; padding:15px 14px; text-align:center; cursor:pointer;
+    background:linear-gradient(135deg,rgba(94,106,210,.10),rgba(212,93,126,.07)); transition:border-color .15s ease, background .15s ease, transform .15s ease}
+  .bg-drop:hover, .bg-drop:focus-visible{border-color:var(--accent); outline:none}
+  .bg-drop.drag{border-color:var(--accent); background:rgba(94,106,210,.16); transform:scale(1.01)}
+  .bg-drop-icon{font-size:27px; line-height:1.15}
+  .bg-drop b{display:block; font-size:14.5px; margin-top:3px}
+  .bg-drop span{display:block; font-size:12.5px; color:var(--muted); margin-top:2px}
+  .bg-urlrow{display:flex; gap:7px; margin-top:9px}
+  .bg-urlrow input{flex:1; min-width:0; font:inherit; font-size:13.5px; padding:8px 11px; border:1px solid var(--line); border-radius:9px; background:#fff; outline:none}
+  .bg-urlrow input:focus{border-color:var(--accent); box-shadow:var(--ring)}
+  .bg-urlrow .btn{flex:none}
+  .bg-section-title{font-size:13px; font-weight:600; margin:15px 0 7px}
+  .bg-presets{display:grid; grid-template-columns:repeat(4,1fr); gap:7px}
+  .bg-preset{border:2px solid transparent; border-radius:12px; padding:2px; background:none; cursor:pointer; font:inherit; min-width:0}
+  .bg-preset:hover{border-color:#C8CBE8}
+  .bg-preset.active{border-color:var(--accent); box-shadow:0 0 0 2px rgba(94,106,210,.16)}
+  .bg-preset-thumb{height:50px; border-radius:9px; background-size:cover; background-position:center; box-shadow:inset 0 0 0 1px rgba(15,15,15,.07)}
+  .bg-preset span{display:block; font-size:11px; line-height:1.25; color:var(--muted); padding:4px 1px 1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .bg-control{margin-top:12px}
+  .bg-control-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:13px; font-weight:600}
+  .bg-control-head output{color:var(--accent); font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums}
+  .bg-control input[type="range"]{width:100%; accent-color:var(--accent); margin:5px 0 0}
+  .bg-grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px}
+  .bg-grid2 label{font-size:13px; font-weight:600; display:flex; flex-direction:column; gap:6px}
+  .bg-grid2 select{width:100%; font:inherit; font-size:13.5px; padding:8px 9px; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--ink)}
+  .bg-colorrow{display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:9px; background:#fff; padding:4px 8px 4px 5px}
+  .bg-colorrow input[type="color"]{width:38px; height:30px; border:0; padding:0; background:none; cursor:pointer}
+  .bg-colorrow span{font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .bg-switch{display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:14px; padding:11px 12px; border:1px solid var(--line); border-radius:12px; background:rgba(250,250,249,.78); cursor:pointer}
+  .bg-switch b{display:block; font-size:13.5px}
+  .bg-switch small{display:block; color:var(--muted); font-size:12px; line-height:1.4; margin-top:1px}
+  .bg-switch input{width:20px; height:20px; accent-color:var(--accent); flex:none}
+  .bg-actions{display:flex; gap:8px; margin-top:14px}
+  .bg-actions .btn{flex:1; justify-content:center}
+  .bg-note{font-size:12px; line-height:1.45; color:var(--muted); margin-top:10px; text-align:center}
+  @media(max-width:640px){ .background-panel{top:10px; right:10px; max-height:calc(100dvh - 20px)} .bg-preset-thumb{height:46px} }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
+<div id="pageBackground" aria-hidden="true"><div id="pageBackgroundImage"></div><div id="pageBackgroundVeil"></div></div>
 <div id="gate">
   <div class="gate-card">
     <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#5E6AD2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
@@ -638,6 +711,7 @@
       <span class="chipstat"><b class="n-red" id="statOver">0</b> trễ hạn</span>
       <span class="chipstat" id="syncInfo" style="display:none"></span>
       <button class="chipstat chipbtn" id="missingChip" type="button" onclick="toggleMissingPanel()">📎 <b id="missingCnt">0</b><span class="mp-lbl"> bài chưa có ảnh/file</span></button>
+      <button class="chipstat chipbtn" id="backgroundChip" type="button" aria-haspopup="dialog" aria-expanded="false">🎨 Hình nền</button>
     </div>
     <div class="boardswitch">
       <button class="btn boardbtn active" id="boardStudy" type="button">📚 Bảng học</button>
@@ -645,6 +719,58 @@
     </div>
     <div class="webswitch"><span class="wslbl">Chuyển web:</span><a class="wsbtn" href="https://huyloncoivnfgf2.github.io/thuvien-bammay/">🎬 Bấm Máy</a></div>
     <div id="missingPanel" class="missing-panel" style="display:none"></div>
+    <div id="backgroundPanel" class="background-panel" role="dialog" aria-label="Đổi hình nền giao diện">
+      <div class="bg-head">
+        <div>
+          <h4>🎨 Hình nền của bạn</h4>
+          <div class="bg-sub">Chọn ảnh bạn thích, web tự phủ sáng để chữ vẫn dễ đọc.</div>
+        </div>
+        <button class="bg-close" id="bgClose" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div class="bg-drop" id="bgDrop" tabindex="0" role="button" aria-label="Chọn ảnh nền từ máy">
+        <div class="bg-drop-icon">🖼️</div>
+        <b id="bgDropTitle">Chọn ảnh từ máy</b>
+        <span id="bgDropSub">hoặc kéo thả / dán Ctrl+V vào đây</span>
+      </div>
+      <input id="bgFile" type="file" accept="image/*" hidden>
+      <div class="bg-urlrow">
+        <input id="bgUrl" type="url" inputmode="url" placeholder="Dán link ảnh https://…" aria-label="Link ảnh nền">
+        <button class="btn small" id="bgUseUrl" type="button">Dùng link</button>
+      </div>
+      <div class="bg-section-title">Mẫu có sẵn</div>
+      <div class="bg-presets" id="bgPresets"></div>
+      <div class="bg-control">
+        <div class="bg-control-head"><label for="bgVeil">Phủ sáng để dễ đọc</label><output id="bgVeilVal">52%</output></div>
+        <input id="bgVeil" type="range" min="0" max="88" step="1" value="52">
+      </div>
+      <div class="bg-control">
+        <div class="bg-control-head"><label for="bgBlur">Làm mờ hình nền</label><output id="bgBlurVal">0px</output></div>
+        <input id="bgBlur" type="range" min="0" max="16" step="1" value="0">
+      </div>
+      <div class="bg-grid2">
+        <label>Vị trí ảnh
+          <select id="bgPosition">
+            <option value="center">Ở giữa</option>
+            <option value="top">Phần trên</option>
+            <option value="bottom">Phần dưới</option>
+            <option value="left">Bên trái</option>
+            <option value="right">Bên phải</option>
+          </select>
+        </label>
+        <label>Màu tự chọn
+          <span class="bg-colorrow"><input id="bgColor" type="color" value="#e8eaf6"><span id="bgColorText">#E8EAF6</span></span>
+        </label>
+      </div>
+      <label class="bg-switch">
+        <span><b>Thẻ kính mờ</b><small>Cho hình nền xuyên nhẹ qua các thẻ học</small></span>
+        <input id="bgGlass" type="checkbox" checked>
+      </label>
+      <div class="bg-actions">
+        <button class="btn" id="bgReset" type="button">Về nền mặc định</button>
+        <button class="btn primary" id="bgDone" type="button">Xong</button>
+      </div>
+      <div class="bg-note">Ảnh bạn chọn chỉ lưu trên máy/trình duyệt này, không tải lên Google Sheet.</div>
+    </div>
   </header>
 
   <div id="notice" role="status"></div>
@@ -1219,6 +1345,7 @@ function renderHeader(animate) {
   }
   document.getElementById("todayCnt").textContent = today.length;
   renderMissingChip();
+  ensureBackgroundUser();
 }
 
 /* ===== Góc nhỏ: bài chưa có ảnh tài liệu lẫn file bài làm nào ===== */
@@ -1253,6 +1380,377 @@ function toggleMissingPanel(force) {
   if (!box) return;
   if (missingPanelOpen) { renderMissingPanel(); box.style.display = ""; }
   else box.style.display = "none";
+}
+
+/* ===== Hình nền tuỳ chọn: ảnh của người dùng / link / mẫu / màu, lưu riêng theo tài khoản trên máy này ===== */
+const BG_PRESETS = [
+  { id: "default", name: "Mặc định", css: "linear-gradient(180deg,#EEF0FC,#FAFAF9 58%)", veil: 0 },
+  { id: "castle", name: "Lâu đài", image: "assets/pomo-bg.jpg", veil: 58 },
+  { id: "sky", name: "Bầu trời", css: "radial-gradient(circle at 16% 8%,rgba(255,255,255,.95),rgba(255,255,255,0) 28%),radial-gradient(circle at 84% 18%,rgba(255,239,204,.9),rgba(255,239,204,0) 30%),linear-gradient(160deg,#A9C8F5,#E4F0FF 52%,#FFF3DF)", veil: 14 },
+  { id: "sunset", name: "Hoàng hôn", css: "radial-gradient(circle at 78% 12%,rgba(255,224,168,.95),rgba(255,224,168,0) 30%),linear-gradient(155deg,#F7C8A0,#F2A9BC 48%,#AFA5E8)", veil: 22 },
+  { id: "mint", name: "Bạc hà", css: "radial-gradient(circle at 12% 12%,rgba(255,255,255,.92),rgba(255,255,255,0) 30%),linear-gradient(150deg,#A9DCC3,#DDF3E7 52%,#F4F8E9)", veil: 12 },
+  { id: "sakura", name: "Anh đào", css: "radial-gradient(circle at 84% 8%,rgba(255,255,255,.94),rgba(255,255,255,0) 28%),radial-gradient(circle at 8% 82%,rgba(244,174,196,.55),rgba(244,174,196,0) 34%),linear-gradient(155deg,#F6CBD6,#FBE7EC 52%,#FFF8F1)", veil: 12 },
+  { id: "lavender", name: "Oải hương", css: "radial-gradient(circle at 18% 8%,rgba(255,255,255,.9),rgba(255,255,255,0) 30%),linear-gradient(155deg,#B9B0EA,#DDD8F7 54%,#F3EFFF)", veil: 16 },
+  { id: "night", name: "Đêm tím", css: "radial-gradient(circle at 78% 10%,rgba(167,139,250,.55),rgba(167,139,250,0) 32%),radial-gradient(circle at 12% 82%,rgba(56,89,199,.5),rgba(56,89,199,0) 36%),linear-gradient(160deg,#17152E,#2B2452 55%,#51447E)", veil: 52 }
+];
+function defaultBackgroundState() {
+  return { mode: "default", preset: "default", image: "", color: "#e8eaf6", veil: 52, blur: 0, position: "center", glass: true };
+}
+let backgroundState = defaultBackgroundState();
+let backgroundLoadedKey = "";
+let backgroundPanelOpen = false;
+let backgroundSaveTimer = null;
+function backgroundKey() { return userKey("sb-background-v1"); }
+function backgroundPreset(id) { return BG_PRESETS.find(function (p) { return p.id === id; }) || BG_PRESETS[0]; }
+function clampBackgroundNumber(v, min, max, fallback) {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+}
+function loadBackground() {
+  backgroundLoadedKey = backgroundKey();
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(backgroundLoadedKey) || "null"); } catch (e) {}
+  const st = Object.assign(defaultBackgroundState(), saved && typeof saved === "object" ? saved : {});
+  if (["default", "preset", "image", "color"].indexOf(st.mode) < 0) st.mode = "default";
+  if (!BG_PRESETS.some(function (p) { return p.id === st.preset; })) st.preset = "default";
+  if (typeof st.image !== "string") st.image = "";
+  if (st.mode === "image" && !st.image) st.mode = "default";
+  if (!/^#[0-9a-f]{6}$/i.test(String(st.color || ""))) st.color = "#e8eaf6";
+  st.veil = clampBackgroundNumber(st.veil, 0, 88, 52);
+  st.blur = clampBackgroundNumber(st.blur, 0, 16, 0);
+  if (["center", "top", "bottom", "left", "right"].indexOf(st.position) < 0) st.position = "center";
+  st.glass = st.glass !== false;
+  backgroundState = st;
+  applyBackground();
+  syncBackgroundPanel();
+}
+function ensureBackgroundUser() {
+  if (backgroundLoadedKey !== backgroundKey()) loadBackground();
+}
+function saveBackground() {
+  try {
+    localStorage.setItem(backgroundKey(), JSON.stringify(backgroundState));
+    backgroundLoadedKey = backgroundKey();
+    return true;
+  } catch (e) { return false; }
+}
+function saveBackgroundSoon() {
+  clearTimeout(backgroundSaveTimer);
+  backgroundSaveTimer = setTimeout(function () {
+    if (!saveBackground()) showToast("Máy này hết chỗ lưu hình nền rồi - bạn thử ảnh nhẹ hơn nhé.");
+  }, 220);
+}
+function applyBackground() {
+  const img = document.getElementById("pageBackgroundImage");
+  const veil = document.getElementById("pageBackgroundVeil");
+  const chip = document.getElementById("backgroundChip");
+  if (!img || !veil) return;
+  const st = backgroundState;
+  const custom = st.mode !== "default";
+  document.body.classList.toggle("custom-bg", custom);
+  document.body.classList.toggle("glass-bg", custom && !!st.glass);
+  if (chip) chip.classList.toggle("active", custom);
+  if (!custom) {
+    img.removeAttribute("style");
+    veil.style.opacity = "0";
+    return;
+  }
+  let css = "";
+  if (st.mode === "image" && st.image) css = "url(" + JSON.stringify(st.image) + ")";
+  else if (st.mode === "color") css = st.color;
+  else {
+    const p = backgroundPreset(st.preset);
+    css = p.image ? "url(" + JSON.stringify(p.image) + ")" : p.css;
+  }
+  img.style.background = css;
+  img.style.backgroundSize = "cover";
+  img.style.backgroundPosition = st.position;
+  img.style.backgroundRepeat = "no-repeat";
+  img.style.filter = st.blur ? "blur(" + st.blur + "px)" : "";
+  veil.style.opacity = String(clampBackgroundNumber(st.veil, 0, 88, 52) / 100);
+}
+function renderBackgroundPresets() {
+  const box = document.getElementById("bgPresets");
+  if (!box) return;
+  box.innerHTML = BG_PRESETS.map(function (p) {
+    const active = (p.id === "default" && backgroundState.mode === "default") ||
+      (backgroundState.mode === "preset" && backgroundState.preset === p.id);
+    const thumb = p.image ? "background-image:url(" + JSON.stringify(p.image) + ")" : "background:" + p.css;
+    return '<button class="bg-preset' + (active ? " active" : "") + '" type="button" data-bg-preset="' + p.id + '" aria-pressed="' + active + '">' +
+      '<div class="bg-preset-thumb" style="' + esc(thumb) + '"></div><span>' + esc(p.name) + '</span></button>';
+  }).join("");
+  box.querySelectorAll("[data-bg-preset]").forEach(function (b) {
+    b.addEventListener("click", function () { setBackgroundPreset(b.getAttribute("data-bg-preset")); });
+  });
+}
+function syncBackgroundPanel() {
+  const st = backgroundState;
+  const veil = document.getElementById("bgVeil"), blur = document.getElementById("bgBlur");
+  if (!veil || !blur) return;
+  veil.value = st.veil;
+  blur.value = st.blur;
+  document.getElementById("bgVeilVal").textContent = Math.round(st.veil) + "%";
+  document.getElementById("bgBlurVal").textContent = Math.round(st.blur) + "px";
+  document.getElementById("bgPosition").value = st.position;
+  document.getElementById("bgColor").value = st.color;
+  document.getElementById("bgColorText").textContent = String(st.color).toUpperCase();
+  document.getElementById("bgGlass").checked = !!st.glass;
+  document.getElementById("bgUrl").value = st.mode === "image" && /^https?:\/\//i.test(st.image) ? st.image : "";
+  const own = st.mode === "image";
+  document.getElementById("bgDropTitle").textContent = own ? "Đang dùng ảnh của bạn" : "Chọn ảnh từ máy";
+  document.getElementById("bgDropSub").textContent = own ? "bấm, kéo thả hoặc dán Ctrl+V để đổi ảnh khác" : "hoặc kéo thả / dán Ctrl+V vào đây";
+  renderBackgroundPresets();
+}
+function commitBackground(message) {
+  applyBackground();
+  syncBackgroundPanel();
+  if (!saveBackground()) {
+    showToast("Máy này hết chỗ lưu hình nền rồi - bạn thử ảnh nhẹ hơn nhé.");
+    return false;
+  }
+  if (message) showToast(message);
+  return true;
+}
+function setBackgroundPreset(id) {
+  const p = backgroundPreset(id);
+  if (id === "default") {
+    backgroundState.mode = "default";
+    backgroundState.preset = "default";
+  } else {
+    backgroundState.mode = "preset";
+    backgroundState.preset = p.id;
+    backgroundState.veil = p.veil;
+    backgroundState.blur = 0;
+  }
+  commitBackground(id === "default" ? "Đã về nền mặc định." : "Đã đổi nền " + p.name + " 🎨");
+}
+function resetBackground() {
+  const glass = backgroundState.glass;
+  backgroundState = defaultBackgroundState();
+  backgroundState.glass = glass;
+  commitBackground("Đã về nền mặc định.");
+}
+function toggleBackgroundPanel(force) {
+  backgroundPanelOpen = force != null ? !!force : !backgroundPanelOpen;
+  const panel = document.getElementById("backgroundPanel");
+  const chip = document.getElementById("backgroundChip");
+  if (!panel) return;
+  if (backgroundPanelOpen && missingPanelOpen) toggleMissingPanel(false);
+  panel.classList.toggle("open", backgroundPanelOpen);
+  if (chip) chip.setAttribute("aria-expanded", String(backgroundPanelOpen));
+  if (backgroundPanelOpen) syncBackgroundPanel();
+}
+function readFileAsDataUrl(file) {
+  return new Promise(function (resolve, reject) {
+    const r = new FileReader();
+    r.onload = function () { resolve(String(r.result || "")); };
+    r.onerror = function () { reject(new Error("read-file")); };
+    r.readAsDataURL(file);
+  });
+}
+async function decodeBackgroundFile(file) {
+  if (window.createImageBitmap) {
+    try {
+      const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+      return { src: bmp, w: bmp.width, h: bmp.height, cleanup: function () { if (bmp.close) bmp.close(); } };
+    } catch (e) {}
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise(function (resolve, reject) {
+      img.onload = resolve;
+      img.onerror = function () { reject(new Error("img-load")); };
+      img.src = url;
+    });
+    return { src: img, w: img.naturalWidth, h: img.naturalHeight, cleanup: function () { URL.revokeObjectURL(url); } };
+  } catch (e) {
+    URL.revokeObjectURL(url);
+    throw e;
+  }
+}
+function encodeBackgroundImage(src, w, h) {
+  const target = 1250000;
+  let scale = Math.min(1, 1920 / Math.max(w, h));
+  let best = "";
+  for (let round = 0; round < 5; round++) {
+    const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+    const c = document.createElement("canvas");
+    c.width = cw; c.height = ch;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#FAFAF9";
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(src, 0, 0, cw, ch);
+    let quality = 0.88;
+    while (quality >= 0.56) {
+      let out = c.toDataURL("image/webp", quality);
+      if (out.indexOf("data:image/webp") !== 0) out = c.toDataURL("image/jpeg", quality);
+      best = out;
+      if (out.length <= target) return out;
+      quality -= 0.08;
+    }
+    scale *= 0.82;
+  }
+  return best;
+}
+async function useBackgroundFile(file) {
+  if (!file) return;
+  const type = String(file.type || "");
+  if (type && type.indexOf("image/") !== 0) {
+    showToast("File này không phải ảnh bạn ạ.");
+    return;
+  }
+  const drop = document.getElementById("bgDrop");
+  const title = document.getElementById("bgDropTitle");
+  const oldTitle = title ? title.textContent : "";
+  if (title) title.textContent = "Đang chuẩn bị ảnh…";
+  if (drop) drop.style.pointerEvents = "none";
+  try {
+    let dataUrl = "";
+    if ((type === "image/gif" && file.size <= 900 * 1024) || (type === "image/svg+xml" && file.size <= 400 * 1024)) {
+      dataUrl = await readFileAsDataUrl(file);
+    } else {
+      const decoded = await decodeBackgroundFile(file);
+      try { dataUrl = encodeBackgroundImage(decoded.src, decoded.w, decoded.h); }
+      finally { if (decoded.cleanup) decoded.cleanup(); }
+    }
+    if (!dataUrl) throw new Error("empty-image");
+    const before = Object.assign({}, backgroundState);
+    backgroundState.mode = "image";
+    backgroundState.image = dataUrl;
+    backgroundState.veil = 52;
+    backgroundState.blur = 0;
+    if (!commitBackground("Đã đổi hình nền theo ảnh của bạn 🎨")) {
+      backgroundState = before;
+      applyBackground();
+      syncBackgroundPanel();
+    }
+  } catch (e) {
+    if (title) title.textContent = oldTitle;
+    showToast("Chưa đọc được ảnh này - bạn thử JPG, PNG hoặc WebP nhé.");
+  } finally {
+    if (drop) drop.style.pointerEvents = "";
+  }
+}
+function preloadBackgroundUrl(url) {
+  return new Promise(function (resolve, reject) {
+    const img = new Image();
+    const timer = setTimeout(function () { reject(new Error("timeout")); }, 12000);
+    img.onload = function () { clearTimeout(timer); resolve(); };
+    img.onerror = function () { clearTimeout(timer); reject(new Error("img-load")); };
+    img.src = url;
+  });
+}
+async function useBackgroundUrl() {
+  const input = document.getElementById("bgUrl");
+  const btn = document.getElementById("bgUseUrl");
+  const raw = String(input.value || "").trim();
+  let url = null;
+  try { url = new URL(raw); } catch (e) {}
+  if (!url || (url.protocol !== "https:" && url.protocol !== "http:")) {
+    showToast("Link ảnh chưa đúng - cần bắt đầu bằng https:// nhé.");
+    input.focus();
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = "Đang tải…";
+  try {
+    await preloadBackgroundUrl(url.href);
+    backgroundState.mode = "image";
+    backgroundState.image = url.href;
+    backgroundState.veil = 52;
+    backgroundState.blur = 0;
+    commitBackground("Đã dùng link ảnh làm hình nền 🎨");
+  } catch (e) {
+    showToast("Link này không tải được ảnh - có thể trang đó chặn dùng ngoài.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Dùng link";
+  }
+}
+function wireBackgroundUI() {
+  const chip = document.getElementById("backgroundChip");
+  const panel = document.getElementById("backgroundPanel");
+  const drop = document.getElementById("bgDrop");
+  const file = document.getElementById("bgFile");
+  if (!chip || !panel || !drop || !file || panel._wired) return;
+  panel._wired = true;
+  chip.addEventListener("click", function () { toggleBackgroundPanel(); });
+  document.getElementById("bgClose").addEventListener("click", function () { toggleBackgroundPanel(false); });
+  document.getElementById("bgDone").addEventListener("click", function () { toggleBackgroundPanel(false); });
+  document.getElementById("bgReset").addEventListener("click", resetBackground);
+  drop.addEventListener("click", function () { file.click(); });
+  drop.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); }
+  });
+  file.addEventListener("change", function () {
+    useBackgroundFile(file.files && file.files[0]);
+    file.value = "";
+  });
+  ["dragenter", "dragover"].forEach(function (name) {
+    drop.addEventListener(name, function (e) { e.preventDefault(); drop.classList.add("drag"); });
+  });
+  ["dragleave", "drop"].forEach(function (name) {
+    drop.addEventListener(name, function (e) { e.preventDefault(); drop.classList.remove("drag"); });
+  });
+  drop.addEventListener("drop", function (e) {
+    const files = e.dataTransfer && e.dataTransfer.files;
+    useBackgroundFile(files && files[0]);
+  });
+  panel.addEventListener("paste", function (e) {
+    const items = (e.clipboardData && e.clipboardData.items) || [];
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type && items[i].type.indexOf("image/") === 0) {
+        e.preventDefault();
+        useBackgroundFile(items[i].getAsFile());
+        return;
+      }
+    }
+  });
+  document.getElementById("bgUseUrl").addEventListener("click", useBackgroundUrl);
+  document.getElementById("bgUrl").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); useBackgroundUrl(); }
+  });
+  document.getElementById("bgVeil").addEventListener("input", function () {
+    backgroundState.veil = clampBackgroundNumber(this.value, 0, 88, 52);
+    document.getElementById("bgVeilVal").textContent = Math.round(backgroundState.veil) + "%";
+    applyBackground();
+    saveBackgroundSoon();
+  });
+  document.getElementById("bgBlur").addEventListener("input", function () {
+    backgroundState.blur = clampBackgroundNumber(this.value, 0, 16, 0);
+    document.getElementById("bgBlurVal").textContent = Math.round(backgroundState.blur) + "px";
+    applyBackground();
+    saveBackgroundSoon();
+  });
+  document.getElementById("bgPosition").addEventListener("change", function () {
+    backgroundState.position = this.value;
+    applyBackground();
+    saveBackgroundSoon();
+  });
+  document.getElementById("bgColor").addEventListener("input", function () {
+    backgroundState.mode = "color";
+    backgroundState.color = this.value;
+    backgroundState.veil = 0;
+    backgroundState.blur = 0;
+    applyBackground();
+    syncBackgroundPanel();
+    saveBackgroundSoon();
+  });
+  document.getElementById("bgGlass").addEventListener("change", function () {
+    backgroundState.glass = this.checked;
+    applyBackground();
+    saveBackgroundSoon();
+  });
+  document.addEventListener("click", function (e) {
+    if (!backgroundPanelOpen) return;
+    if (!panel.contains(e.target) && !chip.contains(e.target)) toggleBackgroundPanel(false);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && backgroundPanelOpen) toggleBackgroundPanel(false);
+  });
 }
 
 let todaySubj = "";
@@ -5084,6 +5582,8 @@ if (_gb) _gb.addEventListener("click", async function () {
 });
 
 (function init() {
+  wireBackgroundUI();
+  loadBackground();
   document.getElementById("noteToolbar").innerHTML = noteToolbarHTML();
 document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.innerHTML) b.innerHTML = noteToolbarHTML(); });
   pickNoteSubject(noteSubject);
