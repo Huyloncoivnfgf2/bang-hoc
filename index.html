@@ -1221,39 +1221,31 @@ function renderHeader(animate) {
   renderMissingChip();
 }
 
-/* ===== Góc nhỏ: bài chưa có ảnh tài liệu / file bài làm ===== */
+/* ===== Góc nhỏ: bài chưa có ảnh tài liệu lẫn file bài làm nào ===== */
 let missingPanelOpen = false;
-function missingLists() {
-  const noDoc = lessons.filter(function (L) { return !(L.images && L.images.length); });
-  const noWork = lessons.filter(function (L) { return !(L.workImages && L.workImages.length) && !(L.files && L.files.length); });
-  return { noDoc: noDoc, noWork: noWork };
+function missingLessons() {
+  return lessons.filter(function (L) {
+    return !(L.images && L.images.length) && !(L.workImages && L.workImages.length) && !(L.files && L.files.length);
+  });
 }
 function renderMissingChip() {
   const chip = document.getElementById("missingChip");
   if (!chip) return;
-  const m = missingLists();
-  const seen = {};
-  m.noDoc.concat(m.noWork).forEach(function (L) { seen[L.row] = true; });
-  const total = Object.keys(seen).length;
+  const total = missingLessons().length;
   document.getElementById("missingCnt").textContent = total;
   chip.querySelector(".mp-lbl").textContent = total ? " bài chưa có ảnh/file" : " Đủ ảnh/file ✓";
   if (missingPanelOpen) renderMissingPanel();
 }
 function renderMissingPanel() {
-  const m = missingLists();
+  const list = missingLessons();
   const box = document.getElementById("missingPanel");
   if (!box) return;
-  function rows(list) {
-    if (!list.length) return '<div class="mp-empty">Không có bài nào 🎉</div>';
-    return list.map(function (L) {
-      const st = subjStyle(L.subject);
-      return '<button type="button" class="mp-row" onclick="openDetail(' + L.row + ');toggleMissingPanel(false)"><span class="subj" style="background:' + st.bg + ';color:' + st.fg + '">' + esc(L.subject) + '</span><span class="mp-topic">' + esc(L.topic) + '</span></button>';
-    }).join("");
-  }
+  const rows = list.length ? list.map(function (L) {
+    const st = subjStyle(L.subject);
+    return '<button type="button" class="mp-row" onclick="openDetail(' + L.row + ');toggleMissingPanel(false)"><span class="subj" style="background:' + st.bg + ';color:' + st.fg + '">' + esc(L.subject) + '</span><span class="mp-topic">' + esc(L.topic) + '</span></button>';
+  }).join("") : '<div class="mp-empty">Không có bài nào 🎉</div>';
   box.innerHTML = '<h4>📎 Bài chưa có ảnh / file <span style="float:right;cursor:pointer" onclick="toggleMissingPanel(false)">✕</span></h4>' +
-    '<div class="mp-sub">' + esc(board === "ex" ? "Bảng bài tập" : "Bảng học") + ' · bấm vào bài để mở và thêm ảnh/file</div>' +
-    '<div class="mp-sec">Chưa có ảnh tài liệu (' + m.noDoc.length + ')</div>' + rows(m.noDoc) +
-    '<div class="mp-sec">Chưa có file bài làm (' + m.noWork.length + ')</div>' + rows(m.noWork);
+    '<div class="mp-sub">' + esc(board === "ex" ? "Bảng bài tập" : "Bảng học") + ' · ' + list.length + ' bài chưa có ảnh tài liệu lẫn file bài làm nào · bấm vào bài để mở và thêm</div>' + rows;
 }
 function toggleMissingPanel(force) {
   missingPanelOpen = force != null ? force : !missingPanelOpen;
