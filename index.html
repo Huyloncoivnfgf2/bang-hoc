@@ -1480,7 +1480,7 @@ function renderBackgroundPresets() {
       '<div class="bg-preset-thumb" style="' + esc(thumb) + '"></div><span>' + esc(p.name) + '</span></button>';
   }).join("");
   box.querySelectorAll("[data-bg-preset]").forEach(function (b) {
-    b.addEventListener("click", function () { setBackgroundPreset(b.getAttribute("data-bg-preset")); });
+    b.addEventListener("click", function (e) { e.stopPropagation(); setBackgroundPreset(b.getAttribute("data-bg-preset")); });
   });
 }
 function syncBackgroundPanel() {
@@ -1745,7 +1745,7 @@ function wireBackgroundUI() {
     saveBackgroundSoon();
   });
   document.addEventListener("click", function (e) {
-    if (!backgroundPanelOpen) return;
+    if (!backgroundPanelOpen || !e.target.isConnected) return;
     if (!panel.contains(e.target) && !chip.contains(e.target)) toggleBackgroundPanel(false);
   });
   document.addEventListener("keydown", function (e) {
