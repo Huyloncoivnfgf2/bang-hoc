@@ -519,6 +519,19 @@
     .photogrid .ph:hover img{transform:none}
   }
 
+  /* ===== Làm đẹp v3: điểm nhấn nhìn thấy ngay, cả trên điện thoại ===== */
+  body{background:linear-gradient(180deg, rgba(94,106,210,.07), rgba(94,106,210,0) 340px), var(--bg)}
+  .chipstat:has(.n-blue){background:#EEF0FC}
+  .chipstat:has(.n-orange){background:#FFF4E8}
+  .chipstat:has(.n-red){background:#FDECEC}
+  .fchip.active{background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 2px 8px rgba(94,106,210,.30)}
+  .search{border-radius:10px; box-shadow:0 2px 10px rgba(15,15,15,.05)}
+  .boardswitch .boardbtn.active{color:var(--accent)}
+  body .row{border-radius:14px}
+  body .row-topic{font-weight:600; font-size:13.5px}
+  body .recallbox .pct{font-size:14px}
+  body .rowbar{height:5px}
+
   /* Điện thoại: thanh tab vừa khít màn hình, không tràn ngang */
   @media(max-width:640px){
     .tabbar{overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch}
