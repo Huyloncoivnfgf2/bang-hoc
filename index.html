@@ -791,6 +791,10 @@
   .note-entry .note-text ul, .note-entry .note-text ol{margin:2px 0; padding-left:23px}
   .note-entry .note-text li{margin:5px 0}
   .note-edit-body{padding:14px}
+  .note-filterbar{display:flex; align-items:center; gap:9px; margin-top:14px; flex-wrap:wrap; padding:9px 11px;
+    border:1px solid rgba(225,225,221,.94); border-radius:16px; background:rgba(255,255,255,.88);
+    box-shadow:0 8px 24px rgba(31,31,30,.06); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px)}
+  .note-filterbar .note-filter-label{font-size:13px; color:var(--ink); font-weight:700; flex:none}
   .note-text .tablewrap{margin:2px 0 0; border:1px solid rgba(225,225,221,.98); border-radius:15px;
     background:rgba(255,255,255,.90); overflow-x:auto; box-shadow:0 5px 18px rgba(31,31,30,.045)}
   .note-text .tablewrap table{width:100%; min-width:340px; border-collapse:separate; border-spacing:0; font-size:14px; line-height:1.5}
@@ -1067,7 +1071,7 @@
         <p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Mẹo: công thức viết dạng $...$ (cùng dòng) hoặc $$...$$ (riêng một dòng) - web tự hiện thành công thức đẹp.</p>
       </form>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap"><span style="font-size:13px;color:var(--muted);font-weight:600;flex:none">Lọc theo môn:</span><div class="chips" id="noteFilterChips" style="flex:1;min-width:230px;width:auto"></div></div>
+    <div class="note-filterbar"><span class="note-filter-label">Lọc theo môn:</span><div class="chips" id="noteFilterChips" style="flex:1;min-width:230px;width:auto"></div></div>
     <div id="notesList" style="display:flex;flex-direction:column;gap:13px;margin-top:12px"></div>
   </section>
 
