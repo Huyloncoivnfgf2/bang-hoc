@@ -438,7 +438,19 @@
   .today-notice{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:14px}
   .today-notice .tn-title{font-weight:600; font-size:15px}
   .today-top5{margin-bottom:14px}
-  .today-top5 .tn-title{font-weight:600; font-size:15px; margin-bottom:6px}
+  .today-top5 .tn-title{display:flex; align-items:center; gap:8px; font-weight:600; font-size:15px; margin-bottom:6px}
+  .tn-toggle{margin-left:auto; background:none; border:1px solid var(--line); border-radius:8px; padding:3px 10px; font:inherit; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer}
+  .tn-toggle:hover{background:#F7F7F5}
+  .t5groups.collapsed{display:none}
+  /* Biểu đồ bài đến hạn 30 ngày tới (kiểu Anki Future Due) */
+  .fd-card{margin-bottom:14px}
+  .fd-bars{display:flex; align-items:flex-end; gap:2px; height:120px; padding-top:8px}
+  .fd-col{flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%}
+  .fd-bar{width:100%; border-radius:3px 3px 0 0; min-height:2px}
+  .fd-x{display:flex; gap:2px; margin-top:4px}
+  .fd-x span{flex:1; min-width:0; text-align:center; font-size:11px; color:var(--muted)}
+  .fd-stats{display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:10px; font-size:14px; color:var(--muted)}
+  .fd-stats b{color:var(--ink)}
   .t5row{display:flex; align-items:center; flex-wrap:wrap; gap:8px; width:100%; text-align:left; background:none; border:none; border-top:1px solid var(--line); padding:7px 2px; cursor:pointer; font:inherit; color:inherit}
   .t5row:hover{background:#F7F7F5; border-radius:6px}
   .t5num{font-weight:600; color:var(--faint); min-width:15px}
@@ -662,6 +674,7 @@
       </div>
     </div>
 
+    <div id="futureDueBox"></div>
     <div id="urgentBox"></div>
     <div id="todayGroups"></div>
 
@@ -1198,6 +1211,8 @@ function renderHeader(animate) {
 let todaySubj = "";
 const closedGroups = {};
 const t5Closed = {};
+let todayNoticeClosed = false;
+function toggleTodayNotice() { todayNoticeClosed = !todayNoticeClosed; renderToday(); }
 function setTodaySubj(n) { todaySubj = n || ""; renderToday(); }
 function toggleGroup(n) { closedGroups[n] = !closedGroups[n]; renderToday(); }
 function toggleT5Group(el) {
@@ -1259,6 +1274,42 @@ function renderToday() {
     }
   }
 
+  /* Biểu đồ bài đến hạn 30 ngày tới (kiểu Anki Future Due): cột 0 gồm cả bài trễ hạn */
+  const fdBox = document.getElementById("futureDueBox");
+  if (fdBox) {
+    const NDAYS = 30;
+    const counts = new Array(NDAYS + 1).fill(0);
+    let dated = 0, backlog = 0;
+    lessons.forEach(function (L) {
+      const due = parseDMY(L.dueDate);
+      if (!due) return;
+      dated++;
+      const d = Math.round((due - todayStart()) / 86400000);
+      if (d <= 0) { counts[0]++; backlog++; }
+      else if (d <= NDAYS) counts[d]++;
+    });
+    if (!dated) {
+      fdBox.innerHTML = "";
+    } else {
+      const total = counts.reduce(function (a, b) { return a + b; }, 0);
+      const maxC = Math.max.apply(null, counts.concat([1]));
+      const bars = counts.map(function (c, i) {
+        const light = 36 + Math.round(i / NDAYS * 34);
+        const h = Math.round(c / maxC * 100);
+        const tip = i === 0 ? "Hôm nay (gồm trễ hạn)" : "Sau " + i + " ngày";
+        return '<div class="fd-col" title="' + tip + ': ' + c + ' bài"><div class="fd-bar" style="height:' + Math.max(h, c ? 4 : 1) + '%;background:hsl(142,65%,' + light + '%)"></div></div>';
+      }).join("");
+      const xlabels = counts.map(function (c, i) {
+        return "<span>" + (i % 5 === 0 || i === NDAYS ? i : "") + "</span>";
+      }).join("");
+      fdBox.innerHTML = '<div class="card fd-card"><h3>Bài đến hạn trong 30 ngày tới</h3>' +
+        '<div style="font-size:13px;color:var(--muted);margin-bottom:6px">Số bài đến hạn mỗi ngày · cột đầu tiên gồm cả bài trễ hạn</div>' +
+        '<div class="fd-bars">' + bars + '</div>' +
+        '<div class="fd-x">' + xlabels + '</div>' +
+        '<div class="fd-stats"><span>Tổng: <b>' + total + ' bài</b></span><span>Trung bình: <b>' + Math.round(total / NDAYS) + ' bài/ngày</b></span><span>Đến hạn ngày mai: <b>' + counts[1] + ' bài</b></span><span>Trễ hạn: <b>' + backlog + ' bài</b></span></div></div>';
+    }
+  }
+
   /* Hàng đợi hôm nay - NHÓM THEO MÔN (group-by-subject) */
   const groups = {};
   todayList.forEach(function (L) { (groups[L.subject] = groups[L.subject] || []).push(L); });
@@ -1269,15 +1320,15 @@ function renderToday() {
     return { name: name, items: items, maxOver: Math.max.apply(null, items.map(overdueDays)) };
   }).sort(function (a, b) { return b.maxOver - a.maxOver; });
 
-  /* Dải thông báo: mỗi môn 5 bài cần ôn nhất hôm nay (groupList đã xếp quên nhất lên đầu trong từng môn) */
+  /* Dải thông báo: mỗi môn 6 bài cần ôn nhất hôm nay (groupList đã xếp quên nhất lên đầu trong từng môn) */
   const notice = document.getElementById("todayNotice");
   if (!lessons.length || !todayList.length) {
     notice.innerHTML = "";
   } else {
     const t5Desk = window.matchMedia("(min-width:1024px)").matches;
-    notice.innerHTML = '<div class="card today-top5"><div class="tn-title">🔔 5 bài cần ôn nhất của mỗi môn hôm nay:</div><div class="t5groups">' + groupList.map(function (g, gi) {
+    notice.innerHTML = '<div class="card today-top5"><div class="tn-title">🔔 6 bài cần ôn nhất của mỗi môn hôm nay:<button type="button" class="tn-toggle" onclick="toggleTodayNotice()">' + (todayNoticeClosed ? "▸ Hiện" : "▾ Ẩn") + '</button></div><div class="t5groups' + (todayNoticeClosed ? " collapsed" : "") + '">' + groupList.map(function (g, gi) {
       const st = subjStyle(g.name);
-      const top = g.items.slice(0, 5);
+      const top = g.items.slice(0, 6);
       const cnt = top.length + (g.items.length > top.length ? "/" + g.items.length : "") + " bài";
       const open = t5Closed[g.name] != null ? !t5Closed[g.name] : (gi === 0 || t5Desk);
       return '<div class="t5group"><button type="button" class="t5ghead" data-g="' + esc(g.name) + '" onclick="toggleT5Group(this)"><span class="subj" style="background:' + st.bg + ';color:' + st.fg + '">' + esc(g.name) + '</span><span class="t5gcount">' + cnt + '</span><span class="chev">' + (open ? "▾" : "▸") + '</span></button>' +
