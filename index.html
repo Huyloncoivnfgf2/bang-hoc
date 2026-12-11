@@ -419,25 +419,83 @@
   .mathcell .katex-display{margin:6px 0; overflow-x:auto; overflow-y:hidden; padding:2px 0}
   .addform textarea{font-size:15px; line-height:1.6; padding:10px 12px}
 
-  /* ===== Chi tiết bài: khung rộng, thẻ thông số, mục nội dung riêng ===== */
-  #detailOverlay .modal{max-width:940px; padding:26px 30px}
-  #detailOverlay h3{font-size:20px; font-weight:600; margin:0 36px 6px 0}
-  .d-sub{display:flex; align-items:center; gap:10px; flex-wrap:wrap; color:var(--muted); font-size:13.5px; font-weight:500}
-  .d-meta{display:grid; grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:10px; margin-top:16px}
-  .d-stat{background:#FAFAF9; border:1px solid var(--line); border-radius:10px; padding:10px 12px}
-  .d-stat .lb{font-size:12px; font-weight:500; color:var(--muted)}
-  .d-stat .vl{font-size:15.5px; font-weight:600; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .d-sec{margin-top:20px}
-  .d-sec h4{margin:0 0 8px; font-size:13.5px; font-weight:600; letter-spacing:.02em; color:var(--ink)}
-  .d-sec .dbody{background:#FAFAF9; border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:10px; padding:14px 18px; font-size:16px; line-height:1.75}
+  /* ===== Chi tiết bài: lỗi sai đập vào mắt trước, số liệu FSRS gập lại cho gọn ===== */
+  #detailOverlay .modal{max-width:920px; padding:24px 28px 18px}
+  #detailOverlay h3{font-size:22px; line-height:1.3; font-weight:700; letter-spacing:-.015em; margin:0 40px 7px 0}
+  .d-sub{display:flex; align-items:center; gap:9px; flex-wrap:wrap; color:var(--muted); font-size:13.5px; font-weight:600}
+  .d-quick{margin-top:14px; padding:13px 15px; border:1px solid #E4E5F2; border-radius:16px;
+    background:linear-gradient(135deg,#FBFBFA,#F1F2FC); display:grid; grid-template-columns:auto 1fr; gap:9px 18px; align-items:center}
+  .d-quick-main{display:flex; align-items:center; gap:11px; min-width:0}
+  .d-recall{font-size:31px; line-height:1; font-weight:800; letter-spacing:-.045em; font-variant-numeric:tabular-nums}
+  .d-quick-label b{display:block; font-size:13px; line-height:1.3}
+  .d-quick-label small{display:block; color:var(--muted); font-size:12px; line-height:1.35; margin-top:2px}
+  .d-quick-bar{height:8px; border-radius:99px; background:#E3E3DF; overflow:hidden; min-width:90px}
+  .d-quick-bar i{display:block; height:100%; border-radius:99px}
+  .d-quick-meta{grid-column:1/-1; display:flex; flex-wrap:wrap; gap:6px}
+  .d-quick-meta span{display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border:1px solid rgba(217,217,214,.9);
+    border-radius:999px; background:rgba(255,255,255,.82); color:var(--muted); font-size:12.5px; font-weight:500}
+  .d-quick-meta b{color:var(--ink); font-weight:700}
+  .d-sec{margin-top:18px}
+  .d-sec h4{margin:0 0 8px; font-size:14px; font-weight:700; letter-spacing:.01em; color:var(--ink)}
+  .d-sec .dbody{background:#FAFAF9; border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:13px; padding:13px 16px; font-size:15.5px; line-height:1.72}
   .d-sec.answer .dbody{border-left-color:#15803D; background:#FAFCFA}
-  .d-sec.mistakes .dbody{border-left-color:#D97706; background:#FCFBF7}
-  .detail-actions{display:flex; gap:10px; margin-top:22px}
-  .detail-actions .btn{flex:1; justify-content:center; margin-top:0 !important}
+  .d-sec .dbody.is-empty{padding:10px 13px; border-left-color:#D9D9D6; color:var(--faint); font-size:13.5px; line-height:1.5}
+  .mistakes-focus{position:relative; overflow:hidden; margin-top:14px; padding:15px 16px 16px 19px; border:1px solid #EFC16F;
+    border-radius:17px; background:linear-gradient(145deg,#FFF9E8,#FFEDC9); box-shadow:0 10px 28px rgba(217,119,6,.12)}
+  .mistakes-focus::before{content:""; position:absolute; left:0; top:0; bottom:0; width:5px; background:linear-gradient(180deg,#F59E0B,#DC2626)}
+  .mistake-head{display:flex; align-items:center; gap:11px}
+  .mistake-icon{flex:none; width:39px; height:39px; border-radius:50%; display:grid; place-items:center; background:#F59E0B; color:#fff;
+    font-size:21px; font-weight:800; box-shadow:0 5px 14px rgba(217,119,6,.28)}
+  .mistake-head h4{margin:0; font-size:16.5px; line-height:1.3}
+  .mistake-head p{margin:2px 0 0; color:#8A5A12; font-size:12.5px; line-height:1.4; font-weight:500}
+  .mistake-tag{margin-left:auto; flex:none; padding:4px 8px; border-radius:999px; background:#B45309; color:#fff;
+    font-size:10.5px; font-weight:800; letter-spacing:.08em}
+  .mistake-body{margin-top:12px; padding:13px 14px; border:1px solid rgba(217,119,6,.20); border-radius:12px;
+    background:rgba(255,255,255,.76); color:#2B1B05; font-size:16.5px; line-height:1.72; font-weight:500}
+  .mistakes-empty{display:flex; align-items:center; gap:11px; margin-top:14px; padding:12px 14px; border:1.5px dashed #D9D9D6;
+    border-radius:14px; background:#FAFAF9}
+  .mistakes-empty .mistake-icon{width:32px; height:32px; background:#DCF2E3; color:#15803D; font-size:16px; box-shadow:none}
+  .mistakes-empty b{display:block; font-size:13.5px; line-height:1.35}
+  .mistakes-empty p{margin:1px 0 0; color:var(--muted); font-size:12.5px; line-height:1.45}
+  .d-disclosure{margin-top:12px; border:1px solid var(--line); border-radius:14px; background:#fff; overflow:hidden}
+  .d-disclosure-toggle{width:100%; display:flex; align-items:center; gap:10px; padding:11px 13px; border:0; background:#FAFAF9;
+    color:var(--ink); cursor:pointer; font:inherit; text-align:left}
+  .d-disclosure-toggle:hover{background:#F4F4F1}
+  .d-disclosure-title{font-size:14px; font-weight:700; white-space:nowrap}
+  .d-disclosure-summary{flex:1; color:var(--muted); font-size:12.5px; font-weight:500; text-align:right; font-variant-numeric:tabular-nums}
+  .d-disclosure-chev{flex:none; margin-left:auto; width:28px; height:28px; display:grid; place-items:center; border:1px solid var(--line); border-radius:50%;
+    background:#fff; color:var(--muted); font-size:17px; line-height:1; transition:transform .18s ease}
+  .d-disclosure.open .d-disclosure-chev{transform:rotate(180deg)}
+  .d-disclosure-body{padding:0 12px 12px; border-top:1px solid var(--line)}
+  .d-disclosure-body[hidden]{display:none}
+  .d-meta{display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:9px; margin-top:12px}
+  .d-stat{background:#FAFAF9; border:1px solid var(--line); border-radius:11px; padding:10px 12px; min-width:0}
+  .d-stat .lb{font-size:12px; font-weight:500; color:var(--muted)}
+  .d-stat .vl{font-size:15.5px; font-weight:700; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .d-history .hist{margin-top:12px}
+  .d-media{border:1px solid var(--line); border-radius:16px; padding:15px; background:#FCFCFB}
+  .detail-actions{position:sticky; bottom:8px; z-index:5; display:flex; gap:8px; margin-top:20px; padding:9px;
+    border:1px solid rgba(225,225,221,.96); border-radius:16px; background:rgba(255,255,255,.94);
+    box-shadow:0 14px 36px rgba(15,15,15,.15); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px)}
+  .detail-actions .btn{justify-content:center; margin-top:0 !important; min-height:44px; white-space:nowrap}
+  .detail-actions #btnEdit{flex:1}
+  .detail-actions #btnReviewed{flex:1.55; font-weight:700}
+  .detail-actions #btnDelete{flex:.68; color:#B42318; background:#FFF5F5; border-color:#F0CACA}
+  .detail-actions #btnDelete:hover{background:#FDECEC}
   @media(max-width:640px){
-    #detailOverlay .modal{padding:20px 16px}
-    .detail-actions{flex-direction:column}
+    #detailOverlay .modal{padding:20px 16px 14px}
+    #detailOverlay h3{font-size:21px}
+    .d-quick{padding:12px 13px; gap:8px 13px}
+    .d-recall{font-size:28px}
+    .d-quick-label small{display:none}
+    .mistakes-focus{padding:14px 13px 14px 16px}
+    .mistake-tag{display:none}
+    .mistake-body{font-size:16px; padding:12px 13px}
+    .d-meta{grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
     .d-sec .dbody{font-size:15px; padding:12px 14px}
+    .d-media{padding:13px}
+    .detail-actions{bottom:6px; padding:7px; gap:7px}
+    .detail-actions .btn{font-size:13.5px; padding:8px 7px}
   }
 
   /* ===== Ảnh tài liệu trong chi tiết bài ===== */
@@ -2161,26 +2219,65 @@ function openDetail(row) {
     ["Ổn định S", esc(L.S || "-")],
     ["Độ khó D", esc(L.D || "-")]
   ];
-  function sec(cls, title, val) {
-    return '<div class="d-sec ' + cls + '"><h4>' + title + '</h4><div class="dbody"><div class="mathcell">' + (val ? lessonFieldHtml(val) : "-") + '</div></div></div>';
+  function hasLessonText(val) {
+    const text = String(val || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;/gi, " ").replace(/\s+/g, " ").trim();
+    return !!text && text !== "-" && text !== "—";
   }
+  function sec(cls, title, val, emptyText) {
+    const has = hasLessonText(val);
+    return '<div class="d-sec ' + cls + '"><h4>' + title + '</h4><div class="dbody' + (has ? "" : " is-empty") + '"><div class="mathcell">' +
+      (has ? lessonFieldHtml(val) : esc(emptyText || "Chưa có nội dung.")) + '</div></div></div>';
+  }
+  function disclosure(id, title, summary, body, extraClass) {
+    return '<div class="d-disclosure ' + (extraClass || "") + '">' +
+      '<button class="d-disclosure-toggle" id="' + id + 'Toggle" type="button" aria-expanded="false" aria-controls="' + id + 'Body">' +
+      '<span class="d-disclosure-title">' + title + '</span>' +
+      (summary ? '<span class="d-disclosure-summary">' + esc(summary) + '</span>' : "") +
+      '<span class="d-disclosure-chev" aria-hidden="true">⌄</span></button>' +
+      '<div class="d-disclosure-body" id="' + id + 'Body" hidden>' + body + '</div></div>';
+  }
+  const recallColor = bandColor(recallBand(L));
+  const quickMeta = [
+    '<span>🔁 <b>' + esc(L.reviewCount || "0") + '</b> lần ôn</span>',
+    L.lastReview ? '<span>🗓 Lần cuối <b>' + esc(L.lastReview) + '</b></span>' : '<span>🗓 <b>Chưa ôn lần nào</b></span>',
+    L.interval ? '<span>⏱ Khoảng ôn <b>' + esc(L.interval) + ' ngày</b></span>' : "",
+    L.lastGrade ? '<span>🎯 Gần nhất <b>' + esc(L.lastGrade) + '</b></span>' : ""
+  ].filter(Boolean).join("");
+  const quickHTML = '<div class="d-quick">' +
+    '<div class="d-quick-main"><span class="d-recall" style="color:' + recallColor + '">' + (rc == null ? "—" : rc + "%") + '</span>' +
+    '<span class="d-quick-label"><b>mức nhớ dự đoán</b><small>' + esc(dueText(L)) + '</small></span></div>' +
+    '<div class="d-quick-bar" aria-hidden="true"><i style="width:' + (rc == null ? 0 : Math.max(0, Math.min(100, rc))) + '%;background:' + recallColor + '"></i></div>' +
+    '<div class="d-quick-meta">' + quickMeta + '</div></div>';
+  const mistakesHTML = hasLessonText(L.mistakes)
+    ? '<section class="d-sec mistakes-focus"><div class="mistake-head"><span class="mistake-icon" aria-hidden="true">!</span>' +
+      '<div><h4>Chỗ mình hay sai</h4><p>Đọc kỹ cái này trước khi ôn lại</p></div><span class="mistake-tag">QUAN TRỌNG</span></div>' +
+      '<div class="mistake-body"><div class="mathcell">' + lessonFieldHtml(L.mistakes) + '</div></div></section>'
+    : '<section class="d-sec mistakes-empty"><span class="mistake-icon" aria-hidden="true">✓</span>' +
+      '<div><b>Chưa ghi lỗi sai cho bài này</b><p>Khi ôn mà vấp chỗ nào, ghi lại để lần sau mở bài là thấy ngay.</p></div></section>';
+  const statsSummary = [L.S ? "S " + L.S : "", L.D ? "D " + L.D : ""].filter(Boolean).join(" · ");
+  const statsHTML = disclosure("detailStats", "📊 Thống kê FSRS", statsSummary,
+    '<div class="d-meta">' + stats.map(function (r) { return '<div class="d-stat"><div class="lb">' + r[0] + '</div><div class="vl">' + r[1] + '</div></div>'; }).join("") + '</div>', "d-stats");
+  const historyText = String(L.history || "").trim();
+  const historyLines = historyText ? historyText.split(/\n+/).filter(function (x) { return x.trim(); }).length : 0;
+  const historyHTML = disclosure("detailHistory", "🕘 Lịch sử ôn", historyLines ? historyLines + " dòng" : "Chưa có",
+    '<div class="hist">' + esc(historyText || "Chưa có lịch sử ôn.") + '</div>', "d-history");
   document.getElementById("detailBody").innerHTML =
     '<h3>' + esc(L.topic) + '</h3>' +
     '<div class="d-sub"><span class="subj" style="background:' + s.bg + ';color:' + s.fg + '">' + esc(L.subject) + '</span><span>' + esc(L.status) + ' · ' + esc(dueText(L)) + '</span></div>' +
-    '<div id="viewBox"><div class="d-meta">' + stats.map(function (r) { return '<div class="d-stat"><div class="lb">' + r[0] + '</div><div class="vl">' + r[1] + '</div></div>'; }).join("") + '</div>' +
-    sec("", "📍 Nơi viết / Câu hỏi gợi nhớ", L.notebook) +
-    sec("answer", "💡 Đáp án / Gợi ý", L.answer) +
-    sec("mistakes", "⚠️ Ghi chú lỗi sai", L.mistakes) +
-    '<div class="d-sec" id="photoSec"><h4>' + (board === "ex" ? "🖼️ Ảnh đề bài" : "🖼️ Ảnh tài liệu") + ' (<span id="photoCount">0</span>)</h4><div class="photogrid" id="photoGrid"></div>' +
+    '<div id="viewBox">' + quickHTML + mistakesHTML + statsHTML +
+    sec("notebook", board === "ex" ? "📝 Đề bài / Ghi chú" : "📍 Nơi viết / Câu hỏi gợi nhớ", L.notebook,
+      board === "ex" ? "Chưa có đề bài dạng chữ." : "Chưa ghi nơi viết hoặc câu hỏi gợi nhớ.") +
+    sec("answer", "💡 Đáp án / Gợi ý", L.answer, "Chưa có đáp án hoặc gợi ý.") +
+    '<div class="d-sec d-media" id="photoSec"><h4>' + (board === "ex" ? "🖼️ Ảnh đề bài" : "🖼️ Ảnh tài liệu") + ' (<span id="photoCount">0</span>)</h4><div class="photogrid" id="photoGrid"></div>' +
     '<button class="btn" id="btnAddPhoto" type="button" style="width:100%;justify-content:center;margin-top:10px">📷 ' + (board === "ex" ? "Thêm ảnh đề bài" : "Thêm ảnh") + ' - chụp hoặc chọn từ máy</button>' +
     '<div style="font-size:12.5px;color:var(--muted);margin-top:6px;text-align:center">Trên máy tính: di chuột vào mục này rồi dán ảnh (Ctrl+V)</div>' +
     '<input type="file" id="photoInput" accept="image/*" multiple hidden></div>' +
     (board === "ex" ? workSectionHTML() : fileSectionHTML()) +
-    '<div class="d-sec"><h4>🕘 Lịch sử ôn</h4><div class="hist" style="margin-top:0">' + esc(L.history || "Chưa có lịch sử ôn.") + '</div></div></div>' +
+    historyHTML + '</div>' +
     '<div class="reviewbox detail-actions">' +
-      '<button class="btn" id="btnEdit" type="button">✏️ Sửa thông tin bài</button>' +
-      '<button class="btn primary" id="btnReviewed" type="button">✓ Đã ôn bài này</button>' +
-      '<button class="btn" id="btnDelete" type="button" style="color:var(--red)">🗑 Xoá bài</button>' +
+      '<button class="btn" id="btnEdit" type="button">✏️ Sửa</button>' +
+      '<button class="btn primary" id="btnReviewed" type="button">✓ Đã ôn xong</button>' +
+      '<button class="btn" id="btnDelete" type="button">🗑 Xoá</button>' +
     '</div>' +
     '<div id="editBox" style="display:none;margin-top:14px"><form class="addform" id="editForm">' +
       '<label>' + (board === "ex" ? "Chủ đề (không bắt buộc)" : "Chủ đề *") + '<input id="eTopic" type="text"' + (board === "ex" ? "" : " required") + '></label>' +
@@ -2205,6 +2302,18 @@ function openDetail(row) {
     const workSec = document.getElementById("workSec");
     if (workSec && photoSec) photoSec.after(workSec);
   }
+  ["detailStats", "detailHistory"].forEach(function (id) {
+    const toggle = document.getElementById(id + "Toggle");
+    const body = document.getElementById(id + "Body");
+    if (!toggle || !body) return;
+    toggle.addEventListener("click", function () {
+      const open = body.hidden;
+      body.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      const box = toggle.closest(".d-disclosure");
+      if (box) box.classList.toggle("open", open);
+    });
+  });
   renderPhotos(L);
   detailLesson = L;
   const ps = document.getElementById("photoSec");
@@ -2740,13 +2849,13 @@ function renderPhotos(L) {
   });
 }
 function fileSectionHTML() {
-  return '<div class="d-sec"><h4>📎 File bài làm (<span id="fileCount">0</span>)</h4><div id="fileList"></div>' +
+  return '<div class="d-sec d-media"><h4>📎 File bài làm (<span id="fileCount">0</span>)</h4><div id="fileList"></div>' +
     '<button class="btn" id="btnAddFile" type="button" style="width:100%;justify-content:center;margin-top:10px">📎 Thêm file PDF</button>' +
     '<input type="file" id="fileInput" accept=".pdf,application/pdf" multiple hidden>' +
     '<div style="font-size:12.5px;color:var(--muted);margin-top:8px">PDF xem được ngay trên web, cuộn dọc xem hết các trang. Bài làm viết trong Xournal++ thì xuất ra PDF (File → Export as PDF) rồi đăng file PDF đó lên đây.</div></div>';
 }
 function workSectionHTML() {
-  return '<div class="d-sec" id="workSec"><button class="workhead" id="workToggle" type="button">✍️ Bài làm <span id="workCount" style="font-weight:600;color:var(--muted);font-size:13.5px"></span><span class="chev">▸</span></button>' +
+  return '<div class="d-sec d-media" id="workSec"><button class="workhead" id="workToggle" type="button">✍️ Bài làm <span id="workCount" style="font-weight:600;color:var(--muted);font-size:13.5px"></span><span class="chev">▸</span></button>' +
     '<div id="workBody" style="display:none">' +
     '<div class="photogrid" id="workGrid"></div>' +
     '<button class="btn" id="btnAddWorkPhoto" type="button" style="width:100%;justify-content:center;margin-top:10px">📷 Thêm ảnh bài làm - chụp hoặc chọn từ máy</button>' +
