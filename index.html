@@ -727,6 +727,147 @@
   .bg-actions .btn{flex:1; justify-content:center}
   .bg-note{font-size:12px; line-height:1.45; color:var(--muted); margin-top:10px; text-align:center}
   @media(max-width:640px){ .background-panel{top:10px; right:10px; max-height:calc(100dvh - 20px)} .bg-preset-thumb{height:46px} }
+
+  /* ===== UI v4 (11/12/2026): app học bài mềm, màu có điểm nhấn, thẻ nổi rõ ===== */
+  :root{--radius:18px; --shadow:0 6px 20px rgba(31,31,30,.055);
+    --shadow-pop:0 10px 30px rgba(31,31,30,.12),0 24px 64px rgba(31,31,30,.14)}
+  .btn{border-radius:11px; font-weight:600; box-shadow:0 1px 2px rgba(31,31,30,.04)}
+  .btn.primary{background:linear-gradient(135deg,#5E6AD2,#7C5CFC); border-color:transparent; color:#fff;
+    box-shadow:0 8px 20px rgba(94,106,210,.28)}
+  .btn.primary:hover{background:linear-gradient(135deg,#6673D8,#8566FF); border-color:transparent}
+  .btn.primary:active{background:linear-gradient(135deg,#4F5BC4,#6D4DE8)}
+  .tabbar{border-radius:16px; padding:4px; background:rgba(241,241,239,.92); box-shadow:0 8px 26px rgba(31,31,30,.07)}
+  .tabbtn{border-radius:12px; font-weight:600}
+  .tabbtn.active{background:linear-gradient(135deg,#5E6AD2,#7C5CFC); color:#fff; border-color:transparent;
+    box-shadow:0 8px 20px rgba(94,106,210,.30)}
+  .tabbtn.active .cnt{background:#fff; color:#DC2626}
+  .boardswitch{border-radius:14px; padding:4px}
+  .boardswitch .boardbtn{border-radius:10px}
+  .boardswitch .boardbtn.active{background:#fff; color:var(--accent); box-shadow:0 5px 16px rgba(31,31,30,.09)}
+  .card{border-radius:18px; border-color:rgba(225,225,221,.96); box-shadow:0 10px 30px rgba(31,31,30,.06)}
+  .card h3{font-size:15px; font-weight:700; letter-spacing:-.01em}
+  .summary-grid .card{position:relative; overflow:hidden; border-top:1px solid rgba(225,225,221,.96)}
+  .summary-grid .card::before{content:""; position:absolute; inset:0 0 auto; height:4px;
+    background:linear-gradient(90deg,#5E6AD2,#A78BFA,#F0A6C0)}
+  body .row{border-radius:16px; border-color:rgba(225,225,221,.96); box-shadow:0 6px 18px rgba(31,31,30,.055)}
+  .fchip.active, .tchip.active{background:linear-gradient(135deg,#5E6AD2,#7C5CFC); border-color:transparent; color:#fff;
+    box-shadow:0 6px 16px rgba(94,106,210,.26)}
+  .search, .filters select{border-radius:12px}
+  .modal{border-radius:22px 22px 0 0}
+  @media(min-width:700px){.modal{border-radius:22px}}
+  .xbtn{border-radius:50%}
+  #toast{border-radius:999px; padding:11px 18px; box-shadow:0 14px 36px rgba(15,15,15,.22)}
+
+  /* Ghi chú: mỗi thẻ một màu môn, đầu thẻ gọn, chữ đọc rõ cả trên hình nền */
+  #pane-notes .note-composer{position:relative; overflow:hidden; padding:20px}
+  #pane-notes .note-composer::before{content:""; position:absolute; inset:0 0 auto; height:5px;
+    background:linear-gradient(90deg,#5E6AD2,#A78BFA,#F0A6C0,#F6C177)}
+  #pane-notes .note-composer h3{font-size:18px; margin-bottom:6px}
+  .ntoolbar{background:#F7F7F5; border:1px solid var(--line); border-radius:13px; padding:7px}
+  .ntoolbar .ntbtn{border-color:transparent; background:transparent; border-radius:9px}
+  .ntoolbar .ntbtn:hover{background:#fff; border-color:transparent; box-shadow:0 3px 10px rgba(31,31,30,.08)}
+  .notetext{border-radius:15px; padding:13px 14px}
+  .note-entry{--note-soft:#EEF0FC; --note-ink:#3F4AA8; padding:0; overflow:hidden; border-radius:19px;
+    border-color:rgba(225,225,221,.97); box-shadow:0 12px 34px rgba(31,31,30,.075)}
+  body.custom-bg.glass-bg .note-entry{background:rgba(255,255,255,.94)}
+  .note-entry .note-head{margin:0; padding:10px 12px 10px 14px; gap:11px; justify-content:flex-start;
+    background:linear-gradient(90deg,var(--note-soft),rgba(255,255,255,.16) 74%);
+    border-bottom:1px solid rgba(31,31,30,.06)}
+  .note-entry .note-num{flex:none; min-width:39px; height:39px; padding:0 8px; display:grid; place-items:center;
+    border-radius:13px; background:var(--note-ink); color:#fff; font-size:13px; font-weight:800;
+    box-shadow:0 6px 14px rgba(31,31,30,.16)}
+  .note-meta{display:flex; align-items:center; gap:8px; min-width:0; flex:1}
+  .note-entry .subj{background:rgba(255,255,255,.82) !important; box-shadow:inset 0 0 0 1px rgba(31,31,30,.06)}
+  .note-entry .note-time{background:transparent; border:0; padding:0; font-size:12.5px; font-weight:600; white-space:nowrap}
+  .note-entry .note-actions{margin-left:auto; flex:none; gap:7px}
+  .note-iconbtn{width:37px; height:37px; padding:0; display:grid; place-items:center; cursor:pointer; font:inherit; font-size:16px;
+    border:1px solid rgba(31,31,30,.08); border-radius:12px; background:rgba(255,255,255,.90);
+    box-shadow:0 4px 12px rgba(31,31,30,.07); transition:transform .15s ease, box-shadow .15s ease, background .15s ease}
+  .note-iconbtn:hover{transform:translateY(-1px); background:#fff; box-shadow:0 7px 16px rgba(31,31,30,.10)}
+  .note-iconbtn:active{transform:scale(.96)}
+  .note-iconbtn.danger{background:rgba(253,236,236,.94)}
+  .note-entry .note-text{padding:15px 17px 17px; font-size:15.5px; line-height:1.72}
+  .note-entry .note-text li::marker{color:var(--note-ink); font-weight:800}
+  .note-entry .note-text ul, .note-entry .note-text ol{margin:2px 0; padding-left:23px}
+  .note-entry .note-text li{margin:5px 0}
+  .note-edit-body{padding:14px}
+  .note-text .tablewrap{margin:2px 0 0; border:1px solid rgba(225,225,221,.98); border-radius:15px;
+    background:rgba(255,255,255,.90); overflow-x:auto; box-shadow:0 5px 18px rgba(31,31,30,.045)}
+  .note-text .tablewrap table{width:100%; min-width:340px; border-collapse:separate; border-spacing:0; font-size:14px; line-height:1.5}
+  .note-text th, .note-text td{border:0; border-right:1px solid #E9E9E7; border-bottom:1px solid #E9E9E7; padding:10px 11px}
+  .note-text th:last-child, .note-text td:last-child{border-right:0}
+  .note-text tr:last-child td{border-bottom:0}
+  .note-text th{background:var(--note-soft,#F1F2FC); color:var(--note-ink,#1F1F1E); font-size:13px; font-weight:800}
+  .note-text tbody tr:nth-child(even) td{background:rgba(247,247,245,.74)}
+  @media(max-width:640px){
+    #pane-notes .note-composer{padding:18px 16px}
+    .note-entry .note-head{padding:9px 10px; gap:9px}
+    .note-entry .note-num{min-width:36px; height:36px; border-radius:12px}
+    .note-meta{gap:6px}
+    .note-entry .note-time{font-size:11.5px}
+    .note-iconbtn{width:35px; height:35px}
+    .note-entry .note-text{padding:14px 15px 16px}
+    .note-text .tablewrap table{font-size:13.5px}
+    .note-text th, .note-text td{padding:9px 8px}
+    .note-text td .katex{font-size:.94em}
+  }
+
+  /* Chấm mức nhớ: đầu bảng màu tím, bốn thẻ chọn lớn, mức đã chọn nổi hẳn lên */
+  #gradeOverlay{background:rgba(18,18,32,.56); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px)}
+  .grademodal{max-width:530px; padding:0; overflow:auto; border-radius:24px 24px 0 0}
+  @media(min-width:700px){.grademodal{border-radius:24px}}
+  .grade-hero{position:relative; overflow:hidden; padding:24px 24px 21px; color:#fff;
+    background:radial-gradient(circle at 88% 0%,rgba(255,255,255,.30),transparent 35%),
+      linear-gradient(135deg,#4F5BC4,#7C5CFC 58%,#A855F7)}
+  .grade-hero::after{content:""; position:absolute; width:150px; height:150px; right:-58px; bottom:-92px;
+    border:24px solid rgba(255,255,255,.10); border-radius:50%}
+  .grade-kicker{position:relative; z-index:1; font-size:11px; font-weight:800; letter-spacing:.16em; color:rgba(255,255,255,.78)}
+  .grade-hero h3{position:relative; z-index:1; margin:6px 42px 11px 0; font-size:23px; line-height:1.25;
+    font-weight:800; letter-spacing:-.02em}
+  .grade-topic{position:relative; z-index:1; display:inline-flex; max-width:100%; margin:0; padding:5px 11px;
+    border:1px solid rgba(255,255,255,.26); border-radius:999px; background:rgba(255,255,255,.16); color:#fff;
+    font-size:13px; font-weight:700; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px)}
+  #gradeOverlay .xbtn{z-index:2; background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.26); color:#fff;
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px)}
+  #gradeOverlay .xbtn:hover{background:rgba(255,255,255,.26); color:#fff}
+  .grade-body{padding:18px 20px 20px; background:linear-gradient(180deg,#FBFBFD,#fff)}
+  .grade-guide{margin:0; color:var(--muted); font-size:13.5px; line-height:1.55}
+  .grade-list{gap:10px; margin-top:15px}
+  .gradeopt{--grade-color:#5E6AD2; --grade-soft:#EEF0FC; position:relative; gap:13px; padding:13px 14px 13px 16px;
+    border:1px solid rgba(225,225,221,.97); border-radius:17px;
+    background:linear-gradient(90deg,var(--grade-soft),rgba(255,255,255,.97) 47%);
+    box-shadow:inset 4px 0 0 var(--grade-color),0 5px 16px rgba(31,31,30,.045);
+    transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease, opacity .16s ease}
+  .gradeopt:hover:not(:disabled){transform:translateY(-1px); border-color:var(--grade-color);
+    box-shadow:inset 4px 0 0 var(--grade-color),0 10px 24px rgba(31,31,30,.09)}
+  .gradeopt:active:not(:disabled){transform:scale(.99)}
+  .gradeopt .gdot{width:38px; height:38px; border-radius:13px; background:var(--grade-color); font-size:15px; font-weight:800;
+    box-shadow:0 7px 16px rgba(31,31,30,.16)}
+  .gradeopt .gcopy{flex:1; min-width:0}
+  .gradeopt b{color:var(--grade-color); font-size:16px; font-weight:800; letter-spacing:-.01em}
+  .gradeopt .ghint{color:#66655F; font-size:13px; line-height:1.48; margin-top:2px}
+  .garrow{flex:none; width:30px; height:30px; display:grid; place-items:center; border-radius:50%;
+    background:rgba(255,255,255,.88); color:var(--grade-color); font-size:22px; font-weight:700; line-height:1;
+    box-shadow:inset 0 0 0 1px rgba(31,31,30,.07)}
+  .gradeopt:disabled{opacity:.46; cursor:default; transform:none}
+  .gradeopt.selected{border-color:var(--grade-color);
+    box-shadow:inset 4px 0 0 var(--grade-color),0 0 0 3px var(--grade-soft),0 12px 26px rgba(31,31,30,.11)}
+  .gradeopt.selected:disabled{opacity:1}
+  .gradeopt.selected .garrow{background:var(--grade-color); color:#fff; font-size:0}
+  .gradeopt.selected .garrow::after{content:"✓"; font-size:15px; font-weight:800}
+  .review-msg{display:none; margin-top:13px; padding:11px 13px; border:1px solid transparent; border-radius:13px;
+    font-size:13.5px; line-height:1.55; font-weight:500}
+  .review-msg.is-loading{display:block; background:#F1F2FC; border-color:#DDE0F5; color:#3F4AA8}
+  .review-msg.is-success{display:block; background:#E7F6EC; border-color:#BFE5CB; color:#126C34}
+  .review-msg.is-error{display:block; background:#FDECEC; border-color:#F3CACA; color:#B42318}
+  #gradeDone{min-height:48px; border-radius:14px; font-size:15px; font-weight:800}
+  @media(max-width:640px){
+    .grade-hero{padding:22px 20px 19px}
+    .grade-hero h3{font-size:21px}
+    .grade-body{padding:16px 16px 18px}
+    .gradeopt{gap:11px; padding:12px 12px 12px 14px}
+    .gradeopt .gdot{width:36px; height:36px}
+  }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -910,8 +1051,8 @@
 
   <!-- ===== TAB GHI CHÚ ===== -->
   <section class="tabpane" id="pane-notes">
-    <div class="card">
-      <h3>Ghi chú nhanh</h3>
+    <div class="card note-composer">
+      <h3>✍️ Ghi chú nhanh</h3>
       <p style="color:var(--muted);font-size:13.5px;margin:0 0 10px">Viết gì cũng được - ghi chú lưu vào tab <b>Ghi chú</b> trong Google Sheet của bạn nên không sợ mất, mở Sheet cũng thấy.</p>
       <form id="noteForm">
         <div style="font-size:13px;color:var(--muted);font-weight:600;margin-bottom:6px">Môn của ghi chú:</div>
@@ -927,7 +1068,7 @@
       </form>
     </div>
     <div style="display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap"><span style="font-size:13px;color:var(--muted);font-weight:600;flex:none">Lọc theo môn:</span><div class="chips" id="noteFilterChips" style="flex:1;min-width:230px;width:auto"></div></div>
-    <div id="notesList" style="display:flex;flex-direction:column;gap:10px;margin-top:10px"></div>
+    <div id="notesList" style="display:flex;flex-direction:column;gap:13px;margin-top:12px"></div>
   </section>
 
   <!-- ===== TAB VIỆC CẦN LÀM ===== -->
@@ -1062,12 +1203,17 @@
 <div class="overlay" id="gradeOverlay">
   <div class="modal grademodal" role="dialog" aria-modal="true">
     <button class="xbtn" id="gradeClose" type="button" aria-label="Đóng">✕</button>
-    <h3 style="margin:0 30px 2px 0; font-size:19.5px">Bạn nhớ bài này ở mức nào?</h3>
-    <p id="gradeTopic" style="margin:0; color:var(--muted); font-size:13.5px; font-weight:600"></p>
-    <p style="margin:8px 0 0; color:var(--muted); font-size:13px; line-height:1.5">Chấm theo cảm giác ngay khi vừa cố nhớ, trước khi mở đáp án. Web tính lịch ôn FSRS và ghi vào Sheet y hệt như khi bạn tick trong Sheet.</p>
-    <div class="grade-list" id="gradeList"></div>
-    <div class="review-msg" id="reviewMsg"></div>
-    <button class="btn primary" id="gradeDone" type="button" style="width:100%;justify-content:center;display:none;margin-top:10px">Xong</button>
+    <div class="grade-hero">
+      <span class="grade-kicker">CHẤM MỨC NHỚ</span>
+      <h3>Bạn nhớ bài này ở mức nào?</h3>
+      <p class="grade-topic" id="gradeTopic"></p>
+    </div>
+    <div class="grade-body">
+      <p class="grade-guide">Chấm theo cảm giác ngay khi vừa cố nhớ, trước khi mở đáp án. Web sẽ tự tính lịch ôn FSRS và ghi vào Sheet.</p>
+      <div class="grade-list" id="gradeList"></div>
+      <div class="review-msg" id="reviewMsg"></div>
+      <button class="btn primary" id="gradeDone" type="button" style="width:100%;justify-content:center;display:none;margin-top:12px">Xong</button>
+    </div>
   </div>
 </div>
 
@@ -2099,7 +2245,8 @@ async function submitReview(row, grade) {
   const msg = document.getElementById("reviewMsg");
   const btns = document.querySelectorAll(".gradeopt");
   btns.forEach(function (b) { b.disabled = true; });
-  msg.style.color = "var(--muted)";
+  msg.className = "review-msg is-loading";
+  msg.style.color = "";
   msg.textContent = "Đang ghi vào Google Sheet…";
   try {
     let tok = await tokenOrSilent();
@@ -2137,13 +2284,15 @@ async function submitReview(row, grade) {
       body: JSON.stringify({ valueInputOption: "USER_ENTERED", data: data })
     });
     if (!r2.ok) { const t = await r2.text(); throw new Error("HTTP " + r2.status + " " + t.slice(0, 140)); }
-    msg.style.color = "var(--green)";
+    msg.className = "review-msg is-success";
+    msg.style.color = "";
     msg.innerHTML = "✔ Đã ghi nhận - mức <b>" + grade.label + "</b>, Ổn định S mới " + (Math.round(res.s * 100) / 100) + ". Trang đang tải lại dữ liệu mới nhất.";
     document.getElementById("gradeDone").style.display = "";
     showToast("Đã ghi nhận ôn bài ✔");
     refreshWithToken(tok);
   } catch (e) {
-    msg.style.color = "var(--red)";
+    msg.className = "review-msg is-error";
+    msg.style.color = "";
     msg.textContent = "Chưa ghi được: " + (e.message || e);
     btns.forEach(function (b) { b.disabled = false; });
   }
@@ -2412,13 +2561,19 @@ function openGrade(L) {
   gradeRow = L.row;
   document.getElementById("gradeTopic").textContent = L.topic;
   const msg = document.getElementById("reviewMsg");
+  msg.className = "review-msg";
+  msg.style.color = "";
   msg.textContent = "";
   document.getElementById("gradeDone").style.display = "none";
   document.getElementById("gradeList").innerHTML = GRADE_LIST.map(function (g, gi) {
-    return '<button class="gradeopt" type="button" data-gi="' + gi + '" style="background:' + g.soft + '"><span class="gdot" style="background:' + g.color + '">' + g.rating + '</span><span><b style="color:' + g.color + '">' + g.label + '</b><span class="ghint">' + g.hint + '</span></span></button>';
+    return '<button class="gradeopt" type="button" data-gi="' + gi + '" style="--grade-color:' + g.color + ';--grade-soft:' + g.soft + '"><span class="gdot">' + g.rating + '</span><span class="gcopy"><b>' + g.label + '</b><span class="ghint">' + g.hint + '</span></span><span class="garrow" aria-hidden="true">›</span></button>';
   }).join("");
   document.querySelectorAll(".gradeopt").forEach(function (b) {
-    b.addEventListener("click", function () { submitReview(gradeRow, GRADE_LIST[+b.getAttribute("data-gi")]); });
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".gradeopt").forEach(function (x) { x.classList.remove("selected"); });
+      b.classList.add("selected");
+      submitReview(gradeRow, GRADE_LIST[+b.getAttribute("data-gi")]);
+    });
   });
   document.getElementById("gradeOverlay").classList.add("open");
 }
@@ -2518,6 +2673,16 @@ function noteSubjChip(n) {
   const st = subjStyle(sname);
   return '<span class="subj" style="background:' + st.bg + ';color:' + st.fg + '">' + esc(sname || "Chung") + '</span>';
 }
+function noteStyleVars(n) {
+  const st = subjStyle((n.subject || "").trim());
+  return "--note-soft:" + st.bg + ";--note-ink:" + st.fg;
+}
+function noteHeadHTML(n, num, actions) {
+  return '<div class="note-head"><span class="note-num">#' + num + '</span>' +
+    '<span class="note-meta">' + noteSubjChip(n) +
+    '<span class="note-time">' + esc(String(n.time || "").replace(" ", " · ")) + '</span></span>' +
+    (actions || "") + '</div>';
+}
 function wireNoteEditChips() {
   const ec = document.getElementById("noteEditChips");
   if (ec) buildSubjChips(ec, editingNoteSubject, function (v) { editingNoteSubject = v; wireNoteEditChips(); }, false);
@@ -2538,21 +2703,22 @@ function renderNotes() {
     const num = shown.length - idx;
     if (editingNoteRow === n.row) {
       const content = isRichNote(n.text) ? sanitizeNoteHtml(n.text) : esc(n.text).replace(/\n/g, "<br>");
-      return '<div class="note-card"><div class="note-head"><span style="display:flex;gap:7px;align-items:center"><span class="note-num">#' + num + '</span><span class="note-time">🕘 ' + esc(n.time) + '</span>' + noteSubjChip(n) + '</span></div>' +
-        '<div class="chips" id="noteEditChips" style="margin-bottom:8px"></div>' +
+      return '<article class="note-card note-entry note-editing" style="' + noteStyleVars(n) + '">' + noteHeadHTML(n, num, "") +
+        '<div class="note-edit-body"><div class="chips" id="noteEditChips" style="margin-bottom:8px"></div>' +
         '<div class="ntoolbar" data-for="noteEditText">' + noteToolbarHTML() + '</div>' +
         '<div id="noteEditText" class="notetext rich" contenteditable="true">' + content + '</div>' +
         '<div class="note-actions" style="margin-top:9px"><button class="btn primary small" type="button" onclick="saveNoteEdit(' + n.row + ')">Lưu</button>' +
         '<button class="btn small" type="button" onclick="cancelNoteEdit()">Huỷ</button>' +
         '<button class="btn small" type="button" onclick="togglePreview(\'noteEditText\',\'noteEditPreview\',this)">👀 Xem trước</button></div>' +
-        '<div id="noteEditPreview" class="note-card" style="display:none;margin-top:10px"></div></div>';
+        '<div id="noteEditPreview" class="note-card" style="display:none;margin-top:10px"></div></div></article>';
     }
-    return '<div class="note-card"><div class="note-head"><span style="display:flex;gap:7px;align-items:center"><span class="note-num">#' + num + '</span><span class="note-time">🕘 ' + esc(n.time) + '</span>' + noteSubjChip(n) + '</span>' +
-      '<span class="note-actions"><button class="btn small" type="button" onclick="editNote(' + n.row + ')">✏️ Sửa</button>' +
-      '<button class="btn small" type="button" style="color:var(--red)" onclick="deleteNote(' + n.row + ')">🗑 Xoá</button></span></div>' +
+    const actions = '<span class="note-actions">' +
+      '<button class="note-iconbtn" type="button" aria-label="Sửa ghi chú #' + num + '" title="Sửa" onclick="editNote(' + n.row + ')">✏️</button>' +
+      '<button class="note-iconbtn danger" type="button" aria-label="Xoá ghi chú #' + num + '" title="Xoá" onclick="deleteNote(' + n.row + ')">🗑️</button></span>';
+    return '<article class="note-card note-entry" style="' + noteStyleVars(n) + '">' + noteHeadHTML(n, num, actions) +
       (isRichNote(n.text)
-        ? '<div class="note-text rich">' + noteDisplayHtml(n.text) + '</div></div>'
-        : '<div class="note-text">' + esc(n.text) + '</div></div>');
+        ? '<div class="note-text rich">' + noteDisplayHtml(n.text) + '</div></article>'
+        : '<div class="note-text">' + esc(n.text) + '</div></article>');
   }).join("");
   if (!box.innerHTML) box.innerHTML = '<div class="empty">Không có ghi chú nào trong mục này.</div>';
   wireNoteEditChips();
