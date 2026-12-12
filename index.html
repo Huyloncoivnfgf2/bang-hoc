@@ -1195,6 +1195,13 @@
     body .row-topic{font-size:13.5px}
     body .recallbox .pct{min-width:52px; font-size:14.5px; padding:3px 8px}
   }
+  /* Form Thêm: thẻ trung tính, màu chỉ ở môn/lỗi sai/đáp án */
+  #addOverlay .add-topic,#addOverlay .add-grade,#addOverlay .add-date,
+  #addOverlay .add-photo,#addOverlay .add-work,#addOverlay .add-file{
+    --field-bg:#F8FAFC; --field-line:#E2E8F0; --field-accent:#CBD5E1}
+  #addOverlay .add-notebook{--field-bg:#F8FAFC; --field-line:#E2E8F0; --field-accent:var(--subj-bar)}
+  #addHeroMark{right:56px}
+  @media(max-width:640px){#addHeroMark{right:44px}}
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
