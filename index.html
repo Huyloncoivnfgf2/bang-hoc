@@ -1437,6 +1437,51 @@
     .photogrid .ph:hover img{transform:none}
   }
 
+  /* Bảng chấm mức nhớ: gọn vừa màn hình, vui nhộn, phản hồi nhanh */
+  #gradeOverlay{backdrop-filter:none; -webkit-backdrop-filter:none}
+  #gradeOverlay.open .grademodal{animation:gradePop .20s cubic-bezier(.34,1.45,.64,1)}
+  @keyframes gradePop{from{opacity:0; transform:translateY(14px) scale(.97)}to{opacity:1; transform:none}}
+  .grademodal{max-height:calc(100dvh - 16px); overflow:hidden; display:flex; flex-direction:column}
+  .grade-hero{flex:none; padding:17px 20px 15px}
+  .grade-hero h3{margin:4px 42px 8px 0; font-size:21px}
+  .grade-hero::before{content:"✦  ✧  ✦"; position:absolute; right:58px; top:13px;
+    color:rgba(255,255,255,.55); font-size:13px; letter-spacing:5px}
+  .grade-body{overflow-y:auto; padding:13px 16px calc(14px + env(safe-area-inset-bottom))}
+  .grade-guide{font-size:13px; line-height:1.4}
+  .grade-list{gap:8px; margin-top:11px}
+  .gradeopt{padding:10px 12px 10px 14px; border-radius:16px;
+    transition:transform .14s ease,border-color .14s ease,opacity .14s ease;
+    animation:gradeIn .22s cubic-bezier(.34,1.45,.64,1) both}
+  .gradeopt:nth-child(2){animation-delay:.03s}
+  .gradeopt:nth-child(3){animation-delay:.06s}
+  .gradeopt:nth-child(4){animation-delay:.09s}
+  @keyframes gradeIn{from{opacity:0; transform:translateY(8px) scale(.985)}to{opacity:1; transform:none}}
+  .gradeopt:hover:not(:disabled){transform:translateY(-2px) rotate(-.25deg)}
+  .gradeopt:active:not(:disabled){transform:scale(.975)}
+  .gradeopt .gdot{position:relative; width:42px; height:42px; border-radius:14px;
+    background:var(--grade-soft); font-size:23px; box-shadow:inset 0 0 0 1.5px var(--grade-color)}
+  .gradeopt .gdot i{position:absolute; right:-5px; bottom:-5px; width:18px; height:18px;
+    display:grid; place-items:center; border-radius:50%; background:var(--grade-color); color:#fff;
+    font-size:10.5px; font-style:normal; font-weight:900; border:2px solid #fff}
+  .gradeopt b{font-size:15.5px}
+  .gradeopt .ghint{font-size:12.5px; line-height:1.38; margin-top:1px}
+  .gradeopt.selected{animation:gradePick .24s cubic-bezier(.34,1.7,.64,1)}
+  @keyframes gradePick{0%{transform:scale(.97)}55%{transform:scale(1.025) rotate(-.4deg)}100%{transform:scale(1)}}
+  .review-msg{margin-top:10px; padding:9px 12px; font-size:13px; line-height:1.45}
+  #gradeDone{position:sticky; bottom:0; min-height:50px; margin-top:10px !important;
+    box-shadow:0 10px 24px rgba(94,106,210,.30)}
+  @media(max-width:640px){
+    .grademodal{border-radius:22px}
+    .grade-hero{padding:15px 16px 13px}
+    .grade-hero h3{font-size:20px}
+    .grade-body{padding:11px 12px calc(12px + env(safe-area-inset-bottom))}
+    .gradeopt{gap:10px; padding:9px 10px 9px 12px}
+    .gradeopt .gdot{width:40px; height:40px; font-size:22px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    #gradeOverlay.open .grademodal,.gradeopt,.gradeopt.selected{animation:none}
+  }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -1786,7 +1831,7 @@
       <p class="grade-topic" id="gradeTopic"></p>
     </div>
     <div class="grade-body">
-      <p class="grade-guide">Chấm theo cảm giác ngay khi vừa cố nhớ, trước khi mở đáp án. Web sẽ tự tính lịch ôn FSRS và ghi vào Sheet.</p>
+      <p class="grade-guide">Chấm thật lòng nhé, não không biết nói dối đâu 😄</p>
       <div class="grade-list" id="gradeList"></div>
       <div class="review-msg" id="reviewMsg"></div>
       <button class="btn primary" id="gradeDone" type="button" style="width:100%;justify-content:center;display:none;margin-top:12px">Xong</button>
@@ -2806,10 +2851,10 @@ function fsrsReview(w, state, rating, elapsedDays) {
 }
 
 const GRADE_LIST = [
-  { label: "Rất khó", rating: 1, color: "#DC2626", soft: "#FDECEC", hint: "Quên hẳn hoặc trả lời sai; phải xem lại đáp án mới nhớ ra." },
-  { label: "Khó", rating: 2, color: "#D97706", soft: "#FDF3E3", hint: "Nhớ được ý chính nhưng phải gắng sức, ngập ngừng lâu, hoặc thiếu mất ý quan trọng." },
-  { label: "Bình thường", rating: 3, color: "#5E6AD2", soft: "#EEF0FC", hint: "Nhớ đúng và đủ ý chính, dù hơi chậm một chút." },
-  { label: "Dễ", rating: 4, color: "#15803D", soft: "#E7F6EC", hint: "Nhớ ngay lập tức, trả lời trơn tru, không cần nghĩ." }
+  { label: "Rất khó", rating: 1, color: "#DC2626", soft: "#FDECEC", emoji: "😵", hint: "Não trắng xoá… xem đáp án mới nhớ ra." },
+  { label: "Khó", rating: 2, color: "#D97706", soft: "#FDF3E3", emoji: "🥵", hint: "Vắt óc mới ra, còn thiếu ý quan trọng." },
+  { label: "Bình thường", rating: 3, color: "#5E6AD2", soft: "#EEF0FC", emoji: "😌", hint: "Nhớ đúng, đủ ý, chỉ hơi chậm một nhịp." },
+  { label: "Dễ", rating: 4, color: "#15803D", soft: "#E7F6EC", emoji: "🚀", hint: "Bật ra ngay, trơn tru như đã thuộc lòng." }
 ];
 function vnParts() {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Saigon", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
@@ -3164,7 +3209,7 @@ function openGrade(L) {
   msg.textContent = "";
   document.getElementById("gradeDone").style.display = "none";
   document.getElementById("gradeList").innerHTML = GRADE_LIST.map(function (g, gi) {
-    return '<button class="gradeopt" type="button" data-gi="' + gi + '" style="--grade-color:' + g.color + ';--grade-soft:' + g.soft + '"><span class="gdot">' + g.rating + '</span><span class="gcopy"><b>' + g.label + '</b><span class="ghint">' + g.hint + '</span></span><span class="garrow" aria-hidden="true">›</span></button>';
+    return '<button class="gradeopt" type="button" data-gi="' + gi + '" style="--grade-color:' + g.color + ';--grade-soft:' + g.soft + '"><span class="gdot">' + g.emoji + '<i>' + g.rating + '</i></span><span class="gcopy"><b>' + g.label + '</b><span class="ghint">' + g.hint + '</span></span><span class="garrow" aria-hidden="true">›</span></button>';
   }).join("");
   document.querySelectorAll(".gradeopt").forEach(function (b) {
     b.addEventListener("click", function () {
