@@ -1678,6 +1678,20 @@
   .flash-del:hover{background:#FDECEC; transform:translateY(-1px)}
   .flash-del:active{transform:scale(.95)}
 
+  .cloze-blank{display:inline-flex; align-items:center; justify-content:center; min-width:64px; padding:3px 12px;
+    border-radius:9px; background:#0DBD7A; color:#fff; font-weight:900; vertical-align:middle;
+    box-shadow:0 7px 18px rgba(13,189,122,.32); animation:clozePulse 1.5s ease-in-out infinite}
+  .cloze-answer{display:inline-flex; align-items:center; padding:3px 12px; border-radius:9px;
+    background:#0DBD7A; color:#fff; font-weight:900; vertical-align:middle;
+    box-shadow:0 7px 18px rgba(13,189,122,.32)}
+  @keyframes clozePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .flash-note{margin-top:16px; padding:13px 15px; border:1.5px solid #8A5A12; border-radius:15px;
+    background:linear-gradient(145deg,#2A1D08,#3A270B); color:#FFE9B8; text-align:left;
+    font-size:15px; line-height:1.6; position:relative}
+  .flash-note::before{content:"LƯU Ý"; position:absolute; top:-11px; left:14px; padding:2px 9px;
+    border-radius:7px; background:#F59E0B; color:#1F1300; font-size:10.5px; font-weight:950; letter-spacing:.08em}
+  @media(prefers-reduced-motion:reduce){.cloze-blank{animation:none}}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -1923,8 +1937,9 @@
       <div id="flashStudy" class="flash-study"></div>
       <form id="quickMemoryForm" class="flash-form">
         <div class="chips" id="flashSubjChips"></div>
-        <div class="ntoolbar" data-for="flashFront"></div><div id="flashFront" class="notetext rich flash-editor" contenteditable="true" data-placeholder="🙋 Mặt trước: hỏi gì để não phải nhớ? LaTeX gõ $...$"></div>
-        <div class="ntoolbar" data-for="flashBack"></div><div id="flashBack" class="notetext rich flash-editor" contenteditable="true" data-placeholder="🎯 Mặt sau: đáp án ngắn gọn thôi nhé. LaTeX gõ $...$"></div>
+        <div class="ntoolbar" data-for="flashFront"></div><div id="flashFront" class="notetext rich flash-editor" contenteditable="true" data-placeholder="🙋 Mặt trước: viết câu, bôi đen chữ cần giấu rồi bấm Chèn ô trống. LaTeX $...$"></div>
+        <div class="ntoolbar" data-for="flashBack"></div><div id="flashBack" class="notetext rich flash-editor" contenteditable="true" data-placeholder="🎯 Mặt sau / lưu ý ngắn: chỉ ghi ý cần nhớ thôi nhé"></div>
+        <button class="btn" type="button" onclick="insertCloze()">🟩 Chèn ô trống [...]</button>
         <button class="btn primary" id="quickMemorySave" type="submit">🃏 Thêm thẻ vào bộ nhớ</button>
       </form>
       <div id="quickMemoryList" class="quick-memory-list"></div>
@@ -5128,7 +5143,11 @@ function renderFlash() {
       '<div class="mp-sub" style="margin:0 0 8px">Còn <b>' + allDueFlashCount() + '</b> thẻ đến hạn · tổng ' + flashCards.length + ' thẻ' + (flashOptimized ? ' · ⚡ Optimized đang bật: phiên này 20 thẻ sắp quên nhất' : '') + ' <button class="flash-del" type="button" title="Xoá thẻ này" onclick="deleteFlash(' + c.row + ')">🗑 Xoá thẻ</button></div>' +
       '<div class="flash-card" onclick="flipFlash()">' +
         "<div>" + (c.subject ? '<span class=\"subj\" style=\"background:' + subjStyle(c.subject).bg + ';color:' + subjStyle(c.subject).fg + '\">' + esc(c.subject) + '</span>' : '') + '<div class="flash-side" style="margin-top:8px">' + (flashFlipped ? "Mặt sau · đáp án" : "Mặt trước · cố nhớ đã") + '</div>' +
-        "<div class='flash-text'>" + sanitizeNoteHtml(flashFlipped ? c.back : c.front) + '</div>' +
+        "<div class='flash-text'>" + (hasCloze(c.front)
+          ? (flashFlipped ? clozeBackHTML(c.front) : clozeFrontHTML(c.front))
+          : sanitizeNoteHtml(flashFlipped ? c.back : c.front)) + '</div>' +
+        (flashFlipped && hasCloze(c.front) && String(c.back || "").replace(/<[^>]+>/g, "").trim()
+          ? '<div class="flash-note">📌 ' + sanitizeNoteHtml(c.back) + '</div>' : '') +
         '<div class="flash-hint">' + (flashFlipped ? "Chấm thật lòng ở dưới nhé" : "Bấm vào thẻ để lật xem đáp án") + '</div></div>' +
       '</div>' + (flashFlipped ? '<div class="flash-grades">' + grades + '</div>' : '');
   }
@@ -5152,6 +5171,21 @@ async function deleteFlash(row) {
     showToast("Đã xoá thẻ nhớ lẻ 🗑");
     await loadFlashCards(true);
   } catch (e) { alert("Chưa xoá được: " + (e.message || e)); }
+}
+
+function hasCloze(html) { return /\{\{.+?\}\}/.test(String(html || "")); }
+function clozeFrontHTML(html) {
+  return sanitizeNoteHtml(html).replace(/\{\{(.+?)\}\}/g, '<span class="cloze-blank">[...]</span>');
+}
+function clozeBackHTML(html) {
+  return sanitizeNoteHtml(html).replace(/\{\{(.+?)\}\}/g, '<span class="cloze-answer">$1</span>');
+}
+function insertCloze() {
+  const ed = document.getElementById("flashFront");
+  ed.focus();
+  const sel = window.getSelection();
+  const text = sel && sel.toString().trim();
+  document.execCommand("insertText", false, "{{" + (text || "chữ cần giấu") + "}}");
 }
 function flipFlash() { flashFlipped = true; renderFlash(); }
 function toggleFlashOptimized() {
