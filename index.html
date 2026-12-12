@@ -1217,6 +1217,12 @@
   #pane-all .toolbar{background:rgba(255,255,255,.97)}
   body .row, body.custom-bg.glass-bg .row{
     background:linear-gradient(155deg,color-mix(in srgb,var(--subj-bg) 58%,#fff),#fff 68%)}
+  /* Thẻ nội dung đặc nền, dải 6 bài không xuyên chữ và không bóp nhóm môn */
+  body.custom-bg.glass-bg .card, body.custom-bg.glass-bg .note,
+  body.custom-bg.glass-bg .gside-item{background:rgba(255,255,255,.97)}
+  body .today-top5{background:#fff}
+  @media(min-width:1024px){.t5groups{grid-template-columns:1fr}}
+  @media(min-width:1024px){.t5rows{grid-template-columns:repeat(6,minmax(0,1fr))}}
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
