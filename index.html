@@ -1654,6 +1654,19 @@
   @keyframes flashBolt{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.18) rotate(-8deg)}}
   @media(prefers-reduced-motion:reduce){.flash-opt-notice,.flash-opt-notice .flash-opt-bolt{animation:none}}
 
+  /* Trang riêng Flashcard nhớ lẻ */
+  .flash-page{max-width:760px; margin:0 auto; padding:20px;
+    background:linear-gradient(160deg,rgba(255,255,255,.98),#FBFAFF 55%,#FFF7ED)}
+  .flash-page h3{font-size:22px; margin:0 0 6px}
+  .flash-page .flash-card{min-height:210px}
+  .flash-page .flash-text{font-size:24px}
+  @media(max-width:640px){
+    .flash-page{padding:15px 13px}
+    .flash-page .flash-card{min-height:175px}
+    .flash-page .flash-text{font-size:21px}
+    .flash-grades{grid-template-columns:repeat(2,1fr)}
+  }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -1695,7 +1708,6 @@
       <span class="chipstat"><b class="n-orange" id="statToday">0</b> cần ôn hôm nay</span>
       <span class="chipstat"><b class="n-red" id="statOver">0</b> trễ hạn</span>
       <span class="chipstat" id="syncInfo" style="display:none"></span>
-      <button class="chipstat chipbtn" id="quickMemoryChip" type="button">🧠 Nhớ lẻ</button>
       <button class="chipstat chipbtn" id="backgroundChip" type="button" aria-haspopup="dialog" aria-expanded="false">🎨 Hình nền</button>
       <button class="chipstat chipbtn" id="installChip" type="button">📲 Cài app</button>
     </div>
@@ -1705,19 +1717,6 @@
     </div>
     <div class="webswitch"><span class="wslbl">Chuyển web:</span><a class="wsbtn" href="https://huyloncoivnfgf2.github.io/thuvien-bammay/">🎬 Bấm Máy</a></div>
   </header>
-
-    <div id="quickMemoryPanel" class="missing-panel quick-memory-panel" style="display:none" role="dialog" aria-label="Flashcard nhớ lẻ">
-      <h4>🧠 Flashcard nhớ lẻ <span style="float:right;cursor:pointer" onclick="document.getElementById('quickMemoryPanel').style.display='none'">✕</span></h4>
-      <div class="mp-sub">Mẩu kiến thức lẻ thành thẻ như Anki. FSRS riêng từng thẻ, mục tiêu nhớ 95%. Não quên chỗ nào ôn đúng chỗ đó 😄</div>
-      <div id="flashOptimizedBar"></div>
-      <div id="flashStudy" class="flash-study"></div>
-      <form id="quickMemoryForm" class="flash-form">
-        <input id="flashFront" type="text" placeholder="🙋 Mặt trước: hỏi gì để não phải nhớ?" autocomplete="off">
-        <input id="flashBack" type="text" placeholder="🎯 Mặt sau: đáp án ngắn gọn thôi nhé" autocomplete="off">
-        <button class="btn primary" id="quickMemorySave" type="submit">🃏 Thêm thẻ vào bộ nhớ</button>
-      </form>
-      <div id="quickMemoryList" class="quick-memory-list"></div>
-    </div>
 
     <div id="missingPanel" class="missing-panel" style="display:none"></div>
     <div id="installPanel" class="missing-panel" style="display:none" role="dialog" aria-label="Cài Bảng học thành app">
@@ -1797,6 +1796,9 @@
     <button class="tabbtn" data-tab="tasks" type="button">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg>
       Việc cần làm <span class="cnt" id="tasksCnt" style="display:none">0</span>
+    </button>
+    <button class="tabbtn" data-tab="flash" type="button">
+      🧠 Nhớ lẻ <span class="cnt" id="flashCnt" style="display:none">0</span>
     </button>
     <button class="tabbtn" data-tab="pomo" type="button">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
@@ -1899,6 +1901,23 @@
       <div id="tasksList" style="margin-top:6px"></div>
       <div id="tasksDoneBox"></div>
     </div>
+  </section>
+
+  <!-- ===== TAB FLASHCARD NHỚ LẺ ===== -->
+  <section class="tabpane" id="pane-flash">
+    <div class="card flash-page">
+      <h3>🧠 Flashcard nhớ lẻ</h3>
+      <div class="mp-sub">Mẩu kiến thức lẻ thành thẻ như Anki. FSRS riêng từng thẻ, mục tiêu nhớ 95%. Não quên chỗ nào ôn đúng chỗ đó 😄</div>
+      <div id="flashOptimizedBar"></div>
+      <div id="flashStudy" class="flash-study"></div>
+      <form id="quickMemoryForm" class="flash-form">
+        <input id="flashFront" type="text" placeholder="🙋 Mặt trước: hỏi gì để não phải nhớ?" autocomplete="off">
+        <input id="flashBack" type="text" placeholder="🎯 Mặt sau: đáp án ngắn gọn thôi nhé" autocomplete="off">
+        <button class="btn primary" id="quickMemorySave" type="submit">🃏 Thêm thẻ vào bộ nhớ</button>
+      </form>
+      <div id="quickMemoryList" class="quick-memory-list"></div>
+    </div>
+
   </section>
 
   <!-- ===== TAB POMODORO ===== -->
@@ -5057,6 +5076,8 @@ function renderFlash() {
         : '');
   }
   const due = dueFlashCards();
+  const cnt = document.getElementById("flashCnt");
+  if (cnt) { const n = allDueFlashCount(); cnt.textContent = n; cnt.style.display = n ? "" : "none"; }
   if (!flashCurrent || !due.some(function (c) { return c.row === flashCurrent.row; })) {
     flashCurrent = due[0] || null;
     flashFlipped = false;
@@ -5117,13 +5138,6 @@ async function gradeFlash(rating) {
     await loadFlashCards(true);
   } catch (e) { alert("Chưa chấm được: " + (e.message || e)); }
 }
-function toggleQuickMemory() {
-  const panel = document.getElementById("quickMemoryPanel");
-  const open = panel.style.display !== "block";
-  panel.style.display = open ? "block" : "none";
-  if (open) loadFlashCards(false);
-}
-document.getElementById("quickMemoryChip").addEventListener("click", toggleQuickMemory);
 document.getElementById("quickMemoryForm").addEventListener("submit", async function (ev) {
   ev.preventDefault();
   const frontEl = document.getElementById("flashFront");
@@ -6172,6 +6186,7 @@ function switchTab(name) {
   });
   if (name === "notes") loadNotes(!!getToken());
   if (name === "tasks") loadTasks(!!getToken());
+  if (name === "flash") loadFlashCards(!!getToken());
   if (name === "pomo") renderPomo();
   window.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" });
 }
