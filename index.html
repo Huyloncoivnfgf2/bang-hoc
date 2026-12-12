@@ -1309,6 +1309,19 @@
       right:14px; z-index:6; background:rgba(15,23,42,.72)}
     #imgOverlay .modal.imgrotated .imgnav{display:none}
   }
+  /* Dấu ! bài chưa có tài liệu */
+  body .rowmissing{position:absolute; top:9px; left:9px; z-index:3; width:29px; height:29px;
+    display:flex; align-items:center; justify-content:center; border-radius:50%;
+    background:linear-gradient(145deg,#F59E0B,#DC2626); color:#fff; font-size:18px; font-weight:900;
+    border:2px solid #fff; box-shadow:0 6px 16px rgba(220,38,38,.32),0 0 0 0 rgba(245,158,11,.45);
+    cursor:pointer; animation:missingPulse 1.6s ease-in-out infinite}
+  body .rowmissing:hover{transform:scale(1.12) rotate(-6deg)}
+  body .rowmissing:active{transform:scale(.94)}
+  @keyframes missingPulse{
+    0%,100%{transform:scale(1) rotate(0deg); box-shadow:0 6px 16px rgba(220,38,38,.32),0 0 0 0 rgba(245,158,11,.45)}
+    50%{transform:scale(1.10) rotate(-5deg); box-shadow:0 8px 20px rgba(220,38,38,.38),0 0 0 7px rgba(245,158,11,0)}
+  }
+  @media(prefers-reduced-motion:reduce){body .rowmissing{animation:none}}
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1953,7 +1966,9 @@ function rowHTML(L, i) {
   const w = rc == null ? 0 : Math.max(0, Math.min(100, rc));
   const col = bandColor(recallBand(L));
   const num = typeof i === "number" ? i + 1 : "";
+  const missingMedia = !(L.images && L.images.length) && !(L.workImages && L.workImages.length) && !(L.files && L.files.length);
   return '<button class="row fade-up" type="button" style="--i:' + Math.min(i || 0, 12) + ';--subj-bg:' + s.bg + ';--subj-fg:' + s.fg + ';--subj-bar:' + (s.bar || col) + ';--recall-color:' + col + '" onclick="openDetail(' + L.row + ')">' +
+    (missingMedia ? '<span class="rowmissing" title="Bài chưa có tài liệu" aria-label="Bài chưa có tài liệu" onclick="event.stopPropagation();showToast(\'Bài chưa có tài liệu\')">!</span>' : '') +
     '<span class="rownum" style="background:' + s.bg + ';color:' + s.fg + '">' + num + '</span>' +
     '<span class="rowdel" title="Xoá bài" onclick="event.stopPropagation();deleteLesson(' + L.row + ')">🗑</span>' +
     '<span class="row-main">' +
