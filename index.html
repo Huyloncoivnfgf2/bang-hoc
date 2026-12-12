@@ -1713,6 +1713,22 @@
   .flash-editor-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
   .flash-editor-actions .btn{min-height:44px; border-radius:13px; font-weight:850}
 
+  .flash-decks{margin-top:14px; border:1.5px solid #EDE9FE; border-radius:18px; overflow:hidden; background:#fff}
+  .flash-deck-head,.flash-deck-row{display:grid; grid-template-columns:1fr 64px 64px 76px; gap:8px; align-items:center}
+  .flash-deck-head{padding:11px 14px; background:#F6F3FF; font-size:12.5px; font-weight:950; color:#4B4566}
+  .flash-deck-head span:not(:first-child),.flash-deck-row span:not(:first-child){text-align:right}
+  .flash-deck-row{width:100%; padding:12px 14px; border:0; border-top:1px solid #F1EDFF; background:#fff;
+    font:inherit; cursor:pointer; transition:background .15s ease,transform .15s ease}
+  .flash-deck-row:hover{background:#FBFAFF}
+  .flash-deck-row.active{background:linear-gradient(90deg,#F1EAFE,#FFE4EC); box-shadow:inset 4px 0 0 #7C5CFC}
+  .flash-deck-name{display:flex; align-items:center; gap:9px; min-width:0; font-weight:850; text-align:left}
+  .flash-deck-new{color:#2563EB; font-weight:900}
+  .flash-deck-learn{color:#DC2626; font-weight:900}
+  .flash-deck-due{color:#16A34A; font-weight:900}
+  @media(max-width:560px){
+    .flash-deck-head,.flash-deck-row{grid-template-columns:1fr 48px 48px 62px; padding-left:11px; padding-right:11px}
+  }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -1954,6 +1970,7 @@
     <div class="card flash-page">
       <h3>🧠 Flashcard nhớ lẻ</h3>
       <div class="mp-sub">Mẩu kiến thức lẻ thành thẻ như Anki. FSRS riêng từng thẻ, mục tiêu nhớ 95%. Não quên chỗ nào ôn đúng chỗ đó 😄</div>
+      <div id="flashDecks"></div>
       <div id="flashOptimizedBar"></div>
       <div id="flashStudy" class="flash-study"></div>
       <form id="quickMemoryForm" class="flash-form">
@@ -5051,6 +5068,7 @@ let flashCurrent = null;
 let flashFlipped = false;
 let flashOptimized = localStorage.getItem("sb-flash-optimized") === "1";
 let flashSubject = "";
+let flashDeck = null;
 const FLASH_RETENTION = 0.95;
 function flashIntervalDays(rating, sVal) {
   if (rating <= 2) return 1;
@@ -5105,7 +5123,7 @@ async function loadFlashCards(force) {
 }
 function dueFlashCards() {
   const today = todaySerialVN();
-  const due = flashCards.filter(function (c) { return c.due == null || c.due <= today; });
+  const due = flashCards.filter(function (c) { return (flashDeck === null || (c.subject || "") === flashDeck) && (c.due == null || c.due <= today); });
   /* Optimized do user tự bật: thẻ sắp quên nhất lên trước, hoà thì trễ lâu hơn */
   if (flashOptimized) {
     due.sort(function (a, b) {
@@ -5117,7 +5135,7 @@ function dueFlashCards() {
 }
 function allDueFlashCount() {
   const today = todaySerialVN();
-  return flashCards.filter(function (c) { return c.due == null || c.due <= today; }).length;
+  return flashCards.filter(function (c) { return (flashDeck === null || (c.subject || "") === flashDeck) && (c.due == null || c.due <= today); }).length;
 }
 function buildFlashSubjChips() {
   const box = document.getElementById("flashSubjChips");
@@ -5132,8 +5150,38 @@ function buildFlashSubjChips() {
     ch.addEventListener("click", function () { flashSubject = ch.getAttribute("data-v"); buildFlashSubjChips(); });
   });
 }
+
+function renderFlashDecks() {
+  const box = document.getElementById("flashDecks");
+  if (!box) return;
+  const today = todaySerialVN();
+  const decks = [{ v: null, label: "Tất cả bộ thẻ" }, { v: "", label: "Chung" }]
+    .concat(SUBJECTS.map(function (x) { return { v: x, label: x }; }));
+  box.innerHTML = '<div class="flash-decks"><div class="flash-deck-head"><span>Bộ thẻ</span><span>Mới</span><span>Học</span><span>Đến hạn</span></div>' +
+    decks.map(function (d) {
+      const cards = flashCards.filter(function (c) { return d.v === null || (c.subject || "") === d.v; });
+      const fresh = cards.filter(function (c) { return !c.reps; }).length;
+      const learning = cards.filter(function (c) { return c.reps > 0 && c.due != null && c.due <= today; }).length;
+      const due = cards.filter(function (c) { return c.due == null || c.due <= today; }).length;
+      const st = subjStyle(d.v || "");
+      return '<button class="flash-deck-row' + (flashDeck === d.v ? ' active' : '') + '" type="button" onclick="pickFlashDeck(' +
+        (d.v === null ? 'null' : "'" + d.v + "'") + ')">' +
+        '<span class="flash-deck-name"><span class="subj" style="background:' + st.bg + ';color:' + st.fg + '">' +
+        (d.v === null ? '🗂' : d.label) + '</span>' + (d.v === null ? 'Tất cả bộ thẻ' : '') + '</span>' +
+        '<span class="flash-deck-new">' + fresh + '</span>' +
+        '<span class="flash-deck-learn">' + learning + '</span>' +
+        '<span class="flash-deck-due">' + due + '</span></button>';
+    }).join("") + '</div>';
+}
+function pickFlashDeck(v) {
+  flashDeck = v;
+  if (v !== null) flashSubject = v;
+  flashCurrent = null; flashFlipped = false;
+  renderFlash();
+}
 function renderFlash() {
   buildFlashSubjChips();
+  renderFlashDecks();
   const study = document.getElementById("flashStudy");
   const list = document.getElementById("quickMemoryList");
   if (!study || !list) return;
