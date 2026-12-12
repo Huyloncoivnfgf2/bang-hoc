@@ -1223,6 +1223,12 @@
   body .today-top5{background:#fff}
   @media(min-width:1024px){.t5groups{grid-template-columns:1fr}}
   @media(min-width:1024px){.t5rows{grid-template-columns:repeat(6,minmax(0,1fr))}}
+  /* Bảng bài chưa có ảnh/file nằm ngoài header, nổi trên tab/toolbar */
+  .missing-panel{position:fixed; top:14px; right:14px; z-index:79;
+    width:min(430px,calc(100vw - 20px)); max-height:calc(100dvh - 28px);
+    background:#fff; border-color:#E2E8F0; border-radius:18px; padding:16px;
+    box-shadow:0 24px 64px rgba(15,23,42,.24)}
+  body.custom-bg .missing-panel{background:#fff}
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1273,8 +1279,9 @@
       <button class="btn boardbtn" id="boardEx" type="button">📝 Bảng bài tập</button>
     </div>
     <div class="webswitch"><span class="wslbl">Chuyển web:</span><a class="wsbtn" href="https://huyloncoivnfgf2.github.io/thuvien-bammay/">🎬 Bấm Máy</a></div>
-    <div id="missingPanel" class="missing-panel" style="display:none"></div>
   </header>
+
+    <div id="missingPanel" class="missing-panel" style="display:none"></div>
 
     <div id="backgroundPanel" class="background-panel" role="dialog" aria-label="Đổi hình nền giao diện">
       <div class="bg-head">
