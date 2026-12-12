@@ -2,7 +2,15 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#4F46E5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bảng học">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <title>Bảng học Spaced Repetition</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -1273,6 +1281,7 @@
       <span class="chipstat" id="syncInfo" style="display:none"></span>
       <button class="chipstat chipbtn" id="missingChip" type="button" onclick="toggleMissingPanel()">📎 <b id="missingCnt">0</b><span class="mp-lbl"> bài chưa có ảnh/file</span></button>
       <button class="chipstat chipbtn" id="backgroundChip" type="button" aria-haspopup="dialog" aria-expanded="false">🎨 Hình nền</button>
+      <button class="chipstat chipbtn" id="installChip" type="button">📲 Cài app</button>
     </div>
     <div class="boardswitch">
       <button class="btn boardbtn active" id="boardStudy" type="button">📚 Bảng học</button>
@@ -1282,6 +1291,11 @@
   </header>
 
     <div id="missingPanel" class="missing-panel" style="display:none"></div>
+    <div id="installPanel" class="missing-panel" style="display:none" role="dialog" aria-label="Cài Bảng học thành app">
+      <h4>📲 Cài Bảng học thành app <span style="float:right;cursor:pointer" onclick="document.getElementById('installPanel').style.display='none'">✕</span></h4>
+      <div class="mp-sub" id="installHelp">Cài xong sẽ có icon Bảng học ngoài màn hình chính, bấm vào mở thẳng như app.</div>
+      <button class="btn primary" id="installNow" type="button" style="width:100%;justify-content:center">Cài ngay</button>
+    </div>
 
     <div id="backgroundPanel" class="background-panel" role="dialog" aria-label="Đổi hình nền giao diện">
       <div class="bg-head">
@@ -6287,6 +6301,54 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   updateGate();
   const tok = getToken();
   if (tok) refreshWithToken(tok);
+})();
+</script>
+
+<script>
+(function () {
+  var deferredPrompt = null;
+  var chip = document.getElementById("installChip");
+  var panel = document.getElementById("installPanel");
+  var help = document.getElementById("installHelp");
+  var now = document.getElementById("installNow");
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (standalone && chip) chip.style.display = "none";
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  window.addEventListener("appinstalled", function () {
+    deferredPrompt = null;
+    if (chip) chip.style.display = "none";
+    if (panel) panel.style.display = "none";
+  });
+  if (chip) chip.addEventListener("click", function () {
+    var ua = navigator.userAgent || "";
+    var ios = /iPhone|iPad|iPod/i.test(ua);
+    if (deferredPrompt) {
+      help.textContent = "Bấm Cài ngay, xác nhận một lần là có icon Bảng học ngoài màn hình chính.";
+      now.style.display = "";
+    } else if (ios) {
+      help.innerHTML = "Trên iPhone/iPad: mở web này bằng <b>Safari</b>, bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên), chọn <b>Thêm vào MH chính</b>, rồi bấm <b>Thêm</b>.";
+      now.style.display = "none";
+    } else {
+      help.innerHTML = "Trên Android: mở menu <b>⋮</b> của Chrome, chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>. Nếu chưa thấy, tải lại trang một lần rồi bấm lại nút này.";
+      now.style.display = "none";
+    }
+    panel.style.display = panel.style.display === "none" ? "" : "none";
+  });
+  if (now) now.addEventListener("click", async function () {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    try { await deferredPrompt.userChoice; } catch (e) {}
+    deferredPrompt = null;
+    panel.style.display = "none";
+  });
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
 })();
 </script>
 </body>
