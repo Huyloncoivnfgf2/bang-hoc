@@ -1672,6 +1672,12 @@
   .flash-form .ntoolbar{margin:0; border-radius:14px 14px 0 0; background:rgba(255,255,255,.82)}
   .flash-text .katex{font-size:1.08em}
 
+  .flash-del{flex:none; min-height:34px; padding:6px 10px; border:1px solid #F3CACA; border-radius:999px;
+    background:#FFF5F5; color:#B42318; font:inherit; font-size:12.5px; font-weight:800; cursor:pointer;
+    transition:transform .15s ease,background .15s ease}
+  .flash-del:hover{background:#FDECEC; transform:translateY(-1px)}
+  .flash-del:active{transform:scale(.95)}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -5119,7 +5125,7 @@ function renderFlash() {
         '" onclick="gradeFlash(' + g.rating + ')">' + g.emoji + ' ' + g.label + '<small>' + days + ' ngày</small></button>';
     }).join("");
     study.innerHTML =
-      '<div class="mp-sub" style="margin:0 0 8px">Còn <b>' + allDueFlashCount() + '</b> thẻ đến hạn · tổng ' + flashCards.length + ' thẻ' + (flashOptimized ? ' · ⚡ Optimized đang bật: phiên này 20 thẻ sắp quên nhất' : '') + '</div>' +
+      '<div class="mp-sub" style="margin:0 0 8px">Còn <b>' + allDueFlashCount() + '</b> thẻ đến hạn · tổng ' + flashCards.length + ' thẻ' + (flashOptimized ? ' · ⚡ Optimized đang bật: phiên này 20 thẻ sắp quên nhất' : '') + ' <button class="flash-del" type="button" title="Xoá thẻ này" onclick="deleteFlash(' + c.row + ')">🗑 Xoá thẻ</button></div>' +
       '<div class="flash-card" onclick="flipFlash()">' +
         "<div>" + (c.subject ? '<span class=\"subj\" style=\"background:' + subjStyle(c.subject).bg + ';color:' + subjStyle(c.subject).fg + '\">' + esc(c.subject) + '</span>' : '') + '<div class="flash-side" style="margin-top:8px">' + (flashFlipped ? "Mặt sau · đáp án" : "Mặt trước · cố nhớ đã") + '</div>' +
         "<div class='flash-text'>" + sanitizeNoteHtml(flashFlipped ? c.back : c.front) + '</div>' +
@@ -5128,9 +5134,24 @@ function renderFlash() {
   }
   typesetEl(study);
   list.innerHTML = flashCards.slice(-6).reverse().map(function (c) {
-    return '<div class="quick-memory-item"><span>🃏</span><span>' + (c.subject ? '<span class="subj" style="background:' + subjStyle(c.subject).bg + ';color:' + subjStyle(c.subject).fg + '">' + esc(c.subject) + '</span> ' : '') + '<b>' + sanitizeNoteHtml(c.front) + '</b> → ' + sanitizeNoteHtml(c.back) + '</span></div>';
+    return '<div class="quick-memory-item"><span>🃏</span><span style="flex:1;min-width:0">' + (c.subject ? '<span class="subj" style="background:' + subjStyle(c.subject).bg + ';color:' + subjStyle(c.subject).fg + '">' + esc(c.subject) + '</span> ' : '') + '<b>' + sanitizeNoteHtml(c.front) + '</b> → ' + sanitizeNoteHtml(c.back) + '</span><button class="flash-del" type="button" title="Xoá thẻ" onclick="deleteFlash(' + c.row + ')">🗑</button></div>';
   }).join("");
   typesetEl(list);
+}
+
+async function deleteFlash(row) {
+  const c = flashCards.find(function (x) { return x.row === row; });
+  const name = c ? String(c.front || "").replace(/<[^>]+>/g, "").trim() : "";
+  if (!confirm("Xoá thẻ nhớ lẻ này?" + (name ? "\n“" + name + "”" : ""))) return;
+  try {
+    const tok = await notesToken();
+    if (!tok) throw new Error("Cần đăng nhập Google để xoá thẻ.");
+    await writeNoteCells(tok, [{ range: FLASH_TAB + "!A" + row + ":I" + row,
+      values: [["", "", "", "", "", "", "", "", ""]] }]);
+    if (flashCurrent && flashCurrent.row === row) { flashCurrent = null; flashFlipped = false; }
+    showToast("Đã xoá thẻ nhớ lẻ 🗑");
+    await loadFlashCards(true);
+  } catch (e) { alert("Chưa xoá được: " + (e.message || e)); }
 }
 function flipFlash() { flashFlipped = true; renderFlash(); }
 function toggleFlashOptimized() {
