@@ -1595,6 +1595,31 @@
   .quick-memory-empty{padding:10px 12px; border:1.5px dashed #DDD6FE; border-radius:13px;
     color:var(--muted); font-size:13.5px; text-align:center}
 
+  /* Flashcard nhớ lẻ kiểu Anki */
+  .quick-memory-panel{width:min(460px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow-y:auto}
+  .flash-study{margin-top:12px}
+  .flash-card{min-height:150px; display:grid; place-items:center; text-align:center; padding:22px 18px;
+    border:2px solid #DDD6FE; border-radius:20px; cursor:pointer;
+    background:linear-gradient(145deg,#fff,#F1EAFE 55%,#FFE4EC);
+    box-shadow:0 14px 32px rgba(124,92,252,.16); transition:transform .18s ease}
+  .flash-card:active{transform:scale(.98)}
+  .flash-card .flash-side{font-size:11px; font-weight:900; letter-spacing:.14em; color:#7C5CFC; text-transform:uppercase}
+  .flash-card .flash-text{margin-top:8px; font-size:21px; line-height:1.45; font-weight:800; color:#241B4D; overflow-wrap:anywhere}
+  .flash-card .flash-hint{margin-top:12px; font-size:12.5px; color:var(--muted); font-weight:650}
+  .flash-grades{display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-top:10px}
+  .flash-grade{min-height:56px; border:1.5px solid var(--gc); border-radius:14px; background:var(--gs);
+    color:var(--gc); font:inherit; font-weight:850; cursor:pointer; transition:transform .15s ease}
+  .flash-grade small{display:block; margin-top:2px; font-size:11px; font-weight:700; opacity:.82}
+  .flash-grade:hover{transform:translateY(-2px)}
+  .flash-grade:active{transform:scale(.96)}
+  .flash-done{padding:18px; border:1.5px dashed #BFE5CB; border-radius:18px; background:#F2FBF4;
+    text-align:center; font-weight:800; color:#126C34}
+  .flash-form{display:grid; gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid #EDE9FE}
+  .flash-form input{min-height:48px; padding:11px 13px; border:1.5px solid #DDD6FE; border-radius:14px;
+    background:#FBFAFF; font:inherit}
+  .flash-form input:focus{outline:none; border-color:#7C5CFC; box-shadow:0 0 0 4px rgba(124,92,252,.16)}
+  .flash-form .btn{min-height:48px; border-radius:14px; font-weight:850}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -1647,12 +1672,14 @@
     <div class="webswitch"><span class="wslbl">Chuyển web:</span><a class="wsbtn" href="https://huyloncoivnfgf2.github.io/thuvien-bammay/">🎬 Bấm Máy</a></div>
   </header>
 
-    <div id="quickMemoryPanel" class="missing-panel quick-memory-panel" style="display:none" role="dialog" aria-label="Nhớ lẻ">
-      <h4>🧠 Nhớ lẻ <span style="float:right;cursor:pointer" onclick="document.getElementById('quickMemoryPanel').style.display='none'">✕</span></h4>
-      <div class="mp-sub">Quăng nhanh mấy thứ hay quên lặt vặt vào đây, không cần tạo bài học.</div>
-      <form id="quickMemoryForm" class="quick-memory-form">
-        <input id="quickMemoryInput" type="text" placeholder="Ví dụ: mang máy tính, nộp tiền photo…" autocomplete="off">
-        <button class="btn primary" id="quickMemorySave" type="submit">Lưu</button>
+    <div id="quickMemoryPanel" class="missing-panel quick-memory-panel" style="display:none" role="dialog" aria-label="Flashcard nhớ lẻ">
+      <h4>🧠 Flashcard nhớ lẻ <span style="float:right;cursor:pointer" onclick="document.getElementById('quickMemoryPanel').style.display='none'">✕</span></h4>
+      <div class="mp-sub">Mẩu kiến thức lẻ thành thẻ như Anki, FSRS riêng từng thẻ.</div>
+      <div id="flashStudy" class="flash-study"></div>
+      <form id="quickMemoryForm" class="flash-form">
+        <input id="flashFront" type="text" placeholder="Mặt trước: câu hỏi / gợi nhớ…" autocomplete="off">
+        <input id="flashBack" type="text" placeholder="Mặt sau: đáp án…" autocomplete="off">
+        <button class="btn primary" id="quickMemorySave" type="submit">+ Thêm thẻ</button>
       </form>
       <div id="quickMemoryList" class="quick-memory-list"></div>
     </div>
@@ -4903,51 +4930,158 @@ async function deleteNote(row) {
   } catch (e) { alert("Chưa xoá được: " + (e.message || e)); }
 }
 
-/* ===== Nhớ lẻ: ghi nhanh vào Ghi chú Chung ===== */
-function renderQuickMemory() {
-  const box = document.getElementById("quickMemoryList");
-  if (!box) return;
-  const items = notes.filter(function (n) {
-    return String(n.text || "").replace(/<[^>]+>/g, "").trim().indexOf("🧠") === 0;
-  }).slice(0, 6);
-  box.innerHTML = items.length ? items.map(function (n) {
-    const text = String(n.text || "").replace(/<[^>]+>/g, "").trim().replace(/^🧠\s*/, "");
-    return '<div class="quick-memory-item"><span>📌</span><span>' + esc(text) + '</span></div>';
-  }).join("") : '<div class="quick-memory-empty">Chưa có nhớ lẻ nào. Gõ một dòng rồi bấm Lưu nhé.</div>';
+/* ===== Flashcard nhớ lẻ: FSRS riêng từng thẻ, lưu tab Sheet "Nhớ lẻ" ===== */
+const FLASH_TAB = "Nhớ lẻ";
+const FLASH_HEADERS = ["Mặt trước", "Mặt sau", "Ngày ôn (serial)", "S", "D", "Ôn lần cuối (serial)", "Số lần ôn", "Lịch sử"];
+const FLASH_W = [0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542];
+let flashCards = [];
+let flashLoaded = false;
+let flashCurrent = null;
+let flashFlipped = false;
+function flashIntervalDays(rating, sVal) {
+  if (rating <= 2) return 1;
+  const fd = fsrsFactorDecay(FLASH_W);
+  const days = Math.round(sVal / fd.factor * (Math.pow(0.9, 1 / fd.decay) - 1));
+  return Math.max(1, Math.min(90, days || 1));
+}
+async function fetchFlashCards(token) {
+  const r = await fetch(SHEETS_API + encodeURIComponent(FLASH_TAB + "!A2:H500") + "?valueRenderOption=UNFORMATTED_VALUE",
+    { headers: { Authorization: "Bearer " + token } });
+  if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+  const j = await r.json();
+  const out = [];
+  (j.values || []).forEach(function (row, i) {
+    const front = row[0] == null ? "" : String(row[0]).trim();
+    const back = row[1] == null ? "" : String(row[1]).trim();
+    if (!front || !back) return;
+    const num = function (v) { return (v === "" || v == null || isNaN(Number(v))) ? null : Number(v); };
+    out.push({ row: i + 2, front: front, back: back, due: num(row[2]), s: num(row[3]), d: num(row[4]),
+      last: num(row[5]), reps: Number(row[6]) || 0, history: row[7] == null ? "" : String(row[7]) });
+  });
+  return out;
+}
+async function ensureFlashTab(token) {
+  const hdr = { Authorization: "Bearer " + token, "Content-Type": "application/json" };
+  const r = await fetch("https://sheets.googleapis.com/v4/spreadsheets/" + SR_SHEET_ID + ":batchUpdate", {
+    method: "POST", headers: hdr,
+    body: JSON.stringify({ requests: [{ addSheet: { properties: { title: FLASH_TAB, gridProperties: { frozenRowCount: 1 } } } }] })
+  });
+  if (!r.ok) throw new Error("HTTP " + r.status + " khi tạo tab Nhớ lẻ");
+  await writeNoteCells(token, [{ range: FLASH_TAB + "!A1:H1", values: [FLASH_HEADERS] }]);
+}
+async function loadFlashCards(force) {
+  if (flashLoaded && !force) { renderFlash(); return; }
+  const tok = getToken();
+  if (!tok) { renderFlash(); return; }
+  try {
+    try { flashCards = await fetchFlashCards(tok); }
+    catch (e) {
+      if (e.status === 400) { await ensureFlashTab(tok); flashCards = []; }
+      else throw e;
+    }
+    flashLoaded = true;
+  } catch (e) { showToast("Không tải được flashcard nhớ lẻ: " + (e.message || e)); }
+  renderFlash();
+}
+function dueFlashCards() {
+  const today = todaySerialVN();
+  return flashCards.filter(function (c) { return c.due == null || c.due <= today; })
+    .sort(function (a, b) { return (a.due || 0) - (b.due || 0); });
+}
+function renderFlash() {
+  const study = document.getElementById("flashStudy");
+  const list = document.getElementById("quickMemoryList");
+  if (!study || !list) return;
+  const due = dueFlashCards();
+  if (!flashCurrent || !due.some(function (c) { return c.row === flashCurrent.row; })) {
+    flashCurrent = due[0] || null;
+    flashFlipped = false;
+  }
+  if (!flashCards.length) {
+    study.innerHTML = '<div class="flash-done">Chưa có thẻ nào.<br>Thêm mẩu kiến thức đầu tiên ở dưới nhé 🧠</div>';
+  } else if (!flashCurrent) {
+    study.innerHTML = '<div class="flash-done">🎉 Hết thẻ đến hạn hôm nay.<br>Tổng ' + flashCards.length + ' thẻ nhớ lẻ.</div>';
+  } else {
+    const c = flashCurrent;
+    const grades = GRADE_LIST.map(function (g) {
+      const state = (c.s != null && c.d != null) ? { s: c.s, d: c.d } : null;
+      const elapsed = c.last != null ? todaySerialVN() - c.last : 0;
+      const res = fsrsReview(FLASH_W, state, g.rating, elapsed);
+      const days = flashIntervalDays(g.rating, res.s);
+      return '<button class="flash-grade" type="button" style="--gc:' + g.color + ';--gs:' + g.soft +
+        '" onclick="gradeFlash(' + g.rating + ')">' + g.emoji + ' ' + g.label + '<small>' + days + ' ngày</small></button>';
+    }).join("");
+    study.innerHTML =
+      '<div class="mp-sub" style="margin:0 0 8px">Còn <b>' + due.length + '</b> thẻ đến hạn · tổng ' + flashCards.length + ' thẻ</div>' +
+      '<div class="flash-card" onclick="flipFlash()">' +
+        '<div><div class="flash-side">' + (flashFlipped ? "Mặt sau · đáp án" : "Mặt trước · cố nhớ đã") + '</div>' +
+        '<div class="flash-text">' + esc(flashFlipped ? c.back : c.front) + '</div>' +
+        '<div class="flash-hint">' + (flashFlipped ? "Chấm thật lòng ở dưới nhé" : "Bấm vào thẻ để lật xem đáp án") + '</div></div>' +
+      '</div>' + (flashFlipped ? '<div class="flash-grades">' + grades + '</div>' : '');
+  }
+  list.innerHTML = flashCards.slice(-6).reverse().map(function (c) {
+    return '<div class="quick-memory-item"><span>🃏</span><span><b>' + esc(c.front) + '</b> → ' + esc(c.back) + '</span></div>';
+  }).join("");
+}
+function flipFlash() { flashFlipped = true; renderFlash(); }
+async function gradeFlash(rating) {
+  const c = flashCurrent;
+  if (!c) return;
+  const grade = GRADE_LIST[rating - 1];
+  try {
+    const tok = await notesToken();
+    if (!tok) throw new Error("Cần đăng nhập Google để chấm thẻ.");
+    const today = todaySerialVN();
+    const state = (c.s != null && c.d != null) ? { s: c.s, d: c.d } : null;
+    const elapsed = c.last != null ? today - c.last : 0;
+    const res = fsrsReview(FLASH_W, state, rating, elapsed);
+    const days = flashIntervalDays(rating, res.s);
+    const entry = todayDMYVN() + ": " + grade.label + " → S " + (Math.round(res.s * 100) / 100);
+    await writeNoteCells(tok, [{ range: FLASH_TAB + "!C" + c.row + ":H" + c.row, values: [[
+      today + days, Math.round(res.s * 10000) / 10000, Math.round(res.d * 10000) / 10000,
+      today, c.reps + 1, c.history ? c.history + "\n" + entry : entry
+    ]] }]);
+    showToast("Đã chấm " + grade.label + " · hẹn " + days + " ngày nữa 🃏");
+    flashCurrent = null; flashFlipped = false;
+    await loadFlashCards(true);
+  } catch (e) { alert("Chưa chấm được: " + (e.message || e)); }
 }
 function toggleQuickMemory() {
   const panel = document.getElementById("quickMemoryPanel");
   const open = panel.style.display !== "block";
   panel.style.display = open ? "block" : "none";
-  if (open) {
-    renderQuickMemory();
-    setTimeout(function () { document.getElementById("quickMemoryInput").focus(); }, 30);
-  }
+  if (open) loadFlashCards(false);
 }
 document.getElementById("quickMemoryChip").addEventListener("click", toggleQuickMemory);
 document.getElementById("quickMemoryForm").addEventListener("submit", async function (ev) {
   ev.preventDefault();
-  const input = document.getElementById("quickMemoryInput");
-  const text = input.value.trim();
-  if (!text) { input.focus(); return; }
+  const frontEl = document.getElementById("flashFront");
+  const backEl = document.getElementById("flashBack");
+  const front = frontEl.value.trim(), back = backEl.value.trim();
+  if (!front || !back) { (front ? backEl : frontEl).focus(); return; }
   const btn = document.getElementById("quickMemorySave");
-  btn.disabled = true; btn.textContent = "Đang lưu…";
+  btn.disabled = true; btn.textContent = "Đang thêm…";
   try {
     const tok = await notesToken();
-    if (!tok) throw new Error("Cần đăng nhập Google để lưu.");
-    const cur = await fetchNotes(tok);
-    const newRow = cur.length ? Math.max.apply(null, cur.map(function (n) { return n.row; })) + 1 : 2;
-    await writeNoteCells(tok, [{ range: NOTES_TAB + "!A" + newRow + ":C" + newRow,
-      values: [[nowStampVN(), "🧠 " + text, ""]] }]);
-    input.value = "";
-    showToast("Đã lưu nhớ lẻ 🧠");
-    await loadNotes(true);
-    renderQuickMemory();
-    input.focus();
+    if (!tok) throw new Error("Cần đăng nhập Google để thêm thẻ.");
+    let cur;
+    try { cur = await fetchFlashCards(tok); }
+    catch (e) {
+      if (e.status === 400) { await ensureFlashTab(tok); cur = []; }
+      else throw e;
+    }
+    const newRow = cur.length ? Math.max.apply(null, cur.map(function (c) { return c.row; })) + 1 : 2;
+    await writeNoteCells(tok, [{ range: FLASH_TAB + "!A" + newRow + ":H" + newRow,
+      values: [[front, back, todaySerialVN(), "", "", "", 0, ""]] }]);
+    frontEl.value = ""; backEl.value = "";
+    showToast("Đã thêm flashcard nhớ lẻ 🃏");
+    flashLoaded = false;
+    await loadFlashCards(true);
+    frontEl.focus();
   } catch (e) {
-    alert("Chưa lưu được: " + (e.message || e));
+    alert("Chưa thêm được: " + (e.message || e));
   } finally {
-    btn.disabled = false; btn.textContent = "Lưu";
+    btn.disabled = false; btn.textContent = "+ Thêm thẻ";
   }
 });
 
