@@ -1916,6 +1916,7 @@
       <div id="flashOptimizedBar"></div>
       <div id="flashStudy" class="flash-study"></div>
       <form id="quickMemoryForm" class="flash-form">
+        <div class="chips" id="flashSubjChips"></div>
         <div class="ntoolbar" data-for="flashFront"></div><div id="flashFront" class="notetext rich flash-editor" contenteditable="true" data-placeholder="🙋 Mặt trước: hỏi gì để não phải nhớ? LaTeX gõ $...$"></div>
         <div class="ntoolbar" data-for="flashBack"></div><div id="flashBack" class="notetext rich flash-editor" contenteditable="true" data-placeholder="🎯 Mặt sau: đáp án ngắn gọn thôi nhé. LaTeX gõ $...$"></div>
         <button class="btn primary" id="quickMemorySave" type="submit">🃏 Thêm thẻ vào bộ nhớ</button>
@@ -4991,13 +4992,14 @@ async function deleteNote(row) {
 
 /* ===== Flashcard nhớ lẻ: FSRS riêng từng thẻ, lưu tab Sheet "Nhớ lẻ" ===== */
 const FLASH_TAB = "Nhớ lẻ";
-const FLASH_HEADERS = ["Mặt trước", "Mặt sau", "Ngày ôn (serial)", "S", "D", "Ôn lần cuối (serial)", "Số lần ôn", "Lịch sử"];
+const FLASH_HEADERS = ["Mặt trước", "Mặt sau", "Ngày ôn (serial)", "S", "D", "Ôn lần cuối (serial)", "Số lần ôn", "Lịch sử", "Môn"];
 const FLASH_W = [0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542];
 let flashCards = [];
 let flashLoaded = false;
 let flashCurrent = null;
 let flashFlipped = false;
 let flashOptimized = localStorage.getItem("sb-flash-optimized") === "1";
+let flashSubject = "";
 const FLASH_RETENTION = 0.95;
 function flashIntervalDays(rating, sVal) {
   if (rating <= 2) return 1;
@@ -5010,7 +5012,7 @@ function flashRecall(c) {
   return fsrsRetrievability(FLASH_W, c.s, Math.max(0, todaySerialVN() - c.last));
 }
 async function fetchFlashCards(token) {
-  const r = await fetch(SHEETS_API + encodeURIComponent(FLASH_TAB + "!A2:H500") + "?valueRenderOption=UNFORMATTED_VALUE",
+  const r = await fetch(SHEETS_API + encodeURIComponent(FLASH_TAB + "!A2:I500") + "?valueRenderOption=UNFORMATTED_VALUE",
     { headers: { Authorization: "Bearer " + token } });
   if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
   const j = await r.json();
@@ -5021,7 +5023,8 @@ async function fetchFlashCards(token) {
     if (!front || !back) return;
     const num = function (v) { return (v === "" || v == null || isNaN(Number(v))) ? null : Number(v); };
     out.push({ row: i + 2, front: front, back: back, due: num(row[2]), s: num(row[3]), d: num(row[4]),
-      last: num(row[5]), reps: Number(row[6]) || 0, history: row[7] == null ? "" : String(row[7]) });
+      last: num(row[5]), reps: Number(row[6]) || 0, history: row[7] == null ? "" : String(row[7]),
+      subject: row[8] == null ? "" : String(row[8]).trim() });
   });
   return out;
 }
@@ -5032,7 +5035,7 @@ async function ensureFlashTab(token) {
     body: JSON.stringify({ requests: [{ addSheet: { properties: { title: FLASH_TAB, gridProperties: { frozenRowCount: 1 } } } }] })
   });
   if (!r.ok) throw new Error("HTTP " + r.status + " khi tạo tab Nhớ lẻ");
-  await writeNoteCells(token, [{ range: FLASH_TAB + "!A1:H1", values: [FLASH_HEADERS] }]);
+  await writeNoteCells(token, [{ range: FLASH_TAB + "!A1:I1", values: [FLASH_HEADERS] }]);
 }
 async function loadFlashCards(force) {
   if (flashLoaded && !force) { renderFlash(); return; }
@@ -5064,7 +5067,21 @@ function allDueFlashCount() {
   const today = todaySerialVN();
   return flashCards.filter(function (c) { return c.due == null || c.due <= today; }).length;
 }
+function buildFlashSubjChips() {
+  const box = document.getElementById("flashSubjChips");
+  if (!box) return;
+  const opts = [{ v: "", label: "Chung" }].concat(SUBJECTS.map(function (x) { return { v: x, label: x }; }));
+  box.innerHTML = opts.map(function (o) {
+    const st = subjStyle(o.v);
+    return '<button class="fchip' + (o.v === flashSubject ? ' active' : '') + '" type="button" data-v="' + esc(o.v) +
+      '" style="background:' + st.bg + ';color:' + st.fg + '">' + o.label + '</button>';
+  }).join("");
+  box.querySelectorAll(".fchip").forEach(function (ch) {
+    ch.addEventListener("click", function () { flashSubject = ch.getAttribute("data-v"); buildFlashSubjChips(); });
+  });
+}
 function renderFlash() {
+  buildFlashSubjChips();
   const study = document.getElementById("flashStudy");
   const list = document.getElementById("quickMemoryList");
   if (!study || !list) return;
@@ -5104,14 +5121,14 @@ function renderFlash() {
     study.innerHTML =
       '<div class="mp-sub" style="margin:0 0 8px">Còn <b>' + allDueFlashCount() + '</b> thẻ đến hạn · tổng ' + flashCards.length + ' thẻ' + (flashOptimized ? ' · ⚡ Optimized đang bật: phiên này 20 thẻ sắp quên nhất' : '') + '</div>' +
       '<div class="flash-card" onclick="flipFlash()">' +
-        '<div><div class="flash-side">' + (flashFlipped ? "Mặt sau · đáp án" : "Mặt trước · cố nhớ đã") + '</div>' +
+        "<div>" + (c.subject ? '<span class=\"subj\" style=\"background:' + subjStyle(c.subject).bg + ';color:' + subjStyle(c.subject).fg + '\">' + esc(c.subject) + '</span>' : '') + '<div class="flash-side" style="margin-top:8px">' + (flashFlipped ? "Mặt sau · đáp án" : "Mặt trước · cố nhớ đã") + '</div>' +
         "<div class='flash-text'>" + sanitizeNoteHtml(flashFlipped ? c.back : c.front) + '</div>' +
         '<div class="flash-hint">' + (flashFlipped ? "Chấm thật lòng ở dưới nhé" : "Bấm vào thẻ để lật xem đáp án") + '</div></div>' +
       '</div>' + (flashFlipped ? '<div class="flash-grades">' + grades + '</div>' : '');
   }
   typesetEl(study);
   list.innerHTML = flashCards.slice(-6).reverse().map(function (c) {
-    return '<div class="quick-memory-item"><span>🃏</span><span><b>' + sanitizeNoteHtml(c.front) + '</b> → ' + sanitizeNoteHtml(c.back) + '</span></div>';
+    return '<div class="quick-memory-item"><span>🃏</span><span>' + (c.subject ? '<span class="subj" style="background:' + subjStyle(c.subject).bg + ';color:' + subjStyle(c.subject).fg + '">' + esc(c.subject) + '</span> ' : '') + '<b>' + sanitizeNoteHtml(c.front) + '</b> → ' + sanitizeNoteHtml(c.back) + '</span></div>';
   }).join("");
   typesetEl(list);
 }
@@ -5163,8 +5180,8 @@ document.getElementById("quickMemoryForm").addEventListener("submit", async func
       else throw e;
     }
     const newRow = cur.length ? Math.max.apply(null, cur.map(function (c) { return c.row; })) + 1 : 2;
-    await writeNoteCells(tok, [{ range: FLASH_TAB + "!A" + newRow + ":H" + newRow,
-      values: [[front, back, todaySerialVN(), "", "", "", 0, ""]] }]);
+    await writeNoteCells(tok, [{ range: FLASH_TAB + "!A" + newRow + ":I" + newRow,
+      values: [[front, back, todaySerialVN(), "", "", "", 0, "", flashSubject]] }]);
     frontEl.innerHTML = ""; backEl.innerHTML = "";
     showToast("Đã nhét vào bộ nhớ rồi 🃏");
     flashLoaded = false;
