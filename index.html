@@ -1540,6 +1540,47 @@
   #detailBody .d-disclosure{border-radius:15px; box-shadow:0 5px 16px rgba(15,23,42,.05)}
   #detailBody .d-disclosure-toggle{padding:11px 14px; background:#F6F7FC}
 
+  /* Vui nhộn thêm: bản riêng, không vừa ý thì revert commit này */
+  header.top .title svg{transition:transform .3s cubic-bezier(.34,1.8,.64,1)}
+  header.top .title:hover svg{transform:rotate(-7deg) scale(1.08)}
+  header.top .chipstat{transition:transform .22s cubic-bezier(.34,1.7,.64,1),box-shadow .22s ease}
+  header.top .chipstat:hover{transform:translateY(-2px) rotate(-.6deg)}
+  .tabbtn{transition:transform .2s cubic-bezier(.34,1.7,.64,1),background .18s ease,color .18s ease}
+  .tabbtn:hover{transform:translateY(-1px)}
+  .tabbtn.active{animation:tabPop .28s cubic-bezier(.34,1.7,.64,1)}
+  @keyframes tabPop{0%{transform:scale(.96)}60%{transform:scale(1.035)}100%{transform:scale(1)}}
+  .boardbtn{transition:transform .2s cubic-bezier(.34,1.7,.64,1),background .18s ease,color .18s ease}
+  .boardbtn:active{transform:scale(.97)}
+  .btn{transition:transform .18s cubic-bezier(.34,1.7,.64,1),box-shadow .18s ease,background .18s ease}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:scale(.97)}
+  .fchip{transition:transform .18s cubic-bezier(.34,1.7,.64,1),background .15s ease,color .15s ease}
+  .fchip:hover{transform:translateY(-1px) rotate(-.5deg)}
+  .fchip:active{transform:scale(.95)}
+  .ghead,.grouphead{transition:transform .2s ease}
+  .note-entry{transition:transform .22s cubic-bezier(.34,1.5,.64,1),box-shadow .22s ease}
+  .note-entry:hover{transform:translateY(-2px) rotate(-.18deg)}
+  .todo-item{transition:transform .2s cubic-bezier(.34,1.5,.64,1),background .18s ease}
+  .todo-item:hover{transform:translateX(3px)}
+  #detailBody .d-sec h4{transition:transform .2s ease}
+  #detailBody .d-sec:hover h4{transform:translateX(2px)}
+  #detailBody .d-media{transition:transform .22s cubic-bezier(.34,1.5,.64,1),box-shadow .22s ease}
+  #detailBody .d-media:hover{transform:translateY(-2px); box-shadow:0 12px 28px rgba(15,23,42,.09)}
+  .photogrid .ph{transition:transform .22s cubic-bezier(.34,1.5,.64,1),box-shadow .22s ease}
+  .photogrid .ph:hover{transform:translateY(-3px) rotate(-.4deg)}
+  .empty,.emptystate{animation:emptyFloat 2.6s ease-in-out infinite}
+  @keyframes emptyFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @media(max-width:700px){
+    header.top .chipstat:hover,.tabbtn:hover,.btn:hover,.fchip:hover,
+    .note-entry:hover,.todo-item:hover,#detailBody .d-media:hover,.photogrid .ph:hover{transform:none}
+    .btn:active,.fchip:active,.boardbtn:active{transform:scale(.96)}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .tabbtn.active,.empty,.emptystate{animation:none}
+    header.top .title svg,header.top .chipstat,.tabbtn,.boardbtn,.btn,.fchip,
+    .note-entry,.todo-item,#detailBody .d-media,.photogrid .ph{transition:none}
+  }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
