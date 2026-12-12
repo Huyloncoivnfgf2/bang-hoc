@@ -7,7 +7,6 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
@@ -1429,16 +1428,11 @@ function subjStyle(name) { return SUBJ[name] || SUBJ_DEFAULT; }
 
 /* ===== Token & cache =====
    Firebase nhớ TÀI KHOẢN lâu dài, nhưng Google chỉ cấp quyền đọc/ghi Sheet + Drive
-   khoảng một giờ một lần. Ba biến dưới chặn cảnh nhiều ảnh/việc cùng xin quyền một lúc
-   rồi bật nhiều cửa sổ xác minh chồng nhau. */
-let silentTokenPromise = null;
-let silentTokenFailedAt = 0;
+   khoảng một giờ một lần. Hết quyền thì web xem bản đã lưu; chỉ khi người dùng chủ
+   động bấm Cập nhật/lưu/chấm/đăng file mới mở cửa sổ Google để xin lại. */
 let signInPromise = null;
-function saveToken(tok, expiresInSec) {
-  const sec = Number(expiresInSec);
-  const ms = sec > 120 ? (sec - 60) * 1000 : 55 * 60 * 1000;
-  silentTokenFailedAt = 0;
-  try { localStorage.setItem(userKey("sb-gtoken"), JSON.stringify({ t: tok, exp: Date.now() + ms })); } catch (e) {}
+function saveToken(tok) {
+  try { localStorage.setItem(userKey("sb-gtoken"), JSON.stringify({ t: tok, exp: Date.now() + 55 * 60 * 1000 })); } catch (e) {}
 }
 function getToken() {
   try {
@@ -2995,11 +2989,7 @@ async function fetchImgObjectUrl(id) {
   let tok = await tokenOrSilent();
   if (!tok) throw new Error("no-token");
   let r = await fetch(DRIVE_API + "/" + id + "?alt=media", { headers: { Authorization: "Bearer " + tok } });
-  if (r.status === 401 || r.status === 403) {
-    clearToken();
-    tok = await gisSilentToken();
-    if (tok) r = await fetch(DRIVE_API + "/" + id + "?alt=media", { headers: { Authorization: "Bearer " + tok } });
-  }
+  if (r.status === 401 || r.status === 403) clearToken();
   if (!r.ok) throw new Error("img-" + r.status);
   const b = await r.blob();
   const u = URL.createObjectURL(b);
@@ -3109,8 +3099,9 @@ async function uploadWorkPhotos(L, fileList) {
   const oldLabel = btn ? btn.textContent : "";
   if (btn) { btn.disabled = true; }
   try {
-    let tok = await tokenOrSilent();
-    if (!tok) { showToast("Cần đăng nhập Google để thêm ảnh - bấm nút Đăng nhập ở đầu trang rồi thử lại."); return; }
+    let tok;
+    try { tok = await tokenOrSignIn(); } catch (e) { showToast("Cần đăng nhập Google để thêm ảnh."); return; }
+    if (!tok) { showToast("Cần đăng nhập Google để thêm ảnh."); return; }
     let folderId;
     try { folderId = await ensurePhotoFolder(tok); }
     catch (e) {
@@ -3229,8 +3220,9 @@ async function uploadPhotos(L, fileList) {
   const oldLabel = btn ? btn.textContent : "";
   if (btn) { btn.disabled = true; }
   try {
-    let tok = await tokenOrSilent();
-    if (!tok) { showToast("Cần đăng nhập Google để thêm ảnh - bấm nút Đăng nhập ở đầu trang rồi thử lại."); return; }
+    let tok;
+    try { tok = await tokenOrSignIn(); } catch (e) { showToast("Cần đăng nhập Google để thêm ảnh."); return; }
+    if (!tok) { showToast("Cần đăng nhập Google để thêm ảnh."); return; }
     let folderId;
     try { folderId = await ensurePhotoFolder(tok); }
     catch (e) {
@@ -3295,8 +3287,9 @@ async function uploadFiles(L, fileList) {
   const oldLabel = btn ? btn.textContent : "";
   if (btn) btn.disabled = true;
   try {
-    let tok = await tokenOrSilent();
-    if (!tok) { showToast("Cần đăng nhập Google để thêm file - bấm nút Đăng nhập ở đầu trang rồi thử lại."); return; }
+    let tok;
+    try { tok = await tokenOrSignIn(); } catch (e) { showToast("Cần đăng nhập Google để thêm file."); return; }
+    if (!tok) { showToast("Cần đăng nhập Google để thêm file."); return; }
     let folderId;
     try { folderId = await ensurePhotoFolder(tok); }
     catch (e) { clearToken(); tok = await signIn(); folderId = await ensurePhotoFolder(tok); }
@@ -3350,6 +3343,7 @@ async function deleteFile(L, idx) {
   const f = L.files[idx];
   if (!f) return;
   if (!confirm("Xoá file “" + f.n + "” khỏi bài? File cũng sẽ bị xoá khỏi Google Drive.")) return;
+  try { await tokenOrSignIn(); } catch (e) { showToast("Cần đăng nhập Google để xoá file."); return; }
   const old = L.files.slice();
   L.files.splice(idx, 1);
   try { await saveFiles(L); }
@@ -3386,11 +3380,7 @@ async function fetchFileBlob(id) {
   let tok = await tokenOrSilent();
   if (!tok) throw new Error("no-token");
   let r = await fetch(DRIVE_API + "/" + id + "?alt=media", { headers: { Authorization: "Bearer " + tok } });
-  if (r.status === 401 || r.status === 403) {
-    clearToken();
-    tok = await gisSilentToken();
-    if (tok) r = await fetch(DRIVE_API + "/" + id + "?alt=media", { headers: { Authorization: "Bearer " + tok } });
-  }
+  if (r.status === 401 || r.status === 403) clearToken();
   if (!r.ok) throw new Error("file-" + r.status);
   const blob = await r.blob();
   fileBlobCache[id] = blob;
@@ -4033,6 +4023,7 @@ function closeImg() {
 async function deleteCurrentImg() {
   if (!currentImg) return;
   if (!confirm("Xoá ảnh này khỏi bài? Ảnh cũng sẽ bị xoá khỏi Google Drive.")) return;
+  try { await tokenOrSignIn(); } catch (e) { showToast("Cần đăng nhập Google để xoá ảnh."); return; }
   const L = currentImg.lesson, id = currentImg.id;
   const isWork = currentImg.kind === "work";
   const key = isWork ? "workImages" : "images";
@@ -5236,46 +5227,18 @@ function signIn() {
   return signInPromise;
 }
 
-/* Lấy token mới thật sự NGẦM khi token cũ hết hạn.
-   prompt "none" = Google còn nhớ phiên + quyền đã cấp thì trả token, còn nếu Google
-   muốn xác minh thì nó TỪ CHỐI luôn chứ không tự bật màn hình xác minh. Nhờ vậy mở bài
-   xem ảnh không bao giờ bị nhảy cửa sổ Google; chỉ khi bạn chủ động bấm Cập nhật / lưu /
-   chấm bài mà xin ngầm không được, web mới mở đúng một cửa sổ đăng nhập.
-   Mọi lời gọi cùng lúc chờ chung một lần xin; xin ngầm hỏng thì nghỉ 2 phút mới thử lại. */
-const GIS_CLIENT_ID = "1053830682519-qghvj4nia8g2j49pb10vtuh567mk74bd.apps.googleusercontent.com";
-function gisSilentToken() {
-  if (silentTokenPromise) return silentTokenPromise;
-  if (Date.now() - silentTokenFailedAt < 2 * 60 * 1000) return Promise.resolve(null);
-  silentTokenPromise = new Promise(function (resolve) {
-    let done = false;
-    function finish(v) { if (!done) { done = true; resolve(v); } }
-    try {
-      if (!window.google || !google.accounts || !google.accounts.oauth2) { finish(null); return; }
-      const cfg = {
-        client_id: GIS_CLIENT_ID,
-        scope: "https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file",
-        prompt: "none",
-        callback: function (resp) {
-          if (resp && resp.access_token) { saveToken(resp.access_token, resp.expires_in); finish(resp.access_token); }
-          else finish(null);
-        },
-        error_callback: function () { finish(null); }
-      };
-      if (currentEmail) cfg.login_hint = currentEmail;
-      const client = google.accounts.oauth2.initTokenClient(cfg);
-      setTimeout(function () { finish(null); }, 7000);
-      client.requestAccessToken();
-    } catch (e) { finish(null); }
-  }).then(function (v) {
-    silentTokenPromise = null;
-    if (!v) silentTokenFailedAt = Date.now();
-    return v;
-  });
-  return silentTokenPromise;
-}
+/* KHÔNG dùng GIS token client để xin quyền ngầm nữa.
+   Dù đặt prompt "none", Google vẫn mở một cửa sổ popup; khi không cấp ngay, cửa sổ đó
+   treo trắng ở accounts.google.com/gsi/transform trên Chrome của chủ web (12/12/2026).
+   Vì vậy tokenOrSilent chỉ đọc quyền còn hạn đã lưu — mở bài/xem ảnh không bao giờ
+   tự nhảy cửa sổ. Thao tác chủ động nào cần quyền mới thì gọi tokenOrSignIn/signIn,
+   mở đúng một cửa sổ Google bình thường (signIn đã gộp mọi lời gọi cùng lúc). */
 async function tokenOrSilent() {
+  return getToken();
+}
+async function tokenOrSignIn() {
   let tok = getToken();
-  if (!tok) tok = await gisSilentToken();
+  if (!tok) tok = await signIn();
   return tok;
 }
 document.getElementById("btnAuth").addEventListener("click", async function () {
