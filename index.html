@@ -1667,6 +1667,11 @@
     .flash-grades{grid-template-columns:repeat(2,1fr)}
   }
 
+  .flash-editor{min-height:54px; padding:12px 13px; border:1.5px solid #DDD6FE; border-radius:0 0 14px 14px;
+    background:rgba(255,255,255,.96); font-size:16px; line-height:1.55}
+  .flash-form .ntoolbar{margin:0; border-radius:14px 14px 0 0; background:rgba(255,255,255,.82)}
+  .flash-text .katex{font-size:1.08em}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -1911,8 +1916,8 @@
       <div id="flashOptimizedBar"></div>
       <div id="flashStudy" class="flash-study"></div>
       <form id="quickMemoryForm" class="flash-form">
-        <input id="flashFront" type="text" placeholder="🙋 Mặt trước: hỏi gì để não phải nhớ?" autocomplete="off">
-        <input id="flashBack" type="text" placeholder="🎯 Mặt sau: đáp án ngắn gọn thôi nhé" autocomplete="off">
+        <div class="ntoolbar" data-for="flashFront"></div><div id="flashFront" class="notetext rich flash-editor" contenteditable="true" data-placeholder="🙋 Mặt trước: hỏi gì để não phải nhớ? LaTeX gõ $...$"></div>
+        <div class="ntoolbar" data-for="flashBack"></div><div id="flashBack" class="notetext rich flash-editor" contenteditable="true" data-placeholder="🎯 Mặt sau: đáp án ngắn gọn thôi nhé. LaTeX gõ $...$"></div>
         <button class="btn primary" id="quickMemorySave" type="submit">🃏 Thêm thẻ vào bộ nhớ</button>
       </form>
       <div id="quickMemoryList" class="quick-memory-list"></div>
@@ -5100,13 +5105,15 @@ function renderFlash() {
       '<div class="mp-sub" style="margin:0 0 8px">Còn <b>' + allDueFlashCount() + '</b> thẻ đến hạn · tổng ' + flashCards.length + ' thẻ' + (flashOptimized ? ' · ⚡ Optimized đang bật: phiên này 20 thẻ sắp quên nhất' : '') + '</div>' +
       '<div class="flash-card" onclick="flipFlash()">' +
         '<div><div class="flash-side">' + (flashFlipped ? "Mặt sau · đáp án" : "Mặt trước · cố nhớ đã") + '</div>' +
-        '<div class="flash-text">' + esc(flashFlipped ? c.back : c.front) + '</div>' +
+        "<div class='flash-text'>" + sanitizeNoteHtml(flashFlipped ? c.back : c.front) + '</div>' +
         '<div class="flash-hint">' + (flashFlipped ? "Chấm thật lòng ở dưới nhé" : "Bấm vào thẻ để lật xem đáp án") + '</div></div>' +
       '</div>' + (flashFlipped ? '<div class="flash-grades">' + grades + '</div>' : '');
   }
+  typesetEl(study);
   list.innerHTML = flashCards.slice(-6).reverse().map(function (c) {
-    return '<div class="quick-memory-item"><span>🃏</span><span><b>' + esc(c.front) + '</b> → ' + esc(c.back) + '</span></div>';
+    return '<div class="quick-memory-item"><span>🃏</span><span><b>' + sanitizeNoteHtml(c.front) + '</b> → ' + sanitizeNoteHtml(c.back) + '</span></div>';
   }).join("");
+  typesetEl(list);
 }
 function flipFlash() { flashFlipped = true; renderFlash(); }
 function toggleFlashOptimized() {
@@ -5142,8 +5149,8 @@ document.getElementById("quickMemoryForm").addEventListener("submit", async func
   ev.preventDefault();
   const frontEl = document.getElementById("flashFront");
   const backEl = document.getElementById("flashBack");
-  const front = frontEl.value.trim(), back = backEl.value.trim();
-  if (!front || !back) { (front ? backEl : frontEl).focus(); return; }
+  const front = sanitizeNoteHtml(frontEl.innerHTML), back = sanitizeNoteHtml(backEl.innerHTML);
+  if (!frontEl.textContent.trim() || !backEl.textContent.trim()) { (frontEl.textContent.trim() ? backEl : frontEl).focus(); return; }
   const btn = document.getElementById("quickMemorySave");
   btn.disabled = true; btn.textContent = "Đang thêm…";
   try {
@@ -5158,7 +5165,7 @@ document.getElementById("quickMemoryForm").addEventListener("submit", async func
     const newRow = cur.length ? Math.max.apply(null, cur.map(function (c) { return c.row; })) + 1 : 2;
     await writeNoteCells(tok, [{ range: FLASH_TAB + "!A" + newRow + ":H" + newRow,
       values: [[front, back, todaySerialVN(), "", "", "", 0, ""]] }]);
-    frontEl.value = ""; backEl.value = "";
+    frontEl.innerHTML = ""; backEl.innerHTML = "";
     showToast("Đã nhét vào bộ nhớ rồi 🃏");
     flashLoaded = false;
     await loadFlashCards(true);
