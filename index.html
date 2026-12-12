@@ -1342,6 +1342,32 @@
     body .row:hover{transform:none}
     body .row:hover .rowbar i::after{animation:none}
   }
+  /* Hover ô bài: mượt, nảy nhẹ, vui mắt */
+  body .row{transition:transform .34s cubic-bezier(.34,1.56,.64,1),
+    box-shadow .28s ease,border-color .22s ease; will-change:transform}
+  body .row:hover{transform:translateY(-6px) scale(1.018) rotate(-.25deg);
+    box-shadow:0 20px 42px rgba(15,23,42,.16)}
+  body .row .rownum{transition:transform .34s cubic-bezier(.34,1.8,.64,1)}
+  body .row:hover .rownum{transform:scale(1.22) rotate(-8deg)}
+  body .row .row-topic{display:block; transition:transform .3s cubic-bezier(.34,1.56,.64,1),color .2s ease}
+  body .row:hover .row-topic{transform:translateY(-1px) scale(1.015)}
+  body .row .recallbox{transition:transform .34s cubic-bezier(.34,1.8,.64,1)}
+  body .row:hover .recallbox{transform:scale(1.12) rotate(2deg)}
+  body .row .subj{transition:transform .3s cubic-bezier(.34,1.8,.64,1)}
+  body .row:hover .subj{transform:translateY(-1px) rotate(-2deg)}
+  body .row:hover .rowmissing{animation:missingWiggle .55s ease-in-out}
+  @keyframes missingWiggle{
+    0%,100%{transform:scale(1.12) rotate(0deg)}
+    25%{transform:scale(1.18) rotate(-10deg)}
+    55%{transform:scale(1.18) rotate(9deg)}
+    78%{transform:scale(1.14) rotate(-5deg)}
+  }
+  @media(prefers-reduced-motion:reduce){
+    body .row,body .row .rownum,body .row .row-topic,body .row .recallbox,body .row .subj{transition:none}
+    body .row:hover,body .row:hover .rownum,body .row:hover .row-topic,
+    body .row:hover .recallbox,body .row:hover .subj{transform:none}
+    body .row:hover .rowmissing{animation:none}
+  }
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
