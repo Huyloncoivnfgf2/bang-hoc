@@ -1687,7 +1687,7 @@
 
     <div id="quickMemoryPanel" class="missing-panel quick-memory-panel" style="display:none" role="dialog" aria-label="Flashcard nhớ lẻ">
       <h4>🧠 Flashcard nhớ lẻ <span style="float:right;cursor:pointer" onclick="document.getElementById('quickMemoryPanel').style.display='none'">✕</span></h4>
-      <div class="mp-sub">Mẩu kiến thức lẻ thành thẻ như Anki. FSRS riêng từng thẻ, não quên chỗ nào ôn đúng chỗ đó 😄</div>
+      <div class="mp-sub">Mẩu kiến thức lẻ thành thẻ như Anki. FSRS riêng từng thẻ, mục tiêu nhớ 95%. Não quên chỗ nào ôn đúng chỗ đó 😄</div>
       <div id="flashStudy" class="flash-study"></div>
       <form id="quickMemoryForm" class="flash-form">
         <input id="flashFront" type="text" placeholder="🙋 Mặt trước: hỏi gì để não phải nhớ?" autocomplete="off">
@@ -4951,11 +4951,16 @@ let flashCards = [];
 let flashLoaded = false;
 let flashCurrent = null;
 let flashFlipped = false;
+const FLASH_RETENTION = 0.95;
 function flashIntervalDays(rating, sVal) {
   if (rating <= 2) return 1;
   const fd = fsrsFactorDecay(FLASH_W);
-  const days = Math.round(sVal / fd.factor * (Math.pow(0.9, 1 / fd.decay) - 1));
+  const days = Math.round(sVal / fd.factor * (Math.pow(FLASH_RETENTION, 1 / fd.decay) - 1));
   return Math.max(1, Math.min(90, days || 1));
+}
+function flashRecall(c) {
+  if (c.s == null || c.last == null) return 0;
+  return fsrsRetrievability(FLASH_W, c.s, Math.max(0, todaySerialVN() - c.last));
 }
 async function fetchFlashCards(token) {
   const r = await fetch(SHEETS_API + encodeURIComponent(FLASH_TAB + "!A2:H500") + "?valueRenderOption=UNFORMATTED_VALUE",
@@ -4998,8 +5003,19 @@ async function loadFlashCards(force) {
 }
 function dueFlashCards() {
   const today = todaySerialVN();
-  return flashCards.filter(function (c) { return c.due == null || c.due <= today; })
-    .sort(function (a, b) { return (a.due || 0) - (b.due || 0); });
+  const due = flashCards.filter(function (c) { return c.due == null || c.due <= today; });
+  /* Optimized khi nhiều thẻ: thẻ sắp quên nhất lên trước, hoà thì trễ lâu hơn */
+  if (due.length > 20) {
+    due.sort(function (a, b) {
+      return (flashRecall(a) - flashRecall(b)) || ((a.due || 0) - (b.due || 0));
+    });
+    return due.slice(0, 20);
+  }
+  return due.sort(function (a, b) { return (a.due || 0) - (b.due || 0); });
+}
+function allDueFlashCount() {
+  const today = todaySerialVN();
+  return flashCards.filter(function (c) { return c.due == null || c.due <= today; }).length;
 }
 function renderFlash() {
   const study = document.getElementById("flashStudy");
@@ -5025,7 +5041,7 @@ function renderFlash() {
         '" onclick="gradeFlash(' + g.rating + ')">' + g.emoji + ' ' + g.label + '<small>' + days + ' ngày</small></button>';
     }).join("");
     study.innerHTML =
-      '<div class="mp-sub" style="margin:0 0 8px">Còn <b>' + due.length + '</b> thẻ đến hạn · tổng ' + flashCards.length + ' thẻ</div>' +
+      '<div class="mp-sub" style="margin:0 0 8px">Còn <b>' + allDueFlashCount() + '</b> thẻ đến hạn · tổng ' + flashCards.length + ' thẻ' + (allDueFlashCount() > 20 ? ' · ⚡ Optimized: phiên này 20 thẻ sắp quên nhất' : '') + '</div>' +
       '<div class="flash-card" onclick="flipFlash()">' +
         '<div><div class="flash-side">' + (flashFlipped ? "Mặt sau · đáp án" : "Mặt trước · cố nhớ đã") + '</div>' +
         '<div class="flash-text">' + esc(flashFlipped ? c.back : c.front) + '</div>' +
