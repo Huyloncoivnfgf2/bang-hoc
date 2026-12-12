@@ -1509,6 +1509,37 @@
   .d-hero .d-quick-meta span:nth-child(3){transform:rotate(-.6deg)}
   .d-hero .d-quick-meta span:nth-child(4){transform:rotate(1deg)}
 
+  /* Chi tiết bài phần dưới: gọn, sạch, hết cẩu */
+  #detailBody .d-sec{margin-top:14px}
+  #detailBody .d-sec h4{margin:0 0 7px; font-size:13.5px; font-weight:800; letter-spacing:.01em}
+  #detailBody .d-sec h4::before{width:7px; height:17px}
+  #detailBody .d-sec .dbody{padding:11px 14px; border-radius:14px; font-size:15px; line-height:1.6;
+    box-shadow:0 4px 14px rgba(15,23,42,.045)}
+  #detailBody .d-sec .dbody.is-empty{padding:9px 13px; font-size:13px}
+  #detailBody .d-media{margin-top:14px; padding:13px 14px; border-radius:17px;
+    border:1.5px solid color-mix(in srgb,var(--subj-bar,#5E6AD2) 34%,#fff);
+    background:linear-gradient(145deg,#fff,color-mix(in srgb,var(--subj-bg,#F1F2FC) 72%,#fff));
+    background-image:none; box-shadow:0 8px 22px rgba(15,23,42,.055)}
+  #detailBody .d-media h4{margin:0 0 8px}
+  #detailBody .mistakes-focus{background-image:none}
+  #detailBody #btnAddPhoto,#detailBody #btnAddWorkPhoto,#detailBody #btnAddFile{
+    min-height:48px; border:1.8px dashed color-mix(in srgb,var(--subj-bar,#5E6AD2) 58%,#fff);
+    border-radius:14px; background:rgba(255,255,255,.88); color:var(--subj-fg,#1A2332);
+    font-size:14.5px; font-weight:800; box-shadow:none;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease}
+  #detailBody #btnAddPhoto:hover,#detailBody #btnAddWorkPhoto:hover,#detailBody #btnAddFile:hover{
+    transform:translateY(-1px); background:#fff; border-color:var(--subj-bar,#5E6AD2)}
+  #detailBody #btnAddPhoto:active,#detailBody #btnAddWorkPhoto:active,#detailBody #btnAddFile:active{
+    transform:scale(.985)}
+  #detailBody .detail-actions{margin-top:16px; padding:8px; border-radius:18px;
+    background:rgba(255,255,255,.97); border:1px solid rgba(225,225,221,.98);
+    box-shadow:0 14px 34px rgba(15,23,42,.14)}
+  #detailBody .detail-actions .btn{min-height:50px; border-radius:13px; font-weight:800}
+  #detailBody .detail-actions #btnReviewed{background:linear-gradient(135deg,#5E6AD2,#7C5CFC);
+    box-shadow:0 10px 24px rgba(94,106,210,.32)}
+  #detailBody .d-disclosure{border-radius:15px; box-shadow:0 5px 16px rgba(15,23,42,.05)}
+  #detailBody .d-disclosure-toggle{padding:11px 14px; background:#F6F7FC}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -3659,7 +3690,7 @@ function renderPhotos(L) {
   const grid = document.getElementById("photoGrid");
   if (!grid) return;
   if (!L.images.length) {
-    grid.innerHTML = '<div style="font-size:14px;color:var(--muted);grid-column:1/-1">Chưa có ảnh nào. Chụp trang sách/vở của bài này đăng lên, đi học ở đâu mở web ra là xem lại được ngay.</div>';
+    grid.innerHTML = '<div style="font-size:14px;color:var(--muted);grid-column:1/-1">Chưa có ảnh tài liệu cho bài này.</div>';
     return;
   }
   grid.innerHTML = L.images.map(function (id, i) {
@@ -3973,7 +4004,7 @@ function renderFiles(L) {
   const box = document.getElementById("fileList");
   if (!box) return;
   if (!L.files.length) {
-    box.innerHTML = '<div style="font-size:14px;color:var(--muted)">Chưa có file nào. Đăng file PDF bài làm của bài này lên đây.</div>';
+    box.innerHTML = '<div style="font-size:14px;color:var(--muted)">Chưa có file PDF bài làm.</div>';
     return;
   }
   box.innerHTML = L.files.map(function (f, i) {
