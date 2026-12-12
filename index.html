@@ -1322,6 +1322,26 @@
     50%{transform:scale(1.10) rotate(-5deg); box-shadow:0 8px 20px rgba(220,38,38,.38),0 0 0 7px rgba(245,158,11,0)}
   }
   @media(prefers-reduced-motion:reduce){body .rowmissing{animation:none}}
+  /* Animation khi đưa chuột vào ô bài */
+  body .row{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  body .row:hover{transform:translateY(-4px) scale(1.012);
+    border-color:var(--subj-bar); box-shadow:0 16px 34px rgba(15,23,42,.14)}
+  body .row:active{transform:translateY(-1px) scale(.995)}
+  body .row .rownum{transition:transform .18s ease}
+  body .row:hover .rownum{transform:scale(1.14) rotate(-5deg)}
+  body .row .row-topic{transition:color .18s ease}
+  body .row:hover .row-topic{color:var(--subj-fg)}
+  body .rowbar i{position:relative; overflow:hidden}
+  body .rowbar i::after{content:""; position:absolute; inset:0;
+    background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.55) 50%,transparent 80%);
+    transform:translateX(-110%)}
+  body .row:hover .rowbar i::after{animation:recallShine .7s ease}
+  @keyframes recallShine{to{transform:translateX(110%)}}
+  @media(prefers-reduced-motion:reduce){
+    body .row, body .row .rownum{transition:none}
+    body .row:hover{transform:none}
+    body .row:hover .rowbar i::after{animation:none}
+  }
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1364,7 +1384,6 @@
       <span class="chipstat"><b class="n-orange" id="statToday">0</b> cần ôn hôm nay</span>
       <span class="chipstat"><b class="n-red" id="statOver">0</b> trễ hạn</span>
       <span class="chipstat" id="syncInfo" style="display:none"></span>
-      <button class="chipstat chipbtn" id="missingChip" type="button" onclick="toggleMissingPanel()">📎 <b id="missingCnt">0</b><span class="mp-lbl"> bài chưa có ảnh/file</span></button>
       <button class="chipstat chipbtn" id="backgroundChip" type="button" aria-haspopup="dialog" aria-expanded="false">🎨 Hình nền</button>
       <button class="chipstat chipbtn" id="installChip" type="button">📲 Cài app</button>
     </div>
@@ -2033,11 +2052,6 @@ function missingLessons() {
   });
 }
 function renderMissingChip() {
-  const chip = document.getElementById("missingChip");
-  if (!chip) return;
-  const total = missingLessons().length;
-  document.getElementById("missingCnt").textContent = total;
-  chip.querySelector(".mp-lbl").textContent = total ? " bài chưa có ảnh/file" : " Đủ ảnh/file ✓";
   if (missingPanelOpen) renderMissingPanel();
 }
 function syncMediaState() {
