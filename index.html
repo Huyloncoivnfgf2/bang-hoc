@@ -1851,6 +1851,15 @@
     .anki-editor{border-left:0; border-top:1px solid #3A3A3A; max-height:none}
   }
 
+  .flash-decks{display:grid; grid-template-columns:1fr 1fr}
+  .flash-deck-head{grid-column:1/-1; min-height:0; padding:5px 12px}
+  .flash-page button.flash-deck-row{min-height:0; height:32px; padding:3px 12px; font-size:13.5px; line-height:1.25}
+  .flash-page button.flash-deck-row:nth-child(odd){border-left:1px solid #EEEEEC}
+  @media(max-width:760px){
+    .flash-decks{grid-template-columns:1fr}
+    .flash-page button.flash-deck-row:nth-child(odd){border-left:0}
+  }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
