@@ -5314,12 +5314,45 @@ async function deleteFlash(row) {
   } catch (e) { alert("Chưa xoá được: " + (e.message || e)); }
 }
 
-function hasCloze(html) { return /\{\{.+?\}\}/.test(String(html || "")); }
+function clozeSegments(html) {
+  const src = String(html || "");
+  const out = [];
+  let i = 0;
+  while (i < src.length) {
+    const start = src.indexOf("{{", i);
+    if (start < 0) { out.push({ text: src.slice(i) }); break; }
+    if (start > i) out.push({ text: src.slice(i, start) });
+    let j = start + 2, depth = 2, end = -1;
+    while (j < src.length) {
+      if (src[j] === "{") depth++;
+      else if (src[j] === "}") {
+        depth--;
+        if (depth === 0) { end = j; break; }
+      }
+      j++;
+    }
+    if (end < 0) { out.push({ text: src.slice(start) }); break; }
+    let inner = src.slice(start + 2, end - 1);
+    inner = inner.replace(/^c\d+::/, "");
+    out.push({ cloze: inner });
+    i = end + 1;
+  }
+  return out;
+}
+function hasCloze(html) {
+  return clozeSegments(html).some(function (x) { return x.cloze != null; });
+}
 function clozeFrontHTML(html) {
-  return sanitizeNoteHtml(html).replace(/\{\{(?:c\d+::)?(.+?)\}\}/g, '<span class="cloze-blank">[...]</span>');
+  return clozeSegments(html).map(function (x) {
+    return x.cloze != null ? '<span class="cloze-blank">[...]</span>' : sanitizeNoteHtml(x.text);
+  }).join("");
 }
 function clozeBackHTML(html) {
-  return sanitizeNoteHtml(html).replace(/\{\{(?:c\d+::)?(.+?)\}\}/g, '<span class="cloze-answer">$1</span>');
+  return clozeSegments(html).map(function (x) {
+    return x.cloze != null
+      ? '<span class="cloze-answer">' + sanitizeNoteHtml(x.cloze) + '</span>'
+      : sanitizeNoteHtml(x.text);
+  }).join("");
 }
 function insertCloze() {
   const ed = document.getElementById("flashFront");
