@@ -1633,6 +1633,27 @@
   .quick-memory-item:hover{transform:translateX(3px)}
   @media(prefers-reduced-motion:reduce){.flash-card{animation:none}}
 
+  .flash-opt-bar{display:flex; align-items:center; gap:10px; margin-top:12px; padding:11px 12px;
+    border:1.5px solid #DDD6FE; border-radius:16px; background:linear-gradient(135deg,#FBFAFF,#FFF7ED)}
+  .flash-opt-bar .flash-opt-copy{flex:1; min-width:0; font-size:13px; line-height:1.45; color:#4B4566}
+  .flash-opt-toggle{flex:none; min-height:42px; padding:9px 13px; border-radius:999px; border:1.5px solid #C4B5FD;
+    background:#fff; color:#6D28D9; font:inherit; font-size:13px; font-weight:900; cursor:pointer;
+    transition:transform .16s ease,background .16s ease,color .16s ease}
+  .flash-opt-toggle.on{background:linear-gradient(135deg,#7C5CFC,#EC4899); border-color:transparent; color:#fff;
+    box-shadow:0 9px 22px rgba(124,92,252,.30)}
+  .flash-opt-toggle:active{transform:scale(.96)}
+  .flash-opt-notice{display:flex; align-items:center; gap:10px; margin-top:10px; padding:12px 13px;
+    border-radius:16px; color:#fff; background:linear-gradient(135deg,#7C5CFC,#EC4899 58%,#F59E0B);
+    box-shadow:0 14px 30px rgba(236,72,153,.28); animation:flashNoticeIn .38s cubic-bezier(.34,1.55,.64,1)}
+  .flash-opt-notice .flash-opt-bolt{font-size:24px; animation:flashBolt 1.1s ease-in-out infinite}
+  .flash-opt-notice b{display:block; font-size:14px}
+  .flash-opt-notice span{display:block; margin-top:1px; font-size:12.5px; opacity:.92; line-height:1.4}
+  .flash-opt-notice button{flex:none; min-height:40px; padding:8px 12px; border:0; border-radius:999px;
+    background:#fff; color:#7C3AED; font:inherit; font-size:13px; font-weight:900; cursor:pointer}
+  @keyframes flashNoticeIn{from{opacity:0; transform:translateY(-8px) scale(.97)}to{opacity:1; transform:none}}
+  @keyframes flashBolt{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.18) rotate(-8deg)}}
+  @media(prefers-reduced-motion:reduce){.flash-opt-notice,.flash-opt-notice .flash-opt-bolt{animation:none}}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -1688,6 +1709,7 @@
     <div id="quickMemoryPanel" class="missing-panel quick-memory-panel" style="display:none" role="dialog" aria-label="Flashcard nhớ lẻ">
       <h4>🧠 Flashcard nhớ lẻ <span style="float:right;cursor:pointer" onclick="document.getElementById('quickMemoryPanel').style.display='none'">✕</span></h4>
       <div class="mp-sub">Mẩu kiến thức lẻ thành thẻ như Anki. FSRS riêng từng thẻ, mục tiêu nhớ 95%. Não quên chỗ nào ôn đúng chỗ đó 😄</div>
+      <div id="flashOptimizedBar"></div>
       <div id="flashStudy" class="flash-study"></div>
       <form id="quickMemoryForm" class="flash-form">
         <input id="flashFront" type="text" placeholder="🙋 Mặt trước: hỏi gì để não phải nhớ?" autocomplete="off">
@@ -4951,6 +4973,7 @@ let flashCards = [];
 let flashLoaded = false;
 let flashCurrent = null;
 let flashFlipped = false;
+let flashOptimized = localStorage.getItem("sb-flash-optimized") === "1";
 const FLASH_RETENTION = 0.95;
 function flashIntervalDays(rating, sVal) {
   if (rating <= 2) return 1;
@@ -5004,8 +5027,8 @@ async function loadFlashCards(force) {
 function dueFlashCards() {
   const today = todaySerialVN();
   const due = flashCards.filter(function (c) { return c.due == null || c.due <= today; });
-  /* Optimized khi nhiều thẻ: thẻ sắp quên nhất lên trước, hoà thì trễ lâu hơn */
-  if (due.length > 20) {
+  /* Optimized do user tự bật: thẻ sắp quên nhất lên trước, hoà thì trễ lâu hơn */
+  if (flashOptimized) {
     due.sort(function (a, b) {
       return (flashRecall(a) - flashRecall(b)) || ((a.due || 0) - (b.due || 0));
     });
@@ -5021,6 +5044,18 @@ function renderFlash() {
   const study = document.getElementById("flashStudy");
   const list = document.getElementById("quickMemoryList");
   if (!study || !list) return;
+  const optBar = document.getElementById("flashOptimizedBar");
+  if (optBar) {
+    const dueCount = allDueFlashCount();
+    optBar.innerHTML =
+      '<div class="flash-opt-bar"><div class="flash-opt-copy"><b>⚡ Optimized</b><br>' +
+      (flashOptimized ? 'Đang bật: ưu tiên thẻ sắp quên nhất, mỗi phiên 20 thẻ.' : 'Tắt: ôn theo ngày đến hạn như thường.') +
+      '</div><button class="flash-opt-toggle' + (flashOptimized ? ' on' : '') + '" type="button" onclick="toggleFlashOptimized()">' +
+      (flashOptimized ? 'Đang bật' : 'Bật Optimized') + '</button></div>' +
+      (!flashOptimized && dueCount > 20
+        ? '<div class="flash-opt-notice"><div class="flash-opt-bolt">⚡</div><div style="flex:1;min-width:0"><b>Nhiều thẻ đến hạn rồi nè!</b><span>Có ' + dueCount + ' thẻ đang chờ. Bật Optimized để ôn 20 thẻ sắp quên nhất trước nhé.</span></div><button type="button" onclick="toggleFlashOptimized()">Bật ngay</button></div>'
+        : '');
+  }
   const due = dueFlashCards();
   if (!flashCurrent || !due.some(function (c) { return c.row === flashCurrent.row; })) {
     flashCurrent = due[0] || null;
@@ -5041,7 +5076,7 @@ function renderFlash() {
         '" onclick="gradeFlash(' + g.rating + ')">' + g.emoji + ' ' + g.label + '<small>' + days + ' ngày</small></button>';
     }).join("");
     study.innerHTML =
-      '<div class="mp-sub" style="margin:0 0 8px">Còn <b>' + allDueFlashCount() + '</b> thẻ đến hạn · tổng ' + flashCards.length + ' thẻ' + (allDueFlashCount() > 20 ? ' · ⚡ Optimized: phiên này 20 thẻ sắp quên nhất' : '') + '</div>' +
+      '<div class="mp-sub" style="margin:0 0 8px">Còn <b>' + allDueFlashCount() + '</b> thẻ đến hạn · tổng ' + flashCards.length + ' thẻ' + (flashOptimized ? ' · ⚡ Optimized đang bật: phiên này 20 thẻ sắp quên nhất' : '') + '</div>' +
       '<div class="flash-card" onclick="flipFlash()">' +
         '<div><div class="flash-side">' + (flashFlipped ? "Mặt sau · đáp án" : "Mặt trước · cố nhớ đã") + '</div>' +
         '<div class="flash-text">' + esc(flashFlipped ? c.back : c.front) + '</div>' +
@@ -5053,6 +5088,13 @@ function renderFlash() {
   }).join("");
 }
 function flipFlash() { flashFlipped = true; renderFlash(); }
+function toggleFlashOptimized() {
+  flashOptimized = !flashOptimized;
+  try { localStorage.setItem("sb-flash-optimized", flashOptimized ? "1" : "0"); } catch (e) {}
+  flashCurrent = null; flashFlipped = false;
+  showToast(flashOptimized ? "⚡ Optimized đã bật" : "Optimized đã tắt");
+  renderFlash();
+}
 async function gradeFlash(rating) {
   const c = flashCurrent;
   if (!c) return;
