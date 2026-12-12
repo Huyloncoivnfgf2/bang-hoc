@@ -1202,6 +1202,11 @@
   #addOverlay .add-notebook{--field-bg:#F8FAFC; --field-line:#E2E8F0; --field-accent:var(--subj-bar)}
   #addHeroMark{right:56px}
   @media(max-width:640px){#addHeroMark{right:44px}}
+  /* Thanh mức nhớ: một màu duy nhất theo % nhớ, không pha màu môn */
+  body .rowbar i{background:var(--recall-color) !important}
+  body .rowbar i::after{content:none}
+  .d-hero .d-quick-bar i{background:var(--recall-color) !important}
+  .d-hero .d-quick-bar i::after{content:none}
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
