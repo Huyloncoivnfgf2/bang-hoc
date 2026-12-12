@@ -1207,6 +1207,11 @@
   body .rowbar i::after{content:none}
   .d-hero .d-quick-bar i{background:var(--recall-color) !important}
   .d-hero .d-quick-bar i::after{content:none}
+  /* Panel Hình nền nằm ngoài header, nền đặc, luôn trên tab/toolbar */
+  .background-panel{z-index:80; width:min(400px,calc(100vw - 20px)); background:#fff;
+    border-color:#E2E8F0; box-shadow:0 24px 64px rgba(15,23,42,.24)}
+  .bg-drop{border-color:#C7D2FE; background:#EEF2FF}
+  .bg-actions #bgDone{background:#4F46E5; box-shadow:0 10px 24px rgba(79,70,229,.24)}
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1258,6 +1263,8 @@
     </div>
     <div class="webswitch"><span class="wslbl">Chuyển web:</span><a class="wsbtn" href="https://huyloncoivnfgf2.github.io/thuvien-bammay/">🎬 Bấm Máy</a></div>
     <div id="missingPanel" class="missing-panel" style="display:none"></div>
+  </header>
+
     <div id="backgroundPanel" class="background-panel" role="dialog" aria-label="Đổi hình nền giao diện">
       <div class="bg-head">
         <div>
@@ -1310,7 +1317,6 @@
       </div>
       <div class="bg-note">Ảnh bạn chọn chỉ lưu trên máy/trình duyệt này, không tải lên Google Sheet.</div>
     </div>
-  </header>
 
   <div id="notice" role="status"></div>
 
