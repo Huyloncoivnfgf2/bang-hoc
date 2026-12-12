@@ -1416,6 +1416,26 @@
     body .row-topic{font-size:12.5px}
     body .subj{font-size:10.5px; padding:2px 6px}
   }
+  /* Cuộn mượt: giảm blur/bóng/animation nặng, nhất là điện thoại */
+  body .row{will-change:auto}
+  body .rowmissing{animation:missingPulseLite 1.8s ease-in-out infinite}
+  @keyframes missingPulseLite{
+    0%,100%{transform:scale(1) rotate(0deg)}
+    50%{transform:scale(1.08) rotate(-4deg)}
+  }
+  @media(max-width:700px){
+    header.top,.tabbar,#pane-all .toolbar,.card,.note,body .row,.gside-item,
+    .detail-actions,.d-hero .d-quick,.d-status{
+      backdrop-filter:none !important; -webkit-backdrop-filter:none !important}
+    header.top{box-shadow:0 8px 24px rgba(15,23,42,.10)}
+    .card,body .row,.gside-item{box-shadow:0 3px 12px rgba(15,23,42,.07)}
+    body .row{content-visibility:auto; contain-intrinsic-size:auto 142px;
+      transition:transform .18s ease,border-color .15s ease}
+    body .row.fade-up{animation:none}
+    #pageBackgroundImage{will-change:auto; transform:translateZ(0)}
+    .photogrid .ph img{transition:none}
+    .photogrid .ph:hover img{transform:none}
+  }
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
