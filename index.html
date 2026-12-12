@@ -1864,6 +1864,50 @@
   .flash-form input[type="url"]{min-height:44px; padding:10px 12px; border:1px solid #D8D8D3; border-radius:10px; background:#fff; font:inherit}
   .flash-note::before{content:"GIẢI THÍCH"}
 
+  /* ThẻÔn trong Bảng học: dark theme khoa học */
+  .flash-page{max-width:1180px; background:#2b2b2b; color:#f2f2f2; border:1px solid #444; border-radius:12px;
+    box-shadow:0 8px 24px rgba(0,0,0,.18); font-family:Inter,"Segoe UI",system-ui,sans-serif}
+  .theon-top{display:flex; align-items:center; gap:18px}
+  .theon-top h3{font-size:20px; font-weight:750; color:#f2f2f2}
+  .theon-top input{flex:1; min-height:44px; padding:9px 13px; border:1px solid #4a4a4a; border-radius:10px;
+    background:#242424; color:#f2f2f2; font:inherit}
+  .theon-avatar{flex:none; width:44px; height:44px; border-radius:50%; display:grid; place-items:center;
+    background:#3d4a63; color:#fff; font-weight:750}
+  .flash-page .mp-sub{color:#9a9a9a; font-size:14px}
+  .flash-decks{display:block; background:#333; border:1px solid #444; border-radius:12px}
+  .flash-deck-head{background:#373737; color:#9a9a9a; padding:7px 14px}
+  .flash-page button.flash-deck-row{height:36px; min-height:44px; padding:5px 14px; background:#333; color:#f2f2f2;
+    border-top:1px solid #3d3d3d; border-left:0!important; font-size:16px}
+  .flash-page button.flash-deck-row:hover{background:#2d2d2d}
+  .flash-page button.flash-deck-row.active{background:#2d2d2d; box-shadow:inset 3px 0 0 #6aa9ff}
+  .flash-deck-new{color:#6aa9ff}.flash-deck-learn{color:#ff6b6b}.flash-deck-due{color:#3ddc84}
+  .flash-opt-bar{background:#333; border:1px solid #444; border-radius:12px}
+  .flash-opt-bar .flash-opt-copy{color:#9a9a9a}.flash-opt-bar .flash-opt-copy b{color:#f2f2f2}
+  .flash-opt-toggle{min-height:44px; background:#3a3a3a; border:1px solid #4a4a4a; color:#f2f2f2; border-radius:999px}
+  .flash-opt-toggle.on{background:#2f54d6; border-color:#2f54d6; color:#fff}
+  .flash-card{background:#333; border:1px solid #444; border-radius:12px; color:#f2f2f2; box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .flash-card .flash-side{color:#9a9a9a}.flash-card .flash-text{color:#f2f2f2; font-size:24px; font-weight:650}
+  .flash-card .flash-hint{color:#9a9a9a}
+  .flash-note{background:#373737; border:1px solid #8a6d1f; color:#f2f2f2}
+  .flash-grade{background:#3a3a3a; border:1px solid #4a4a4a; color:#f2f2f2; min-height:56px}
+  .flash-grade:nth-child(1){color:#ff6b6b}.flash-grade:nth-child(2){color:#ffb020}
+  .flash-grade:nth-child(3){color:#3ddc84}.flash-grade:nth-child(4){color:#6aa9ff}
+  .flash-form{background:#333; border:1px solid #444; border-radius:12px}
+  .flash-section-title{color:#f2f2f2; font-size:20px}
+  .flash-field-label{color:#9a9a9a; font-size:14px}
+  .flash-form .fchip{background:#3a3a3a!important; color:#f2f2f2!important; border:1px solid #4a4a4a; min-height:44px}
+  .flash-form .fchip.active{background:#2f54d6!important; border-color:#2f54d6; color:#fff!important}
+  .flash-editor{background:#373737; border:1px solid #555; color:#f2f2f2}
+  .flash-editor:focus{outline:2px solid #6aa9ff; outline-offset:-1px}
+  .flash-form input[type="url"]{background:#242424; border:1px solid #4a4a4a; color:#f2f2f2; min-height:44px}
+  .flash-form .btn{background:#3a3a3a; border:1px solid #4a4a4a; color:#f2f2f2; min-height:44px}
+  .flash-form .btn.primary{background:#2f54d6; border-color:#2f54d6; color:#fff; border-radius:999px}
+  .flash-manager{border-top:0}
+  @media(max-width:640px){
+    .theon-top{gap:10px}.theon-top input{min-width:0}
+    .flash-page button.flash-deck-row{font-size:15px}
+  }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -2103,8 +2147,8 @@
   <!-- ===== TAB FLASHCARD NHỚ LẺ ===== -->
   <section class="tabpane" id="pane-flash">
     <div class="card flash-page">
-      <h3>Nhớ lẻ</h3>
-      <div class="mp-sub">Flashcard FSRS riêng từng thẻ · mục tiêu nhớ 95%</div>
+      <div class="theon-top"><h3>ThẻÔn</h3><input id="theonSearch" type="search" placeholder="Tìm bộ thẻ, thẻ, nhãn…"><div class="theon-avatar">T</div></div>
+      <div class="mp-sub">Bộ thẻ · Flashcard FSRS riêng từng thẻ · mục tiêu nhớ 95%</div>
       <div id="flashDecks"></div>
       <div id="flashOptimizedBar"></div>
       <div id="flashStudy" class="flash-study"></div>
@@ -5605,6 +5649,12 @@ async function gradeFlash(rating) {
     await loadFlashCards(true);
   } catch (e) { alert("Chưa chấm được: " + (e.message || e)); }
 }
+document.getElementById("theonSearch").addEventListener("keydown", function (e) {
+  if (e.key !== "Enter") return;
+  flashManagerQuery = e.target.value;
+  renderFlashManager();
+  document.getElementById("flashManagerApp").scrollIntoView({ behavior: "smooth", block: "start" });
+});
 document.getElementById("quickMemoryForm").addEventListener("submit", async function (ev) {
   ev.preventDefault();
   const frontEl = document.getElementById("flashFront");
