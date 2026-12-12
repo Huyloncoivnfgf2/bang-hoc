@@ -1,5 +1,5 @@
-const CACHE = "bang-hoc-pwa-v1";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./assets/icon-192.png", "./assets/icon-512.png", "./assets/apple-touch-icon.png", "./assets/pomo-bg.jpg"];
+const CACHE = "bang-hoc-pwa-v2";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./assets/icon-192.png?v=2", "./assets/icon-512.png?v=2", "./assets/apple-touch-icon.png?v=2", "./assets/pomo-bg.jpg"];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
