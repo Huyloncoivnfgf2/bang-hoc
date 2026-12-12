@@ -1368,6 +1368,54 @@
     body .row:hover .recallbox,body .row:hover .subj{transform:none}
     body .row:hover .rowmissing{animation:none}
   }
+  /* Tối ưu điện thoại: chạm dễ, không tràn ngang, animation thay hover bằng active */
+  @media(max-width:700px){
+    html{-webkit-text-size-adjust:100%}
+    body{overflow-x:hidden}
+    .wrap{padding-left:10px; padding-right:10px}
+    header.top{padding:14px 12px 12px; border-radius:20px}
+    header.top .chips{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none;
+      -webkit-overflow-scrolling:touch; padding-bottom:2px}
+    header.top .chips::-webkit-scrollbar{display:none}
+    header.top .chipstat{flex:none; min-height:40px}
+    header.top .boardbtn{min-height:48px; font-size:15px}
+    .tabbar{top:calc(6px + env(safe-area-inset-top)); scroll-snap-type:x proximity}
+    .tabbtn{min-height:46px; scroll-snap-align:start}
+    body .gaccord .rows, body .gmain > .grouphead + .rows, body .grow2, body #allRows,
+    .t5rows{gap:7px}
+    body .row{min-height:132px; padding:34px 6px 9px; border-radius:16px;
+      -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+    body .row:hover{transform:none; box-shadow:0 6px 18px rgba(15,23,42,.08)}
+    body .row:active{transform:scale(.965) rotate(-.4deg);
+      box-shadow:0 12px 26px rgba(15,23,42,.16)}
+    body .row:active .rownum{transform:scale(1.18) rotate(-7deg)}
+    body .row:active .recallbox{transform:scale(1.10)}
+    body .rownum{width:29px; height:29px}
+    body .rowmissing{top:7px; left:7px; width:26px; height:26px; font-size:16px}
+    body .rowdel{top:7px; right:7px; width:26px; height:26px}
+    body .row-topic{font-size:13px; line-height:1.32}
+    body .recallbox .pct{font-size:15px}
+    #pane-all .toolbar{padding:10px; border-radius:18px}
+    #pane-all .filters{overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none;
+      -webkit-overflow-scrolling:touch; padding-bottom:2px}
+    #pane-all .filters::-webkit-scrollbar{display:none}
+    #pane-all .filters > *{flex:none}
+    .modal{max-height:calc(100dvh - 12px)}
+    #detailOverlay .modal{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+    .detail-actions{bottom:calc(6px + env(safe-area-inset-bottom))}
+    .detail-actions .btn{min-height:50px}
+    #addOverlay .modal{padding:18px 14px calc(18px + env(safe-area-inset-bottom))}
+    .add-hero{margin:-18px -14px 14px; padding:22px 18px 17px}
+    #addOverlay #fSubmit{bottom:calc(8px + env(safe-area-inset-bottom)); min-height:56px}
+    input,select,textarea,.notetext{font-size:16px !important}
+    .background-panel,.missing-panel{top:calc(8px + env(safe-area-inset-top)); right:8px;
+      width:calc(100vw - 16px); max-height:calc(100dvh - 16px)}
+  }
+  @media(max-width:380px){
+    body .row{min-height:124px; padding-left:4px; padding-right:4px}
+    body .row-topic{font-size:12.5px}
+    body .subj{font-size:10.5px; padding:2px 6px}
+  }
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
