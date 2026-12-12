@@ -1806,6 +1806,51 @@
   .flash-deck-row{padding:6px 12px; font-size:14px; line-height:1.35}
   .flash-deck-name{font-weight:600}
 
+  /* Duyệt thẻ kiểu Anki: lọc trái, bảng giữa, sửa phải */
+  .flash-page{max-width:1180px}
+  .flash-manager{margin-top:20px; padding-top:0; border-top:0}
+  .anki-browser{background:#242424; color:#EDEDED; border:1px solid #3A3A3A; border-radius:12px; overflow:hidden}
+  .anki-browser-top{display:flex; gap:8px; align-items:center; padding:9px 10px; background:#2B2B2B; border-bottom:1px solid #3A3A3A}
+  .anki-browser-top input{flex:1; min-width:0; height:36px; padding:7px 11px; border:1px solid #4A4A4A;
+    border-radius:8px; background:#1E1E1E; color:#F2F2F2; font:inherit; font-size:14px}
+  .anki-count{flex:none; color:#BDBDBD; font-size:13px}
+  .anki-browser-grid{display:grid; grid-template-columns:170px minmax(300px,1fr) minmax(320px,1.15fr); min-height:520px}
+  .anki-sidebar{padding:10px 8px; border-right:1px solid #3A3A3A; background:#282828; overflow-y:auto; max-height:680px}
+  .anki-side-title{margin:10px 8px 5px; color:#BDBDBD; font-size:12.5px; font-weight:700}
+  .anki-side-btn{display:flex; width:100%; gap:7px; align-items:center; padding:5px 8px; border:0; border-radius:6px;
+    background:transparent; color:#EDEDED; font:inherit; font-size:13.5px; text-align:left; cursor:pointer}
+  .anki-side-btn:hover{background:#363636}
+  .anki-side-btn.active{background:#3D4A63; color:#fff}
+  .anki-side-btn span:last-child{margin-left:auto; color:#AFAFAF; font-size:12px}
+  .anki-table-wrap{overflow:auto; max-height:680px; background:#242424}
+  .anki-table{width:100%; border-collapse:collapse; font-size:13.5px}
+  .anki-table th{position:sticky; top:0; z-index:1; padding:7px 9px; background:#303030; color:#D8D8D8;
+    border-bottom:1px solid #454545; text-align:left; font-weight:650; white-space:nowrap}
+  .anki-table td{padding:6px 9px; border-bottom:1px solid #333; color:#EDEDED; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; max-width:230px}
+  .anki-table tbody tr{cursor:pointer}
+  .anki-table tbody tr:hover{background:#2E2E2E}
+  .anki-table tbody tr.active{background:#3D4A63}
+  .anki-editor{border-left:1px solid #3A3A3A; background:#2B2B2B; padding:10px; overflow-y:auto; max-height:680px}
+  .anki-editor-empty{padding:28px 16px; color:#AFAFAF; text-align:center; font-size:14px}
+  .anki-field-label{display:flex; justify-content:space-between; margin:12px 2px 6px; color:#D8D8D8; font-size:14px; font-weight:650}
+  .anki-editor .flash-editor{min-height:92px; border:1px solid #4A4A4A; border-radius:0 0 9px 9px;
+    background:#333; color:#F5F5F5; font-size:17px; line-height:1.55}
+  .anki-editor .flash-editor:focus{outline:2px solid #5B8DEF; outline-offset:-1px}
+  .anki-editor input[type="text"],.anki-editor select{width:100%; min-height:40px; padding:8px 10px;
+    border:1px solid #4A4A4A; border-radius:8px; background:#333; color:#F5F5F5; font:inherit}
+  .anki-editor-actions{display:flex; gap:7px; flex-wrap:wrap; margin-top:14px}
+  .anki-editor-actions .btn{min-height:38px; border:1px solid #555; border-radius:8px; background:#3A3A3A; color:#F2F2F2; font-weight:650}
+  .anki-editor-actions .btn.primary{background:#5E6AD2; border-color:#5E6AD2; color:#fff}
+  @media(max-width:900px){
+    .anki-browser-grid{grid-template-columns:1fr}
+    .anki-sidebar{display:flex; gap:4px; overflow-x:auto; max-height:none; border-right:0; border-bottom:1px solid #3A3A3A}
+    .anki-side-title{display:none}
+    .anki-side-btn{width:auto; flex:none}
+    .anki-table-wrap{max-height:300px}
+    .anki-editor{border-left:0; border-top:1px solid #3A3A3A; max-height:none}
+  }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -5406,61 +5451,89 @@ function insertCloze() {
 }
 
 let flashEditRow = null;
+let flashManagerFilter = "all";
+let flashManagerQuery = "";
 function flashPlain(html) { return String(html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); }
+function setFlashManagerFilter(v) { flashManagerFilter = v; renderFlashManager(); }
 function renderFlashManager() {
-  const box = document.getElementById("flashBrowser");
-  const editor = document.getElementById("flashEditor");
-  if (!box || !editor) return;
-  const q = (document.getElementById("flashSearch").value || "").trim().toLowerCase();
-  const filter = document.getElementById("flashFilter").value;
+  const app = document.getElementById("flashManagerApp");
+  if (!app) return;
   const today = todaySerialVN();
+  const q = flashManagerQuery.trim().toLowerCase();
+  function matches(c, filter) {
+    if (filter === "due") return c.due == null || c.due <= today;
+    if (filter === "new") return !c.reps;
+    if (filter === "learning") return c.reps > 0 && c.due != null && c.due <= today;
+    if (filter === "flag") return !!c.flag;
+    if (filter.indexOf("deck:") === 0) return (c.subject || "") === filter.slice(5);
+    return true;
+  }
   const shown = flashCards.filter(function (c) {
-    if (filter === "due" && !(c.due == null || c.due <= today)) return false;
-    if (filter === "flag" && !c.flag) return false;
+    if (!matches(c, flashManagerFilter)) return false;
     if (!q) return true;
     return (flashPlain(c.front) + " " + flashPlain(c.back) + " " + (c.subject || "") + " " + (c.tag || ""))
       .toLowerCase().indexOf(q) >= 0;
   });
-  box.innerHTML = shown.length ? shown.map(function (c) {
-    return '<button class="flash-row' + (c.row === flashEditRow ? ' active' : '') + '" type="button" onclick="editFlash(' + c.row + ')">' +
-      '<span>' + (c.flag ? '🚩' : '🃏') + '</span>' +
-      '<span class="flash-row-main">' + esc(flashPlain(c.front)) + '</span>' +
-      (c.subject ? '<span class="subj" style="background:' + subjStyle(c.subject).bg + ';color:' + subjStyle(c.subject).fg + '">' + esc(c.subject) + '</span>' : '') +
-      (c.tag ? '<span class="flash-row-meta">#' + esc(c.tag) + '</span>' : '') +
-      '<span class="flash-row-meta">' + (c.due == null || c.due <= today ? 'Đến hạn' : 'Chờ') + '</span></button>';
-  }).join("") : '<div class="quick-memory-empty">Không thấy thẻ nào khớp.</div>';
+  const side = [
+    ["all", "Tất cả thẻ"], ["due", "Đến hạn"], ["new", "Mới"], ["learning", "Đang học"], ["flag", "Có cờ"]
+  ];
+  const decks = [{ v: "", label: "Chung" }].concat(SUBJECTS.map(function (x) { return { v: x, label: x }; }));
   const c = flashCards.find(function (x) { return x.row === flashEditRow; });
-  if (!c) { editor.innerHTML = ""; return; }
-  editor.innerHTML = '<div class="flash-editor-card">' +
-    '<b>✏️ Sửa thẻ</b>' +
-    '<label>1: Văn bản (mặt trước, ô trống dạng {{c1::chữ}})</label>' +
-    '<div class="ntoolbar" data-for="flashEditFront"></div>' +
-    '<div id="flashEditFront" class="notetext rich flash-editor" contenteditable="true">' + sanitizeNoteHtml(c.front) + '</div>' +
-    '<label>2: Lưu ý / mặt sau</label>' +
-    '<div class="ntoolbar" data-for="flashEditBack"></div>' +
-    '<div id="flashEditBack" class="notetext rich flash-editor" contenteditable="true">' + sanitizeNoteHtml(c.back) + '</div>' +
-    '<label>3: Môn</label><div class="chips" id="flashEditSubj"></div>' +
-    '<label>4: Tag</label><input id="flashEditTag" type="text" value="' + esc(c.tag || "") + '" placeholder="Ví dụ: este, khó, thi-thu">' +
-    '<div class="flash-editor-actions">' +
-      '<button class="btn primary" type="button" onclick="saveFlashEdit()">💾 Lưu thẻ</button>' +
-      '<button class="btn" type="button" onclick="toggleFlashFlag()">' + (c.flag ? '🚩 Bỏ cờ' : '🏳️ Gắn cờ') + '</button>' +
-      '<button class="btn" type="button" onclick="deleteFlash(' + c.row + ')">🗑 Xoá thẻ</button>' +
+  app.innerHTML = '<div class="anki-browser">' +
+    '<div class="anki-browser-top"><input id="flashSearch" type="search" placeholder="Tìm kiếm thẻ / nhãn…" value="' + esc(flashManagerQuery) + '" autocomplete="off">' +
+    '<span class="anki-count">' + shown.length + ' thẻ</span></div>' +
+    '<div class="anki-browser-grid">' +
+      '<aside class="anki-sidebar"><div class="anki-side-title">Tìm kiếm đã lưu</div>' +
+        side.map(function (x) {
+          const n = flashCards.filter(function (card) { return matches(card, x[0]); }).length;
+          return '<button class="anki-side-btn' + (flashManagerFilter === x[0] ? ' active' : '') + '" type="button" onclick="setFlashManagerFilter(\'' + x[0] + '\')"><span>' + x[1] + '</span><span>' + n + '</span></button>';
+        }).join("") +
+        '<div class="anki-side-title">Bộ thẻ</div>' +
+        decks.map(function (d) {
+          const key = "deck:" + d.v;
+          const n = flashCards.filter(function (card) { return matches(card, key); }).length;
+          return '<button class="anki-side-btn' + (flashManagerFilter === key ? ' active' : '') + '" type="button" onclick="setFlashManagerFilter(\'' + key + '\')"><span>' + d.label + '</span><span>' + n + '</span></button>';
+        }).join("") +
+      '</aside>' +
+      '<div class="anki-table-wrap"><table class="anki-table"><thead><tr><th>Trường sắp xếp</th><th>Kiểu thẻ</th><th>Bộ thẻ</th><th>Vị trí</th></tr></thead><tbody>' +
+        (shown.length ? shown.map(function (card) {
+          return '<tr class="' + (card.row === flashEditRow ? 'active' : '') + '" onclick="editFlash(' + card.row + ')">' +
+            '<td title="' + esc(flashPlain(card.front)) + '">' + (card.flag ? '🚩 ' : '') + esc(flashPlain(card.front)) + '</td>' +
+            '<td>' + (hasCloze(card.front) ? 'Điền chỗ trống' : 'Cơ bản') + '</td>' +
+            '<td>' + esc(card.subject || "Chung") + '</td><td>' + card.row + '</td></tr>';
+        }).join("") : '<tr><td colspan="4">Không thấy thẻ nào khớp.</td></tr>') +
+      '</tbody></table></div>' +
+      '<section class="anki-editor">' + (c ?
+        '<div class="ntoolbar" data-for="flashEditFront"></div>' +
+        '<div class="anki-field-label"><span>Văn bản</span><span>‹›</span></div>' +
+        '<div id="flashEditFront" class="notetext rich flash-editor" contenteditable="true">' + sanitizeNoteHtml(c.front) + '</div>' +
+        '<div class="anki-field-label"><span>Quay lại kép / Lưu ý</span><span>‹›</span></div>' +
+        '<div class="ntoolbar" data-for="flashEditBack"></div>' +
+        '<div id="flashEditBack" class="notetext rich flash-editor" contenteditable="true">' + sanitizeNoteHtml(c.back) + '</div>' +
+        '<div class="anki-field-label"><span>Bộ thẻ</span></div>' +
+        '<select id="flashEditSubject">' + decks.map(function (d) {
+          return '<option value="' + esc(d.v) + '"' + (d.v === (c.subject || "") ? ' selected' : '') + '>' + d.label + '</option>';
+        }).join("") + '</select>' +
+        '<div class="anki-field-label"><span>Nhãn</span></div>' +
+        '<input id="flashEditTag" type="text" value="' + esc(c.tag || "") + '" placeholder="Ví dụ: este, khó, thi-thu">' +
+        '<div class="anki-editor-actions">' +
+          '<button class="btn primary" type="button" onclick="saveFlashEdit()">Lưu</button>' +
+          '<button class="btn" type="button" onclick="toggleFlashFlag()">' + (c.flag ? 'Bỏ cờ' : 'Gắn cờ') + '</button>' +
+          '<button class="btn" type="button" onclick="deleteFlash(' + c.row + ')">Xoá thẻ</button>' +
+        '</div>'
+        : '<div class="anki-editor-empty">Chọn một thẻ ở bảng giữa để sửa.</div>') +
+      '</section>' +
     '</div></div>';
-  editor.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { b.innerHTML = flashToolbarHTML(); });
-  const subjBox = document.getElementById("flashEditSubj");
-  const opts = [{ v: "", label: "Chung" }].concat(SUBJECTS.map(function (x) { return { v: x, label: x }; }));
-  subjBox.innerHTML = opts.map(function (o) {
-    const st = subjStyle(o.v);
-    return '<button class="fchip' + (o.v === (c.subject || "") ? ' active' : '') + '" type="button" data-v="' + esc(o.v) +
-      '" style="background:' + st.bg + ';color:' + st.fg + '">' + o.label + '</button>';
-  }).join("");
-  subjBox.querySelectorAll(".fchip").forEach(function (ch) {
-    ch.addEventListener("click", function () {
-      subjBox.querySelectorAll(".fchip").forEach(function (x) { x.classList.remove("active"); });
-      ch.classList.add("active");
-    });
+  const search = document.getElementById("flashSearch");
+  search.addEventListener("input", function () {
+    flashManagerQuery = search.value;
+    const pos = search.selectionStart;
+    renderFlashManager();
+    const next = document.getElementById("flashSearch");
+    next.focus(); next.setSelectionRange(pos, pos);
   });
-  typesetEl(editor);
+  app.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { b.innerHTML = flashToolbarHTML(); });
+  typesetEl(app);
 }
 function editFlash(row) { flashEditRow = row; renderFlashManager(); }
 async function saveFlashEdit() {
@@ -5468,8 +5541,7 @@ async function saveFlashEdit() {
   if (!c) return;
   const front = sanitizeNoteHtml(document.getElementById("flashEditFront").innerHTML);
   const back = sanitizeNoteHtml(document.getElementById("flashEditBack").innerHTML);
-  const active = document.querySelector("#flashEditSubj .fchip.active");
-  const subject = active ? active.getAttribute("data-v") : "";
+  const subject = document.getElementById("flashEditSubject").value;
   const tag = document.getElementById("flashEditTag").value.trim();
   try {
     const tok = await notesToken();
@@ -5523,8 +5595,6 @@ async function gradeFlash(rating) {
     await loadFlashCards(true);
   } catch (e) { alert("Chưa chấm được: " + (e.message || e)); }
 }
-document.getElementById("flashSearch").addEventListener("input", renderFlashManager);
-document.getElementById("flashFilter").addEventListener("change", renderFlashManager);
 document.getElementById("quickMemoryForm").addEventListener("submit", async function (ev) {
   ev.preventDefault();
   const frontEl = document.getElementById("flashFront");
