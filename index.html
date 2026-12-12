@@ -1581,6 +1581,20 @@
     .note-entry,.todo-item,#detailBody .d-media,.photogrid .ph{transition:none}
   }
 
+  /* Nhớ lẻ: ghi nhanh thứ hay quên lặt vặt */
+  .quick-memory-panel{width:min(390px,calc(100vw - 24px))}
+  .quick-memory-form{display:flex; gap:8px; margin-top:12px}
+  .quick-memory-form input{flex:1; min-width:0; min-height:48px; padding:11px 13px;
+    border:1.5px solid #DDD6FE; border-radius:14px; background:#FBFAFF; font:inherit}
+  .quick-memory-form input:focus{outline:none; border-color:#7C5CFC; box-shadow:0 0 0 4px rgba(124,92,252,.16)}
+  .quick-memory-form .btn{min-height:48px; border-radius:14px; font-weight:800}
+  .quick-memory-list{display:grid; gap:7px; margin-top:12px}
+  .quick-memory-item{display:flex; gap:9px; align-items:flex-start; padding:10px 12px;
+    border:1px solid #EDE9FE; border-radius:13px; background:#FBFAFF; font-size:14px; line-height:1.45}
+  .quick-memory-item span:first-child{flex:none}
+  .quick-memory-empty{padding:10px 12px; border:1.5px dashed #DDD6FE; border-radius:13px;
+    color:var(--muted); font-size:13.5px; text-align:center}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -1622,6 +1636,7 @@
       <span class="chipstat"><b class="n-orange" id="statToday">0</b> cần ôn hôm nay</span>
       <span class="chipstat"><b class="n-red" id="statOver">0</b> trễ hạn</span>
       <span class="chipstat" id="syncInfo" style="display:none"></span>
+      <button class="chipstat chipbtn" id="quickMemoryChip" type="button">🧠 Nhớ lẻ</button>
       <button class="chipstat chipbtn" id="backgroundChip" type="button" aria-haspopup="dialog" aria-expanded="false">🎨 Hình nền</button>
       <button class="chipstat chipbtn" id="installChip" type="button">📲 Cài app</button>
     </div>
@@ -1631,6 +1646,16 @@
     </div>
     <div class="webswitch"><span class="wslbl">Chuyển web:</span><a class="wsbtn" href="https://huyloncoivnfgf2.github.io/thuvien-bammay/">🎬 Bấm Máy</a></div>
   </header>
+
+    <div id="quickMemoryPanel" class="missing-panel quick-memory-panel" style="display:none" role="dialog" aria-label="Nhớ lẻ">
+      <h4>🧠 Nhớ lẻ <span style="float:right;cursor:pointer" onclick="document.getElementById('quickMemoryPanel').style.display='none'">✕</span></h4>
+      <div class="mp-sub">Quăng nhanh mấy thứ hay quên lặt vặt vào đây, không cần tạo bài học.</div>
+      <form id="quickMemoryForm" class="quick-memory-form">
+        <input id="quickMemoryInput" type="text" placeholder="Ví dụ: mang máy tính, nộp tiền photo…" autocomplete="off">
+        <button class="btn primary" id="quickMemorySave" type="submit">Lưu</button>
+      </form>
+      <div id="quickMemoryList" class="quick-memory-list"></div>
+    </div>
 
     <div id="missingPanel" class="missing-panel" style="display:none"></div>
     <div id="installPanel" class="missing-panel" style="display:none" role="dialog" aria-label="Cài Bảng học thành app">
@@ -4877,6 +4902,55 @@ async function deleteNote(row) {
     loadNotes(true);
   } catch (e) { alert("Chưa xoá được: " + (e.message || e)); }
 }
+
+/* ===== Nhớ lẻ: ghi nhanh vào Ghi chú Chung ===== */
+function renderQuickMemory() {
+  const box = document.getElementById("quickMemoryList");
+  if (!box) return;
+  const items = notes.filter(function (n) {
+    return String(n.text || "").replace(/<[^>]+>/g, "").trim().indexOf("🧠") === 0;
+  }).slice(0, 6);
+  box.innerHTML = items.length ? items.map(function (n) {
+    const text = String(n.text || "").replace(/<[^>]+>/g, "").trim().replace(/^🧠\s*/, "");
+    return '<div class="quick-memory-item"><span>📌</span><span>' + esc(text) + '</span></div>';
+  }).join("") : '<div class="quick-memory-empty">Chưa có nhớ lẻ nào. Gõ một dòng rồi bấm Lưu nhé.</div>';
+}
+function toggleQuickMemory() {
+  const panel = document.getElementById("quickMemoryPanel");
+  const open = panel.style.display !== "block";
+  panel.style.display = open ? "block" : "none";
+  if (open) {
+    renderQuickMemory();
+    setTimeout(function () { document.getElementById("quickMemoryInput").focus(); }, 30);
+  }
+}
+document.getElementById("quickMemoryChip").addEventListener("click", toggleQuickMemory);
+document.getElementById("quickMemoryForm").addEventListener("submit", async function (ev) {
+  ev.preventDefault();
+  const input = document.getElementById("quickMemoryInput");
+  const text = input.value.trim();
+  if (!text) { input.focus(); return; }
+  const btn = document.getElementById("quickMemorySave");
+  btn.disabled = true; btn.textContent = "Đang lưu…";
+  try {
+    const tok = await notesToken();
+    if (!tok) throw new Error("Cần đăng nhập Google để lưu.");
+    const cur = await fetchNotes(tok);
+    const newRow = cur.length ? Math.max.apply(null, cur.map(function (n) { return n.row; })) + 1 : 2;
+    await writeNoteCells(tok, [{ range: NOTES_TAB + "!A" + newRow + ":C" + newRow,
+      values: [[nowStampVN(), "🧠 " + text, ""]] }]);
+    input.value = "";
+    showToast("Đã lưu nhớ lẻ 🧠");
+    await loadNotes(true);
+    renderQuickMemory();
+    input.focus();
+  } catch (e) {
+    alert("Chưa lưu được: " + (e.message || e));
+  } finally {
+    btn.disabled = false; btn.textContent = "Lưu";
+  }
+});
+
 document.getElementById("noteForm").addEventListener("submit", async function (ev) {
   ev.preventDefault();
   const errBox = document.getElementById("noteError");
