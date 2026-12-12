@@ -1292,6 +1292,23 @@
       radial-gradient(circle,rgba(217,119,6,.16) 1.4px,transparent 2px),
       linear-gradient(145deg,#FFF9E8,#FFEDC9);
     background-size:24px 24px,auto; background-position:calc(100% - 6px) 6px,0 0}
+  /* Xoay ngang trên điện thoại: ảnh chiếm toàn màn hình */
+  @media(max-width:700px){
+    #imgOverlay .modal.imgrotated{padding:0}
+    #imgOverlay .modal.imgrotated #imgTitle,
+    #imgOverlay .modal.imgrotated .imghint,
+    #imgOverlay .modal.imgrotated #imgDownload,
+    #imgOverlay .modal.imgrotated #imgDelete{display:none !important}
+    #imgOverlay .modal.imgrotated #imgFrameWrap{position:absolute; inset:0}
+    #imgOverlay .modal.imgrotated #imgZoomWrap{height:100dvh !important}
+    #imgOverlay .modal.imgrotated .imgdlrow{margin:0}
+    #imgOverlay .modal.imgrotated #imgRotate{position:fixed; right:14px;
+      bottom:calc(14px + env(safe-area-inset-bottom)); z-index:6; flex:none;
+      padding:11px 16px; border-radius:999px; background:rgba(15,23,42,.72)}
+    #imgOverlay .modal.imgrotated #imgClose{position:fixed; top:calc(12px + env(safe-area-inset-top));
+      right:14px; z-index:6; background:rgba(15,23,42,.72)}
+    #imgOverlay .modal.imgrotated .imgnav{display:none}
+  }
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -4429,7 +4446,7 @@ function openImg(L, idx, kind) {
       '<button class="imgnav prev" id="imgPrev" type="button" aria-label="Ảnh trước">‹</button>' +
       '<button class="imgnav next" id="imgNext" type="button" aria-label="Ảnh sau">›</button>' +
       '</div>' +
-      '<div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">' +
+      "<div class='imghint' style='display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap'>" +
       '<span style="color:rgba(255,255,255,.65);font-size:12.5px">Chụm 2 ngón để zoom · kéo để xem · bấm đúp để phóng/thu · bấm nền tối để đóng</span></div>';
     wireImgZoom();
     wrap.onclick = function (e) { if (e.target === wrap) closeImg(); };
@@ -4438,11 +4455,13 @@ function openImg(L, idx, kind) {
     function syncRotateBtn() {
       const rb = document.getElementById("imgRotate");
       if (rb) rb.textContent = imgRotated ? "⟳ Xoay dọc" : "⟳ Xoay ngang";
+      const modal = document.querySelector("#imgOverlay .modal");
+      if (modal) modal.classList.toggle("imgrotated", imgRotated);
     }
     function fitImgFrame() {
       if (!zim || !zwrap || !zim.naturalWidth) return;
-      const availW = imgRotated ? zwrap.clientHeight : zwrap.clientWidth;
-      const availH = imgRotated ? zwrap.clientWidth : zwrap.clientHeight;
+      const availW = imgRotated ? window.innerHeight : zwrap.clientWidth;
+      const availH = imgRotated ? window.innerWidth : zwrap.clientHeight;
       if (!availW || !availH) return;
       const sc = Math.min(availW / zim.naturalWidth, availH / zim.naturalHeight);
       zim.style.width = Math.round(zim.naturalWidth * sc) + "px";
