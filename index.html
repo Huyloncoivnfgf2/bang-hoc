@@ -1244,6 +1244,16 @@
   body .grouphead .gcount{color:#475569; font-weight:600}
   body .grouphead .chev{color:#475569; font-weight:700}
   .card.urgent .row-sub{justify-content:flex-start}
+  /* Trình xem ảnh điện thoại: nền đặc, điều khiển gọn, ảnh ngang tự xoay */
+  #imgOverlay{background:#05070D}
+  #imgOverlay .modal{padding-top:calc(12px + env(safe-area-inset-top))}
+  #imgOverlay #imgTitle{display:inline-block; max-width:calc(100% - 52px); padding:7px 12px;
+    border:1px solid rgba(255,255,255,.16); border-radius:999px; background:rgba(255,255,255,.09);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; vertical-align:top}
+  #imgOverlay .imgdlrow .btn{min-height:48px; border-radius:14px; font-weight:700;
+    background:rgba(255,255,255,.11); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px)}
+  #imgOverlay #imgRotate{color:#A5F3FC}
+  @media(min-width:701px){#imgOverlay #imgRotate{display:none}}
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1578,6 +1588,7 @@
     <h3 id="imgTitle" style="margin:0 36px 10px 0;font-size:16px">Ảnh tài liệu</h3>
     <div id="imgFrameWrap"></div>
     <div class="imgdlrow" style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn" id="imgRotate" type="button" style="flex:.72;justify-content:center">⟳ Xoay ngang</button>
       <a class="btn" id="imgDownload" href="#" target="_blank" rel="noopener" style="flex:1;justify-content:center;text-decoration:none">⬇️ Tải xuống</a>
       <button class="btn" id="imgDelete" type="button" style="flex:1;justify-content:center;color:#FCA5A5">🗑 Xoá ảnh này</button>
     </div>
@@ -4187,6 +4198,7 @@ function wirePdfZoom() {
 
 let currentImg = null;
 let imgFitFn = null;
+let imgRotated = false;
 let imgZoom = { s: 1, tx: 0, ty: 0, ts: 1, ttx: 0, tty: 0 };
 let imgZoomAnim = 0;
 const IMG_ZOOM_MAX = 6;
@@ -4194,7 +4206,7 @@ const IMG_CLICK_ZOOM = 2.3;
 function applyImgZoom() {
   const img = document.getElementById("imgZoomImg");
   if (!img) return;
-  img.style.transform = "translate(" + imgZoom.tx + "px," + imgZoom.ty + "px) scale(" + imgZoom.s + ")";
+  img.style.transform = "translate(" + imgZoom.tx + "px," + imgZoom.ty + "px) rotate(" + (imgRotated ? 90 : 0) + "deg) scale(" + imgZoom.s + ")";
   const wrap = document.getElementById("imgZoomWrap");
   if (wrap) wrap.style.cursor = imgZoom.ts > 1.01 ? "grab" : "zoom-in";
   const modal = document.querySelector("#imgOverlay .modal");
@@ -4202,8 +4214,10 @@ function applyImgZoom() {
 }
 function clampOne(sv, txv, tyv, wrap, img) {
   if (sv <= 1) return [1, 0, 0];
-  const ox = Math.max(0, (img.clientWidth * sv - wrap.clientWidth) / 2);
-  const oy = Math.max(0, (img.clientHeight * sv - wrap.clientHeight) / 2);
+  const iw = imgRotated ? img.clientHeight : img.clientWidth;
+  const ih = imgRotated ? img.clientWidth : img.clientHeight;
+  const ox = Math.max(0, (iw * sv - wrap.clientWidth) / 2);
+  const oy = Math.max(0, (ih * sv - wrap.clientHeight) / 2);
   return [sv, Math.min(ox, Math.max(-ox, txv)), Math.min(oy, Math.max(-oy, tyv))];
 }
 function clampImgZoom() {
@@ -4376,24 +4390,43 @@ function openImg(L, idx, kind) {
       '<button class="imgnav next" id="imgNext" type="button" aria-label="Ảnh sau">›</button>' +
       '</div>' +
       '<div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">' +
-      '<span style="color:rgba(255,255,255,.65);font-size:12.5px">Bấm vào ảnh để phóng to / thu nhỏ · vuốt ngang hoặc phím ← → để chuyển ảnh · kéo để xem · chụm 2 ngón hoặc lăn chuột để zoom · bấm nền tối để đóng</span></div>';
+      '<span style="color:rgba(255,255,255,.65);font-size:12.5px">Chụm 2 ngón để zoom · kéo để xem · bấm đúp để phóng/thu · bấm nền tối để đóng</span></div>';
     wireImgZoom();
     wrap.onclick = function (e) { if (e.target === wrap) closeImg(); };
     const zim = document.getElementById("imgZoomImg");
     const zwrap = document.getElementById("imgZoomWrap");
+    function syncRotateBtn() {
+      const rb = document.getElementById("imgRotate");
+      if (rb) rb.textContent = imgRotated ? "⟳ Xoay dọc" : "⟳ Xoay ngang";
+    }
     function fitImgFrame() {
       if (!zim || !zwrap || !zim.naturalWidth) return;
-      const availW = zwrap.clientWidth, availH = zwrap.clientHeight;
+      const availW = imgRotated ? zwrap.clientHeight : zwrap.clientWidth;
+      const availH = imgRotated ? zwrap.clientWidth : zwrap.clientHeight;
       if (!availW || !availH) return;
       const sc = Math.min(availW / zim.naturalWidth, availH / zim.naturalHeight);
       zim.style.width = Math.round(zim.naturalWidth * sc) + "px";
       zim.style.height = Math.round(zim.naturalHeight * sc) + "px";
+      syncRotateBtn();
+      applyImgZoom();
     }
+    function maybeAutoRotate() {
+      if (!zim || !zim.naturalWidth) return;
+      const phonePortrait = window.matchMedia("(max-width: 700px) and (orientation: portrait)").matches;
+      imgRotated = phonePortrait && (zim.naturalWidth / zim.naturalHeight >= 1.25);
+      fitImgFrame();
+    }
+    const rotateBtn = document.getElementById("imgRotate");
+    if (rotateBtn) rotateBtn.onclick = function () {
+      imgRotated = !imgRotated;
+      imgZoom = { s: 1, tx: 0, ty: 0, ts: 1, ttx: 0, tty: 0 };
+      fitImgFrame();
+    };
     imgFitFn = fitImgFrame;
-    fitImgFrame();
+    maybeAutoRotate();
     if (zim) {
-      zim.addEventListener("load", fitImgFrame);
-      if (zim.decode) zim.decode().then(fitImgFrame).catch(function () {});
+      zim.addEventListener("load", maybeAutoRotate);
+      if (zim.decode) zim.decode().then(maybeAutoRotate).catch(function () {});
       requestAnimationFrame(fitImgFrame);
       setTimeout(fitImgFrame, 120);
     }
@@ -4412,6 +4445,7 @@ function closeImg() {
   document.getElementById("imgFrameWrap").innerHTML = "";
   currentImg = null;
   imgFitFn = null;
+  imgRotated = false;
 }
 async function deleteCurrentImg() {
   if (!currentImg) return;
