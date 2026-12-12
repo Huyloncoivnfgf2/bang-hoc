@@ -1254,6 +1254,22 @@
     background:rgba(255,255,255,.11); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px)}
   #imgOverlay #imgRotate{color:#A5F3FC}
   @media(min-width:701px){#imgOverlay #imgRotate{display:none}}
+  /* Form Sửa trong chi tiết: gọn, rõ môn, máy tính hai cột */
+  #editBox{background:#fff; border:1px solid #E2E8F0; border-radius:18px; padding:16px;
+    box-shadow:0 12px 32px rgba(15,23,42,.08)}
+  #editForm{display:grid; grid-template-columns:1fr; gap:12px}
+  #editForm label, #editForm .flabel{margin:0}
+  #editForm input, #editForm select{min-height:46px; border-radius:12px}
+  #editForm #eSubject{background:linear-gradient(135deg,#fff,var(--subj-bg)); color:var(--subj-fg);
+    border-color:var(--subj-bar); font-weight:850}
+  #editForm .notetext{min-height:92px; border-radius:12px}
+  #editForm .ntoolbar{border-radius:12px 12px 0 0}
+  #editForm .ntoolbar + .notetext{border-radius:0 0 12px 12px}
+  @media(min-width:760px){
+    #editForm{grid-template-columns:1fr 1fr}
+    #editForm > label:first-child, #editForm > .flabel, #editForm > .formerr,
+    #editForm > div:last-child{grid-column:1/-1}
+  }
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2848,7 +2864,7 @@ function openDetail(row) {
     '</div>' +
     '<div id="editBox" style="display:none;margin-top:14px"><form class="addform" id="editForm">' +
       '<label>' + (board === "ex" ? "Chủ đề (không bắt buộc)" : "Chủ đề *") + '<input id="eTopic" type="text"' + (board === "ex" ? "" : " required") + '></label>' +
-      '<label>Môn<select id="eSubject">' + (SUBJECTS.indexOf(L.subject) >= 0 ? SUBJECTS : SUBJECTS.concat([L.subject])).map(function (x) { return '<option' + (x === L.subject ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join("") + '</select></label>' +
+      '<label>Môn<select id="eSubject">' + (SUBJECTS.indexOf(L.subject) >= 0 ? SUBJECTS : SUBJECTS.concat([L.subject])).map(function (x) { return '<option value="' + esc(x) + '"' + (x === L.subject ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join("") + '</select></label>' +
       '<label>Ngày học<span style="display:flex;gap:8px"><input id="eDate" type="text" inputmode="numeric" placeholder="25/11/2026" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="eDateCal" type="button" aria-label="Chọn ngày">📅</button></span></label>' +
       '<div class="flabel"><span style="display:flex;align-items:center;gap:6px">' + (board === "ex" ? "Đề bài" : "Nơi viết / Câu hỏi gợi nhớ") + '<button class="btn small" id="eMathBtn" type="button" title="Chèn công thức $...$" style="margin-left:auto;padding:3px 10px;font-size:12.5px">∑ Math</button></span><div id="eNotebook" class="notetext rich" contenteditable="true"></div></div>' +
       '<div class="flabel">Ghi chú lỗi sai<div class="ntoolbar" data-for="eMistakes">' + noteToolbarHTML() + '</div><div id="eMistakes" class="notetext rich" contenteditable="true"></div></div>' +
@@ -2881,6 +2897,8 @@ function openDetail(row) {
       if (box) box.classList.toggle("open", open);
     });
   });
+  const eSubjectEl = document.getElementById("eSubject");
+  if (eSubjectEl) eSubjectEl.value = L.subject;
   renderPhotos(L);
   detailLesson = L;
   const ps = document.getElementById("photoSec");
