@@ -1010,6 +1010,83 @@
     .d-hero .d-quick{padding:13px}
     .d-hero .d-recall{font-size:30px; padding:7px 10px}
   }
+  /* ===== UI v6 (12/12/2026): form Thêm bài/câu sai màu theo môn ===== */
+  #addOverlay .modal{--subj-bg:#CCE0FA; --subj-fg:#0D1A40; --subj-bar:#4A7FD4;
+    max-width:790px; padding:24px; background:linear-gradient(180deg,#fff,#FBFAFF 38%,#fff)}
+  #addOverlay .xbtn{z-index:4; background:rgba(255,255,255,.9); border-color:rgba(31,31,30,.10);
+    box-shadow:0 8px 22px rgba(31,31,30,.14); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px)}
+  .add-hero{position:relative; overflow:hidden; isolation:isolate; margin:-24px -24px 18px; padding:26px 28px 21px;
+    border-radius:22px 22px 26px 26px;
+    background:
+      radial-gradient(circle at 90% -24%,rgba(255,255,255,.96),transparent 35%),
+      radial-gradient(circle at 76% 122%,var(--subj-bg),transparent 48%),
+      linear-gradient(128deg,color-mix(in srgb,var(--subj-bar) 36%,#fff),var(--subj-bg) 48%,#FFF1D6);
+    box-shadow:inset 0 -1px 0 rgba(31,31,30,.06),0 16px 38px rgba(31,31,30,.09)}
+  .add-hero::before{content:""; position:absolute; inset:0 0 auto; height:7px; z-index:2;
+    background:linear-gradient(90deg,var(--subj-bar),#7C5CFC,#EC4899,#F59E0B,#22C55E)}
+  .add-hero::after{content:""; position:absolute; width:220px; height:220px; right:-88px; top:-116px; z-index:-1;
+    border:34px solid rgba(255,255,255,.42); border-radius:50%}
+  #addHeroMark{position:absolute; right:20px; top:34px; z-index:-1; transform:rotate(-7deg);
+    font-size:62px; line-height:1; font-weight:900; letter-spacing:-.06em; color:rgba(255,255,255,.30);
+    -webkit-text-stroke:1.5px var(--subj-bar); opacity:.20; pointer-events:none; user-select:none}
+  .add-kicker{display:inline-flex; align-items:center; gap:7px; padding:5px 10px; border-radius:999px;
+    background:var(--subj-fg); color:#fff; font-size:11px; font-weight:850; letter-spacing:.09em; text-transform:uppercase;
+    box-shadow:0 8px 20px rgba(31,31,30,.18)}
+  #addOverlay .add-hero h3{margin:13px 48px 7px 0 !important; font-size:28px !important; line-height:1.2;
+    font-weight:850; letter-spacing:-.03em; color:var(--subj-fg)}
+  #addOverlay .add-sub{margin:0; color:#4B4944; font-size:14px; line-height:1.55; font-weight:550}
+  #addOverlay .add-sub b{color:var(--subj-fg)}
+  #addOverlay #addForm{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; margin-top:0}
+  #addOverlay .add-field,#addOverlay .add-zone{--field-bg:#F8FAFC; --field-line:#E2E8F0; --field-accent:#64748B;
+    min-width:0; padding:14px; border:1px solid var(--field-line); border-radius:18px;
+    background:linear-gradient(145deg,var(--field-bg),rgba(255,255,255,.96) 72%);
+    box-shadow:0 10px 26px rgba(31,31,30,.045),inset 4px 0 0 var(--field-accent)}
+  #addOverlay .add-topic{grid-column:1/-1; --field-bg:#EAF2FF; --field-line:#BFDBFE; --field-accent:#4F7DF9}
+  #addOverlay .add-subject{--field-bg:var(--subj-bg); --field-line:color-mix(in srgb,var(--subj-bar) 38%,#fff); --field-accent:var(--subj-bar)}
+  #addOverlay .add-grade{--field-bg:#F1EAFE; --field-line:#DDD6FE; --field-accent:#7C5CFC}
+  #addOverlay .add-date{--field-bg:#FFF4D6; --field-line:#FDE68A; --field-accent:#F59E0B}
+  #addOverlay .add-notebook{--field-bg:var(--subj-bg); --field-line:color-mix(in srgb,var(--subj-bar) 34%,#fff); --field-accent:var(--subj-bar)}
+  #addOverlay .add-photo{--field-bg:#FCE7F3; --field-line:#FBCFE8; --field-accent:#EC4899}
+  #addOverlay .add-work{--field-bg:#DCFCE7; --field-line:#BBF7D0; --field-accent:#22C55E}
+  #addOverlay .add-file{grid-column:1/-1; --field-bg:#E0F2FE; --field-line:#BAE6FD; --field-accent:#0EA5E9}
+  #addOverlay .add-mistakes{--field-bg:#FFF7D6; --field-line:#FDE68A; --field-accent:#D97706}
+  #addOverlay .add-answer{--field-bg:#EAF8EE; --field-line:#BBF7D0; --field-accent:#16A34A}
+  #addOverlay #addForm label,#addOverlay #addForm .flabel{gap:8px; color:var(--ink); font-size:13.5px; font-weight:780}
+  #addOverlay #addForm input,#addOverlay #addForm select,#addOverlay #addForm .notetext{
+    min-height:48px; padding:11px 13px; border:1.5px solid rgba(31,31,30,.10); border-radius:14px;
+    background:rgba(255,255,255,.94); box-shadow:inset 0 1px 2px rgba(31,31,30,.035)}
+  #addOverlay #addForm input:focus,#addOverlay #addForm select:focus,#addOverlay #addForm .notetext:focus{
+    border-color:var(--subj-bar); box-shadow:0 0 0 4px color-mix(in srgb,var(--subj-bar) 18%,transparent)}
+  #addOverlay #fSubject{background:linear-gradient(135deg,#fff,var(--subj-bg)); color:var(--subj-fg); font-weight:850}
+  #addOverlay #fGrade{background:linear-gradient(135deg,#fff,#EDE9FE); color:#4C1D95; font-weight:750}
+  #addOverlay #fDateCal{flex:none; min-width:52px; justify-content:center; border-radius:14px;
+    background:linear-gradient(135deg,#FFF7D6,#FFEDD5); border-color:#FDE68A}
+  #addOverlay #fMathBtn{border-radius:999px; background:var(--subj-fg); border-color:transparent; color:#fff; font-weight:800}
+  #addOverlay .ntoolbar{border-radius:13px; background:rgba(255,255,255,.72); border:1px solid rgba(31,31,30,.07); padding:6px}
+  #addOverlay .add-zone>span:first-child{color:var(--ink) !important; font-size:13.5px !important; font-weight:780 !important}
+  #addOverlay #fPhotoDrop,#addOverlay #fWorkDrop,#addOverlay #fFileDrop{
+    border:2px dashed var(--field-accent) !important; border-radius:17px !important; padding:20px 14px !important;
+    background:linear-gradient(145deg,rgba(255,255,255,.92),var(--field-bg)) !important;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)}
+  #addOverlay #fPhotoDrop>span:first-child,#addOverlay #fWorkDrop>span:first-child,#addOverlay #fFileDrop>span:first-child{
+    width:56px; height:56px; display:grid; place-items:center; border-radius:19px; background:#fff;
+    box-shadow:0 12px 26px rgba(31,31,30,.12),inset 0 0 0 1px rgba(31,31,30,.05); transform:rotate(-3deg)}
+  #addOverlay #fPhotoThumbs img,#addOverlay #fWorkThumbs img{border-radius:13px; box-shadow:0 8px 20px rgba(31,31,30,.12)}
+  #addOverlay .formerr,#addOverlay #fSubmit,#addOverlay #fPreviewBtn,#addOverlay #fPreview{grid-column:1/-1}
+  #addOverlay #fSubmit{position:sticky; bottom:8px; z-index:3; min-height:54px; border-radius:16px; font-size:15.5px; font-weight:850;
+    background:linear-gradient(135deg,var(--subj-bar),#7C5CFC 62%,#EC4899);
+    box-shadow:0 16px 34px rgba(124,92,252,.30)}
+  #addOverlay #fPreviewBtn{min-height:46px; border-radius:15px; background:linear-gradient(135deg,#FCE7F3,#EDE9FE);
+    border-color:#FBCFE8; color:#831843; font-weight:780}
+  #addOverlay #fPreview{border-radius:17px; background:linear-gradient(145deg,#FFF7D6,#EAF8EE)}
+  @media(max-width:640px){
+    #addOverlay .modal{padding:20px 16px 16px}
+    .add-hero{margin:-20px -16px 15px; padding:23px 16px 18px}
+    #addHeroMark{right:8px; top:42px; font-size:47px}
+    #addOverlay .add-hero h3{font-size:24px !important}
+    #addOverlay #addForm{grid-template-columns:1fr; gap:11px}
+    #addOverlay .add-field,#addOverlay .add-zone{padding:13px}
+  }
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1373,30 +1450,33 @@
 <div class="overlay" id="addOverlay">
   <div class="modal modalwrap" role="dialog" aria-modal="true">
     <button class="xbtn" id="addClose" type="button" aria-label="Đóng">✕</button>
-    <h3 id="addTitle" style="margin:0 30px 2px 0; font-size:18px">Thêm bài mới</h3>
-    <p style="margin:0; color:var(--muted); font-size:13.5px">Bài sẽ được ghi vào tab <b id="fTabName">Bảng ôn tập</b> trong Google Sheet.</p>
+    <div class="add-hero"><span id="addHeroMark" aria-hidden="true">TOÁN</span>
+      <span class="add-kicker" id="addKicker">📚 Bảng học · Bài mới</span>
+      <h3 id="addTitle">Thêm bài mới</h3>
+      <p class="add-sub">Bài sẽ được ghi vào tab <b id="fTabName">Bảng ôn tập</b> trong Google Sheet.</p>
+    </div>
     <form class="addform" id="addForm">
-      <label><span id="fTopicLabelText">Chủ đề *</span>
+      <label class="add-field add-topic"><span id="fTopicLabelText">Chủ đề *</span>
         <input id="fTopic" type="text" required placeholder="Tên bài học">
       </label>
-      <label>Môn
+      <label class="add-field add-subject">Môn
         <select id="fSubject">
           <option>TOÁN</option><option>LÝ</option><option>HÓA</option><option>SỬ</option><option>VĂN</option>
         </select>
       </label>
-      <label>Mức độ nhớ
+      <label class="add-field add-grade">Mức độ nhớ
         <select id="fGrade">
           <option selected>Mới học</option><option>Rất khó</option><option>Khó</option><option>Bình thường</option><option>Dễ</option>
         </select>
         <span style="display:block; font-weight:400; color:var(--muted); font-size:12.5px; margin-top:3px">Vừa học xong thì để “Mới học” như trong Sheet.</span>
       </label>
-      <label>Ngày học
+      <label class="add-field add-date">Ngày học
         <span style="display:flex;gap:8px"><input id="fDate" type="text" inputmode="numeric" placeholder="25/11/2026" autocomplete="off" required style="flex:1;min-width:0"><button class="btn" id="fDateCal" type="button" aria-label="Chọn ngày">📅</button></span>
       </label>
-      <div class="flabel" id="fNotebookLabel"><span style="display:flex;align-items:center;gap:6px"><span id="fNotebookLabelText">Nơi viết</span><button class="btn small" id="fMathBtn" type="button" title="Chèn công thức $...$" style="margin-left:auto;padding:3px 10px;font-size:12.5px">∑ Math</button></span>
+      <div class="flabel add-field add-notebook" id="fNotebookLabel"><span style="display:flex;align-items:center;gap:6px"><span id="fNotebookLabelText">Nơi viết</span><button class="btn small" id="fMathBtn" type="button" title="Chèn công thức $...$" style="margin-left:auto;padding:3px 10px;font-size:12.5px">∑ Math</button></span>
         <div id="fNotebook" class="notetext rich" contenteditable="true" data-placeholder="Vở, giấy, máy… (không bắt buộc)"></div>
       </div>
-      <div id="fPhotoZone" style="display:none;flex-direction:column;gap:5px">
+      <div class="add-zone add-photo" id="fPhotoZone" style="display:none;flex-direction:column;gap:5px">
         <span id="fPhotoLabelText" style="font-size:13.5px;font-weight:600;color:var(--muted)">Ảnh đề bài</span>
         <div id="fPhotoDrop" tabindex="0" role="button" style="display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px dashed var(--line);border-radius:12px;padding:16px 12px;background:#FBFCFE;cursor:pointer;text-align:center">
           <span style="font-size:22px">📷</span>
@@ -1406,7 +1486,7 @@
         <input type="file" id="fPhotoInput" accept="image/*" multiple hidden>
         <div id="fPhotoThumbs" style="display:flex;gap:8px;flex-wrap:wrap"></div>
       </div>
-      <div id="fWorkZone" style="display:none;flex-direction:column;gap:5px">
+      <div class="add-zone add-work" id="fWorkZone" style="display:none;flex-direction:column;gap:5px">
         <span style="font-size:13.5px;font-weight:600;color:var(--muted)">Ảnh bài làm</span>
         <div id="fWorkDrop" tabindex="0" role="button" style="display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px dashed var(--line);border-radius:12px;padding:16px 12px;background:#FBFCFE;cursor:pointer;text-align:center">
           <span style="font-size:22px">✍️</span>
@@ -1416,7 +1496,7 @@
         <input type="file" id="fWorkInput" accept="image/*" multiple hidden>
         <div id="fWorkThumbs" style="display:flex;gap:8px;flex-wrap:wrap"></div>
       </div>
-      <div id="fFileZone" style="display:none;flex-direction:column;gap:5px">
+      <div class="add-zone add-file" id="fFileZone" style="display:none;flex-direction:column;gap:5px">
         <span style="font-size:13.5px;font-weight:600;color:var(--muted)">File bài làm (PDF)</span>
         <div id="fFileDrop" tabindex="0" role="button" style="display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px dashed var(--line);border-radius:12px;padding:16px 12px;background:#FBFCFE;cursor:pointer;text-align:center">
           <span style="font-size:22px">📎</span>
@@ -1426,10 +1506,10 @@
         <input type="file" id="fFileInput" accept=".pdf,application/pdf" multiple hidden>
         <div id="fFileList" style="display:flex;flex-direction:column;gap:6px"></div>
       </div>
-      <div class="flabel">Ghi chú lỗi sai
+      <div class="flabel add-field add-mistakes">Ghi chú lỗi sai
         <div class="ntoolbar" data-for="fMistakes"></div><div id="fMistakes" class="notetext rich" contenteditable="true" data-placeholder="Không bắt buộc"></div>
       </div>
-      <div class="flabel">Đáp án / Gợi ý
+      <div class="flabel add-field add-answer">Đáp án / Gợi ý
         <div class="ntoolbar" data-for="fAnswer"></div><div id="fAnswer" class="notetext rich" contenteditable="true" data-placeholder="Không bắt buộc"></div>
       </div>
       <div class="formerr" id="fError"></div>
@@ -5803,8 +5883,23 @@ function openAdd() {
   if (nlt) nlt.textContent = board === "ex" ? "Đề bài" : "Nơi viết";
   const nb = document.getElementById("fNotebook");
   if (nb) nb.setAttribute("data-placeholder", board === "ex" ? "Gõ đề bài, có thể dùng LaTeX $...$ (không bắt buộc)" : "Vở, giấy, máy… (không bắt buộc)");
+  const addKicker = document.getElementById("addKicker");
+  if (addKicker) addKicker.textContent = board === "ex" ? "📝 Bảng bài tập · Câu làm sai" : "📚 Bảng học · Bài mới";
+  syncAddSubjectTheme();
   addOverlay.classList.add("open");
 }
+function syncAddSubjectTheme() {
+  const sel = document.getElementById("fSubject");
+  const modal = addOverlay.querySelector(".modal");
+  if (!sel || !modal) return;
+  const st = subjStyle(sel.value);
+  modal.style.setProperty("--subj-bg", st.bg);
+  modal.style.setProperty("--subj-fg", st.fg);
+  modal.style.setProperty("--subj-bar", st.bar || "#5E6AD2");
+  const mark = document.getElementById("addHeroMark");
+  if (mark) mark.textContent = sel.value;
+}
+document.getElementById("fSubject").addEventListener("change", syncAddSubjectTheme);
 function closeAdd() { addOverlay.classList.remove("open"); }
 document.getElementById("btnAdd").addEventListener("click", openAdd);
 document.getElementById("addClose").addEventListener("click", closeAdd);
