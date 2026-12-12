@@ -1860,6 +1860,10 @@
     .flash-page button.flash-deck-row:nth-child(odd){border-left:0}
   }
 
+  .flash-image{display:block; max-width:100%; max-height:360px; margin:16px auto 0; border:1px solid #E5E5E0; border-radius:12px; object-fit:contain; background:#fff}
+  .flash-form input[type="url"]{min-height:44px; padding:10px 12px; border:1px solid #D8D8D3; border-radius:10px; background:#fff; font:inherit}
+  .flash-note::before{content:"GIẢI THÍCH"}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -2107,7 +2111,8 @@
       <form id="quickMemoryForm" class="flash-form">
         <div class="flash-section-title">Thêm thẻ</div><label class="flash-field-label">Bộ thẻ</label><div class="chips" id="flashSubjChips"></div><label class="flash-field-label">1 · Văn bản</label>
         <div class="ntoolbar" data-for="flashFront"></div><div id="flashFront" class="notetext rich flash-editor" contenteditable="true" data-placeholder="Viết câu hỏi hoặc câu điền khuyết {{c1::...}}. LaTeX: $...$"></div>
-        <label class="flash-field-label">2 · Lưu ý</label><div class="ntoolbar" data-for="flashBack"></div><div id="flashBack" class="notetext rich flash-editor" contenteditable="true" data-placeholder="Đáp án hoặc lưu ý ngắn"></div>
+        <label class="flash-field-label">2 · Giải thích</label><div class="ntoolbar" data-for="flashBack"></div><div id="flashBack" class="notetext rich flash-editor" contenteditable="true" data-placeholder="Đáp án, bản chất, mẹo nhớ, lỗi thường gặp"></div>
+        <label class="flash-field-label">3 · Hình ảnh</label><input id="flashImage" type="url" placeholder="Dán link hình ảnh (không bắt buộc)">
         <button class="btn" type="button" onclick="insertCloze()">Chèn ô trống [...]</button>
         <button class="btn primary" id="quickMemorySave" type="submit">Thêm thẻ</button>
       </form>
@@ -5211,7 +5216,7 @@ async function deleteNote(row) {
 
 /* ===== Flashcard nhớ lẻ: FSRS riêng từng thẻ, lưu tab Sheet "Nhớ lẻ" ===== */
 const FLASH_TAB = "Nhớ lẻ";
-const FLASH_HEADERS = ["Mặt trước", "Mặt sau", "Ngày ôn (serial)", "S", "D", "Ôn lần cuối (serial)", "Số lần ôn", "Lịch sử", "Môn", "Cờ", "Tag"];
+const FLASH_HEADERS = ["Mặt trước", "Mặt sau", "Ngày ôn (serial)", "S", "D", "Ôn lần cuối (serial)", "Số lần ôn", "Lịch sử", "Môn", "Cờ", "Tag", "Hình ảnh"];
 const FLASH_W = [0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542];
 let flashCards = [];
 let flashLoaded = false;
@@ -5232,7 +5237,7 @@ function flashRecall(c) {
   return fsrsRetrievability(FLASH_W, c.s, Math.max(0, todaySerialVN() - c.last));
 }
 async function fetchFlashCards(token) {
-  const r = await fetch(SHEETS_API + encodeURIComponent(FLASH_TAB + "!A2:K500") + "?valueRenderOption=UNFORMATTED_VALUE",
+  const r = await fetch(SHEETS_API + encodeURIComponent(FLASH_TAB + "!A2:L500") + "?valueRenderOption=UNFORMATTED_VALUE",
     { headers: { Authorization: "Bearer " + token } });
   if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
   const j = await r.json();
@@ -5245,7 +5250,7 @@ async function fetchFlashCards(token) {
     out.push({ row: i + 2, front: front, back: back, due: num(row[2]), s: num(row[3]), d: num(row[4]),
       last: num(row[5]), reps: Number(row[6]) || 0, history: row[7] == null ? "" : String(row[7]),
       subject: row[8] == null ? "" : String(row[8]).trim(), flag: String(row[9] || "").trim() === "1",
-      tag: row[10] == null ? "" : String(row[10]).trim() });
+      tag: row[10] == null ? "" : String(row[10]).trim(), image: row[11] == null ? "" : String(row[11]).trim() });
   });
   return out;
 }
@@ -5256,7 +5261,7 @@ async function ensureFlashTab(token) {
     body: JSON.stringify({ requests: [{ addSheet: { properties: { title: FLASH_TAB, gridProperties: { frozenRowCount: 1 } } } }] })
   });
   if (!r.ok) throw new Error("HTTP " + r.status + " khi tạo tab Nhớ lẻ");
-  await writeNoteCells(token, [{ range: FLASH_TAB + "!A1:K1", values: [FLASH_HEADERS] }]);
+  await writeNoteCells(token, [{ range: FLASH_TAB + "!A1:L1", values: [FLASH_HEADERS] }]);
 }
 async function loadFlashCards(force) {
   if (flashLoaded && !force) { renderFlash(); return; }
@@ -5376,7 +5381,8 @@ function renderFlash() {
           ? (flashFlipped ? clozeBackHTML(c.front) : clozeFrontHTML(c.front))
           : sanitizeNoteHtml(flashFlipped ? c.back : c.front)) + '</div>' +
         (flashFlipped && hasCloze(c.front) && String(c.back || "").replace(/<[^>]+>/g, "").trim()
-          ? '<div class="flash-note">📌 ' + sanitizeNoteHtml(c.back) + '</div>' : '') +
+          ? '<div class="flash-note">' + sanitizeNoteHtml(c.back) + '</div>' : '') +
+        (flashFlipped && c.image ? '<img class="flash-image" src="' + esc(c.image) + '" alt="Hình minh họa" loading="lazy">' : '') +
         '<div class="flash-hint">' + (flashFlipped ? "Chấm thật lòng ở dưới nhé" : "Bấm vào thẻ để lật xem đáp án") + '</div></div>' +
       '</div>' + (flashFlipped ? '<div class="flash-grades">' + grades + '</div>' : '');
   }
@@ -5395,8 +5401,8 @@ async function deleteFlash(row) {
   try {
     const tok = await notesToken();
     if (!tok) throw new Error("Cần đăng nhập Google để xoá thẻ.");
-    await writeNoteCells(tok, [{ range: FLASH_TAB + "!A" + row + ":K" + row,
-      values: [["", "", "", "", "", "", "", "", "", "", ""]] }]);
+    await writeNoteCells(tok, [{ range: FLASH_TAB + "!A" + row + ":L" + row,
+      values: [["", "", "", "", "", "", "", "", "", "", "", ""]] }]);
     if (flashCurrent && flashCurrent.row === row) { flashCurrent = null; flashFlipped = false; }
     showToast("Đã xoá thẻ nhớ lẻ 🗑");
     await loadFlashCards(true);
@@ -5508,13 +5514,15 @@ function renderFlashManager() {
         '<div class="ntoolbar" data-for="flashEditFront"></div>' +
         '<div class="anki-field-label"><span>Văn bản</span><span>‹›</span></div>' +
         '<div id="flashEditFront" class="notetext rich flash-editor" contenteditable="true">' + sanitizeNoteHtml(c.front) + '</div>' +
-        '<div class="anki-field-label"><span>Quay lại kép / Lưu ý</span><span>‹›</span></div>' +
+        '<div class="anki-field-label"><span>Giải thích</span><span>‹›</span></div>' +
         '<div class="ntoolbar" data-for="flashEditBack"></div>' +
         '<div id="flashEditBack" class="notetext rich flash-editor" contenteditable="true">' + sanitizeNoteHtml(c.back) + '</div>' +
         '<div class="anki-field-label"><span>Bộ thẻ</span></div>' +
         '<select id="flashEditSubject">' + decks.map(function (d) {
           return '<option value="' + esc(d.v) + '"' + (d.v === (c.subject || "") ? ' selected' : '') + '>' + d.label + '</option>';
         }).join("") + '</select>' +
+        '<div class="anki-field-label"><span>Hình ảnh</span></div>' +
+        '<input id="flashEditImage" type="url" value="' + esc(c.image || "") + '" placeholder="Dán link hình ảnh">' +
         '<div class="anki-field-label"><span>Nhãn</span></div>' +
         '<input id="flashEditTag" type="text" value="' + esc(c.tag || "") + '" placeholder="Ví dụ: este, khó, thi-thu">' +
         '<div class="anki-editor-actions">' +
@@ -5544,12 +5552,13 @@ async function saveFlashEdit() {
   const back = sanitizeNoteHtml(document.getElementById("flashEditBack").innerHTML);
   const subject = document.getElementById("flashEditSubject").value;
   const tag = document.getElementById("flashEditTag").value.trim();
+  const image = document.getElementById("flashEditImage").value.trim();
   try {
     const tok = await notesToken();
     if (!tok) throw new Error("Cần đăng nhập Google để sửa thẻ.");
     await writeNoteCells(tok, [
       { range: FLASH_TAB + "!A" + c.row + ":B" + c.row, values: [[front, back]] },
-      { range: FLASH_TAB + "!I" + c.row + ":K" + c.row, values: [[subject, c.flag ? 1 : "", tag]] }
+      { range: FLASH_TAB + "!I" + c.row + ":L" + c.row, values: [[subject, c.flag ? 1 : "", tag, image]] }
     ]);
     showToast("Đã lưu thẻ ✏️");
     await loadFlashCards(true);
@@ -5614,8 +5623,8 @@ document.getElementById("quickMemoryForm").addEventListener("submit", async func
       else throw e;
     }
     const newRow = cur.length ? Math.max.apply(null, cur.map(function (c) { return c.row; })) + 1 : 2;
-    await writeNoteCells(tok, [{ range: FLASH_TAB + "!A" + newRow + ":K" + newRow,
-      values: [[front, back, todaySerialVN(), "", "", "", 0, "", flashSubject, "", ""]] }]);
+    await writeNoteCells(tok, [{ range: FLASH_TAB + "!A" + newRow + ":L" + newRow,
+      values: [[front, back, todaySerialVN(), "", "", "", 0, "", flashSubject, "", "", document.getElementById("flashImage").value.trim()]] }]);
     frontEl.innerHTML = ""; backEl.innerHTML = "";
     showToast("Đã nhét vào bộ nhớ rồi 🃏");
     flashLoaded = false;
