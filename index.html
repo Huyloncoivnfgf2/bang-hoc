@@ -1620,6 +1620,19 @@
   .flash-form input:focus{outline:none; border-color:#7C5CFC; box-shadow:0 0 0 4px rgba(124,92,252,.16)}
   .flash-form .btn{min-height:48px; border-radius:14px; font-weight:850}
 
+  /* Flashcard nhớ lẻ: thêm thẻ đẹp và vui hơn */
+  .flash-card{animation:flashIn .24s cubic-bezier(.34,1.5,.64,1)}
+  @keyframes flashIn{from{opacity:0; transform:translateY(8px) rotate(-.6deg) scale(.98)}to{opacity:1; transform:none}}
+  .flash-form{padding:13px; border:1.5px solid #EDE9FE; border-radius:18px;
+    background:linear-gradient(145deg,#FBFAFF,#FFF7ED)}
+  .flash-form input{background:rgba(255,255,255,.94)}
+  .flash-form .btn{background:linear-gradient(135deg,#7C5CFC,#EC4899); border-color:transparent;
+    box-shadow:0 10px 24px rgba(124,92,252,.28)}
+  .flash-form .btn:hover{transform:translateY(-1px) rotate(-.3deg)}
+  .quick-memory-item{transition:transform .18s ease}
+  .quick-memory-item:hover{transform:translateX(3px)}
+  @media(prefers-reduced-motion:reduce){.flash-card{animation:none}}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -1674,12 +1687,12 @@
 
     <div id="quickMemoryPanel" class="missing-panel quick-memory-panel" style="display:none" role="dialog" aria-label="Flashcard nhớ lẻ">
       <h4>🧠 Flashcard nhớ lẻ <span style="float:right;cursor:pointer" onclick="document.getElementById('quickMemoryPanel').style.display='none'">✕</span></h4>
-      <div class="mp-sub">Mẩu kiến thức lẻ thành thẻ như Anki, FSRS riêng từng thẻ.</div>
+      <div class="mp-sub">Mẩu kiến thức lẻ thành thẻ như Anki. FSRS riêng từng thẻ, não quên chỗ nào ôn đúng chỗ đó 😄</div>
       <div id="flashStudy" class="flash-study"></div>
       <form id="quickMemoryForm" class="flash-form">
-        <input id="flashFront" type="text" placeholder="Mặt trước: câu hỏi / gợi nhớ…" autocomplete="off">
-        <input id="flashBack" type="text" placeholder="Mặt sau: đáp án…" autocomplete="off">
-        <button class="btn primary" id="quickMemorySave" type="submit">+ Thêm thẻ</button>
+        <input id="flashFront" type="text" placeholder="🙋 Mặt trước: hỏi gì để não phải nhớ?" autocomplete="off">
+        <input id="flashBack" type="text" placeholder="🎯 Mặt sau: đáp án ngắn gọn thôi nhé" autocomplete="off">
+        <button class="btn primary" id="quickMemorySave" type="submit">🃏 Thêm thẻ vào bộ nhớ</button>
       </form>
       <div id="quickMemoryList" class="quick-memory-list"></div>
     </div>
@@ -5074,14 +5087,14 @@ document.getElementById("quickMemoryForm").addEventListener("submit", async func
     await writeNoteCells(tok, [{ range: FLASH_TAB + "!A" + newRow + ":H" + newRow,
       values: [[front, back, todaySerialVN(), "", "", "", 0, ""]] }]);
     frontEl.value = ""; backEl.value = "";
-    showToast("Đã thêm flashcard nhớ lẻ 🃏");
+    showToast("Đã nhét vào bộ nhớ rồi 🃏");
     flashLoaded = false;
     await loadFlashCards(true);
     frontEl.focus();
   } catch (e) {
     alert("Chưa thêm được: " + (e.message || e));
   } finally {
-    btn.disabled = false; btn.textContent = "+ Thêm thẻ";
+    btn.disabled = false; btn.textContent = "🃏 Thêm thẻ vào bộ nhớ";
   }
 });
 
