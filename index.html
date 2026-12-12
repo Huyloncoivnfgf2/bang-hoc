@@ -1270,6 +1270,28 @@
     #editForm > label:first-child, #editForm > .flabel, #editForm > .formerr,
     #editForm > div:last-child{grid-column:1/-1}
   }
+  /* Hoạ tiết nhẹ cho chi tiết bài: chấm sao, quỹ đạo, vân chấm mờ */
+  .d-hero{background-image:
+      radial-gradient(circle,rgba(255,255,255,.95) 1.6px,transparent 2.2px),
+      radial-gradient(circle,color-mix(in srgb,var(--subj-bar) 55%,#fff) 1.4px,transparent 2px),
+      radial-gradient(circle at 88% -18%,rgba(255,255,255,.95),transparent 34%),
+      radial-gradient(circle at 72% 118%,var(--subj-bg),transparent 46%),
+      linear-gradient(128deg,color-mix(in srgb,var(--subj-bar) 34%,#fff) 0%,var(--subj-bg) 46%,#FFF1D6 100%);
+    background-size:34px 34px,52px 52px,auto,auto,auto;
+    background-position:calc(100% - 18px) 16px,calc(100% - 42px) 34px,0 0,0 0,0 0;
+    background-repeat:repeat,repeat,no-repeat,no-repeat,no-repeat}
+  .d-hero .d-quick{position:relative; overflow:hidden}
+  .d-hero .d-quick::after{content:"✦"; position:absolute; right:14px; bottom:4px;
+    font-size:42px; line-height:1; color:var(--subj-bar); opacity:.13; transform:rotate(14deg);
+    pointer-events:none}
+  #detailBody .d-media{background-image:
+      radial-gradient(circle,color-mix(in srgb,var(--subj-bar,#5E6AD2) 22%,transparent) 1.3px,transparent 1.9px),
+      linear-gradient(145deg,rgba(255,255,255,.97),var(--subj-bg,#F1F2FC));
+    background-size:26px 26px,auto; background-position:calc(100% - 8px) 8px,0 0}
+  #detailBody .mistakes-focus{background-image:
+      radial-gradient(circle,rgba(217,119,6,.16) 1.4px,transparent 2px),
+      linear-gradient(145deg,#FFF9E8,#FFEDC9);
+    background-size:24px 24px,auto; background-position:calc(100% - 6px) 6px,0 0}
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
