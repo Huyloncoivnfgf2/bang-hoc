@@ -1087,6 +1087,114 @@
     #addOverlay #addForm{grid-template-columns:1fr; gap:11px}
     #addOverlay .add-field,#addOverlay .add-zone{padding:13px}
   }
+  /* ===== UI v7 (12/12/2026): kéo màu về mức tinh tế + lưới bài/toolbar ===== */
+  /* Đầu trang: trắng kính, một màu nhấn chính, bỏ cầu vồng kẹo */
+  header.top{padding:16px 18px; border-radius:20px; border-color:rgba(255,255,255,.92);
+    background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(248,250,252,.90));
+    box-shadow:0 14px 36px rgba(15,23,42,.10),inset 0 1px 0 #fff}
+  header.top::before{height:4px; border-radius:20px 20px 0 0;
+    background:#4F46E5}
+  header.top .title{font-size:20px; font-weight:800; color:#172033}
+  header.top .title svg{padding:9px; border-radius:13px; transform:none;
+    background:#4F46E5; box-shadow:0 10px 22px rgba(79,70,229,.24)}
+  header.top #pageTitle{background:none; color:#172033; -webkit-text-fill-color:#172033}
+  header.top #btnRefresh{background:rgba(255,255,255,.92); border-color:#DCE6F2; color:#334155; box-shadow:0 6px 16px rgba(15,23,42,.06)}
+  header.top .chipstat, body.custom-bg.glass-bg header.top .chipstat{
+    background:rgba(255,255,255,.88) !important; border-color:rgba(148,163,184,.28) !important; color:#475569;
+    box-shadow:0 6px 16px rgba(15,23,42,.055),inset 0 1px 0 #fff}
+  header.top #backgroundChip{color:#4F46E5 !important; font-weight:750}
+  header.top .boardswitch, body.custom-bg.glass-bg header.top .boardswitch{
+    background:rgba(226,232,240,.72); border-color:rgba(255,255,255,.9); box-shadow:inset 0 1px 4px rgba(15,23,42,.07)}
+  header.top .boardswitch .boardbtn{color:#475569}
+  header.top #boardStudy.active, header.top #boardEx.active{
+    background:#4F46E5; color:#fff; box-shadow:0 10px 24px rgba(79,70,229,.26)}
+  header.top .webswitch .wslbl{padding:0; background:none; color:#475569; font-weight:650;
+    text-shadow:0 1px 10px rgba(255,255,255,.85)}
+  header.top .webswitch a.wsbtn{background:rgba(255,255,255,.92); border:1px solid #99F6E4; color:#0F766E;
+    box-shadow:0 6px 16px rgba(15,118,110,.10)}
+  body .tabbar, body.custom-bg.glass-bg .tabbar{
+    background:rgba(255,255,255,.88); border-color:rgba(255,255,255,.92);
+    box-shadow:0 14px 34px rgba(15,23,42,.10),inset 0 1px 0 #fff}
+  body .tabbtn{color:#64748B !important}
+  body .tabbtn.active{background:#4F46E5 !important; color:#fff !important;
+    box-shadow:0 10px 24px rgba(79,70,229,.24)}
+
+  /* Form Thêm: giữ màu môn nhưng giảm kẹo */
+  .add-hero::before{background:var(--subj-bar)}
+  #addOverlay .add-field,#addOverlay .add-zone{
+    background:linear-gradient(145deg,color-mix(in srgb,var(--field-bg) 42%,#fff),rgba(255,255,255,.97) 72%)}
+  #addOverlay #fSubmit{background:var(--subj-bar);
+    box-shadow:0 14px 30px rgba(79,70,229,.24)}
+  #addOverlay #fPreviewBtn{background:rgba(255,255,255,.92); border-color:#E2E8F0; color:#334155}
+
+  /* Toolbar Tất cả bài học */
+  #pane-all .toolbar{padding:14px; margin-bottom:12px; border:1px solid rgba(255,255,255,.92); border-radius:20px;
+    background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(248,250,252,.90));
+    box-shadow:0 14px 34px rgba(15,23,42,.09),inset 0 1px 0 #fff;
+    backdrop-filter:blur(16px) saturate(1.08); -webkit-backdrop-filter:blur(16px) saturate(1.08)}
+  #pane-all .search{min-height:48px; padding:12px 15px; border-radius:14px; border-color:#DCE6F2;
+    background:rgba(248,250,252,.96); font-size:15px}
+  #pane-all .search:focus{border-color:#6366F1; box-shadow:0 0 0 4px rgba(99,102,241,.14)}
+  #pane-all .filters{gap:8px; margin-top:11px}
+  #pane-all .fchip{padding:7px 13px; font-weight:750; background:rgba(255,255,255,.9);
+    border-color:#E2E8F0; color:#475569; box-shadow:0 5px 14px rgba(15,23,42,.045)}
+  #pane-all .fchip[data-s="TOÁN"]{background:#EAF2FF; border-color:#BFDBFE; color:#1E40AF}
+  #pane-all .fchip[data-s="LÝ"]{background:#F1EAFE; border-color:#DDD6FE; color:#5B21B6}
+  #pane-all .fchip[data-s="HÓA"]{background:#EAF8EE; border-color:#BBF7D0; color:#166534}
+  #pane-all .fchip[data-s="SỬ"]{background:#FFF7D6; border-color:#FDE68A; color:#92400E}
+  #pane-all .fchip[data-s="VĂN"]{background:#FCE7F3; border-color:#FBCFE8; color:#9D174D}
+  #pane-all .fchip.active{color:#fff; border-color:transparent; box-shadow:0 9px 22px rgba(79,70,229,.24)}
+  #pane-all .fchip[data-s=""].active{background:#4F46E5}
+  #pane-all .fchip[data-s="TOÁN"].active{background:#4A7FD4}
+  #pane-all .fchip[data-s="LÝ"].active{background:#8B5CF6}
+  #pane-all .fchip[data-s="HÓA"].active{background:#2FA84F}
+  #pane-all .fchip[data-s="SỬ"].active{background:#D9A404}
+  #pane-all .fchip[data-s="VĂN"].active{background:#D45D7E}
+  #pane-all .filters select{min-height:38px; padding:8px 11px; border-radius:12px; border-color:#DCE6F2;
+    background:rgba(255,255,255,.94); color:#334155; font-weight:650}
+  #pane-all #btnAdd{min-height:40px; padding:9px 15px; border-radius:13px; font-weight:800;
+    background:#4F46E5; box-shadow:0 11px 25px rgba(79,70,229,.25)}
+  #allCount{display:inline-flex; margin:0 2px 12px !important; padding:6px 11px; border-radius:999px;
+    background:rgba(255,255,255,.88); border:1px solid rgba(226,232,240,.95); color:#475569 !important;
+    font-size:13px; font-weight:700; box-shadow:0 6px 16px rgba(15,23,42,.05)}
+
+  /* Ô bài: nhuốm màu môn, % nhớ thành pill, thanh gradient có sọc */
+  body .row, body.custom-bg.glass-bg .row{--subj-bg:#EEF2F7; --subj-fg:#1A2332; --subj-bar:#94A3B8; --recall-color:#94A3B8;
+    position:relative; overflow:hidden; isolation:isolate; padding:15px 11px 12px; gap:6px; row-gap:6px;
+    border:1px solid color-mix(in srgb,var(--subj-bar) 30%,#fff); border-radius:18px;
+    background:
+      radial-gradient(circle at 92% -28%,rgba(255,255,255,.96),transparent 42%),
+      linear-gradient(155deg,color-mix(in srgb,var(--subj-bg) 72%,#fff),rgba(255,255,255,.96) 66%);
+    box-shadow:0 10px 26px rgba(15,23,42,.075),inset 0 1px 0 #fff}
+  body .row::before{content:""; position:absolute; inset:0 0 auto; height:5px; z-index:1;
+    background:var(--subj-bar)}
+  body .row::after{content:""; position:absolute; width:92px; height:92px; right:-48px; top:-54px; z-index:-1;
+    border:18px solid rgba(255,255,255,.46); border-radius:50%}
+  body .rownum{width:31px; height:31px; background:var(--subj-bar) !important; color:#fff !important;
+    font-size:14px; font-weight:850; box-shadow:0 8px 18px rgba(15,23,42,.16),inset 0 0 0 2px rgba(255,255,255,.72)}
+  body .row-topic{font-size:14.5px; line-height:1.35; font-weight:780; color:#172033}
+  body .row-sub{margin-top:6px}
+  body .row .subj{padding:3px 9px; border-radius:999px; background:rgba(255,255,255,.78) !important;
+    border:1px solid color-mix(in srgb,var(--subj-bar) 34%,#fff); font-size:11px; font-weight:850; letter-spacing:.02em}
+  body .recallbox .pct{display:inline-flex; align-items:center; justify-content:center; min-width:58px;
+    padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.92);
+    border:1.5px solid var(--recall-color); font-size:15.5px; font-weight:850;
+    box-shadow:0 7px 17px rgba(15,23,42,.08)}
+  body .rowbar{height:7px; margin-top:2px; background:rgba(15,23,42,.09);
+    box-shadow:inset 0 1px 3px rgba(15,23,42,.14)}
+  body .rowbar i{position:relative; overflow:hidden;
+    background:linear-gradient(90deg,var(--subj-bar),var(--recall-color)) !important}
+  body .rowbar i::after{content:""; position:absolute; inset:0;
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.26) 0 6px,transparent 6px 12px)}
+  body .rowdel{top:9px; right:9px; width:29px; height:29px; background:rgba(255,255,255,.88);
+    border:1px solid #FECDD3; box-shadow:0 6px 15px rgba(190,18,60,.10)}
+  @media(max-width:640px){
+    header.top{padding:14px}
+    #pane-all .toolbar{padding:12px; border-radius:18px}
+    body .row{padding:13px 8px 10px; border-radius:16px}
+    body .row-topic{font-size:13.5px}
+    body .recallbox .pct{min-width:52px; font-size:14.5px; padding:3px 8px}
+  }
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1722,7 +1830,7 @@ function rowHTML(L, i) {
   const w = rc == null ? 0 : Math.max(0, Math.min(100, rc));
   const col = bandColor(recallBand(L));
   const num = typeof i === "number" ? i + 1 : "";
-  return '<button class="row fade-up" type="button" style="--i:' + Math.min(i || 0, 12) + '" onclick="openDetail(' + L.row + ')">' +
+  return '<button class="row fade-up" type="button" style="--i:' + Math.min(i || 0, 12) + ';--subj-bg:' + s.bg + ';--subj-fg:' + s.fg + ';--subj-bar:' + (s.bar || col) + ';--recall-color:' + col + '" onclick="openDetail(' + L.row + ')">' +
     '<span class="rownum" style="background:' + s.bg + ';color:' + s.fg + '">' + num + '</span>' +
     '<span class="rowdel" title="Xoá bài" onclick="event.stopPropagation();deleteLesson(' + L.row + ')">🗑</span>' +
     '<span class="row-main">' +
