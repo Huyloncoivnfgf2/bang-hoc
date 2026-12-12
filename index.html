@@ -1729,6 +1729,68 @@
     .flash-deck-head,.flash-deck-row{grid-template-columns:1fr 48px 48px 62px; padding-left:11px; padding-right:11px}
   }
 
+  /* Nhớ lẻ: giao diện khoa học kiểu Anki, trung tính */
+  .flash-page{max-width:820px; margin:0 auto; padding:22px; background:#fff; color:#171717;
+    border:1px solid #E5E5E0; border-radius:16px; box-shadow:none}
+  .flash-page h3{font-size:22px; font-weight:750; letter-spacing:-.02em; margin:0}
+  .flash-page .mp-sub{margin-top:4px; color:#6B6B66; font-size:13.5px}
+  .flash-decks{margin-top:18px; border:1px solid #E5E5E0; border-radius:12px; background:#fff}
+  .flash-deck-head{padding:10px 14px; background:#F7F7F5; color:#6B6B66; font-size:12px; font-weight:700}
+  .flash-deck-row{padding:11px 14px; border-top:1px solid #EEEEEC; background:#fff; color:#262622}
+  .flash-deck-row:hover{background:#F7F7F5; transform:none}
+  .flash-deck-row.active{background:#EEF0FF; box-shadow:inset 3px 0 0 #5E6AD2}
+  .flash-deck-name{font-weight:650}
+  .flash-deck-new{color:#2F6FED; font-weight:700}
+  .flash-deck-learn{color:#D64545; font-weight:700}
+  .flash-deck-due{color:#218A4C; font-weight:700}
+  .flash-opt-bar{margin-top:12px; padding:12px 14px; border:1px solid #E5E5E0; border-radius:12px; background:#FAFAF9}
+  .flash-opt-bar .flash-opt-copy{color:#55554F; font-size:13px}
+  .flash-opt-bar .flash-opt-copy b{color:#262622}
+  .flash-opt-toggle{min-height:40px; border:1px solid #C9C9C4; border-radius:9px; background:#fff; color:#262622; font-weight:700}
+  .flash-opt-toggle.on{background:#5E6AD2; border-color:#5E6AD2; color:#fff; box-shadow:none}
+  .flash-opt-notice{border:1px solid #E8C46A; border-radius:12px; background:#FFF8E1; color:#5C4300; box-shadow:none; animation:none}
+  .flash-opt-notice .flash-opt-bolt{display:none}
+  .flash-opt-notice button{border:1px solid #C9A227; border-radius:9px; background:#fff; color:#5C4300}
+  .flash-study{margin-top:16px}
+  .flash-card{min-height:210px; padding:28px 24px; border:1px solid #E5E5E0; border-radius:14px;
+    background:#fff; box-shadow:none; animation:none}
+  .flash-card:active{transform:none}
+  .flash-card .flash-side{color:#8A8A84; font-size:11px; font-weight:700; letter-spacing:.12em}
+  .flash-card .flash-text{color:#171717; font-size:23px; font-weight:650; line-height:1.55}
+  .flash-card .flash-hint{color:#8A8A84; font-weight:500}
+  .cloze-blank,.cloze-answer{background:#159A68; box-shadow:none; animation:none; border-radius:6px; font-weight:750}
+  .flash-note{border:1px solid #E8C46A; border-radius:10px; background:#FFF8E1; color:#5C4300}
+  .flash-note::before{background:#E8C46A; color:#3D2C00; border-radius:5px}
+  .flash-grades{gap:8px; margin-top:10px}
+  .flash-grade{min-height:54px; border:1px solid #E5E5E0; border-radius:10px; background:#fff; color:#262622; font-weight:700}
+  .flash-grade:hover{transform:none; border-color:#C9C9C4; background:#FAFAF9}
+  .flash-grade:active{transform:none}
+  .flash-done{border:1px solid #BFE5CB; border-radius:12px; background:#F2FBF4; color:#176B36; font-weight:700}
+  .flash-form{margin-top:22px; padding:18px; border:1px solid #E5E5E0; border-radius:14px; background:#fff; gap:10px}
+  .flash-section-title{font-size:16px; font-weight:750; margin-bottom:2px}
+  .flash-field-label{display:block; margin-top:6px; color:#6B6B66; font-size:12.5px; font-weight:700}
+  .flash-form .ntoolbar{border:1px solid #E5E5E0; border-bottom:0; border-radius:10px 10px 0 0; background:#F7F7F5}
+  .flash-editor{min-height:58px; border:1px solid #E5E5E0; border-radius:0 0 10px 10px; background:#fff}
+  .flash-form .btn{min-height:44px; border:1px solid #C9C9C4; border-radius:10px; background:#fff; color:#262622; box-shadow:none; font-weight:700}
+  .flash-form .btn.primary{background:#5E6AD2; border-color:#5E6AD2; color:#fff}
+  .flash-form .btn:hover{transform:none; background:#F7F7F5}
+  .flash-form .btn.primary:hover{background:#4F5BC0}
+  .flash-manager{margin-top:22px; padding-top:18px; border-top:1px solid #E5E5E0}
+  .flash-manager h4{font-size:16px; font-weight:750}
+  .flash-manager-tools input,.flash-manager-tools select{border:1px solid #D8D8D3; border-radius:10px; background:#fff}
+  .flash-browser{gap:0; border:1px solid #E5E5E0; border-radius:12px; overflow:hidden; max-height:360px}
+  .flash-row{border:0; border-top:1px solid #EEEEEC; border-radius:0; padding:11px 13px; background:#fff}
+  .flash-row:first-child{border-top:0}
+  .flash-row:hover{background:#F7F7F5; transform:none; border-color:#EEEEEC}
+  .flash-row.active{background:#EEF0FF; box-shadow:inset 3px 0 0 #5E6AD2}
+  .flash-editor-card{border:1px solid #E5E5E0; border-radius:12px; background:#fff}
+  .flash-editor-card label{color:#6B6B66}
+  .flash-editor-card input[type="text"]{border:1px solid #D8D8D3; border-radius:10px}
+  .flash-editor-actions .btn{border-radius:10px}
+  .flash-del{min-height:34px; border:1px solid #E5C4C4; border-radius:8px; background:#fff; color:#B42318; font-weight:650}
+  .flash-del:hover{background:#FFF5F5; transform:none}
+  @media(max-width:640px){.flash-page{padding:16px 13px}.flash-form{padding:14px}}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -1968,20 +2030,20 @@
   <!-- ===== TAB FLASHCARD NHỚ LẺ ===== -->
   <section class="tabpane" id="pane-flash">
     <div class="card flash-page">
-      <h3>🧠 Flashcard nhớ lẻ</h3>
-      <div class="mp-sub">Mẩu kiến thức lẻ thành thẻ như Anki. FSRS riêng từng thẻ, mục tiêu nhớ 95%. Não quên chỗ nào ôn đúng chỗ đó 😄</div>
+      <h3>Nhớ lẻ</h3>
+      <div class="mp-sub">Flashcard FSRS riêng từng thẻ · mục tiêu nhớ 95%</div>
       <div id="flashDecks"></div>
       <div id="flashOptimizedBar"></div>
       <div id="flashStudy" class="flash-study"></div>
       <form id="quickMemoryForm" class="flash-form">
-        <div class="chips" id="flashSubjChips"></div>
-        <div class="ntoolbar" data-for="flashFront"></div><div id="flashFront" class="notetext rich flash-editor" contenteditable="true" data-placeholder="🙋 Mặt trước: viết câu, bôi đen chữ cần giấu rồi bấm Chèn ô trống. LaTeX $...$"></div>
-        <div class="ntoolbar" data-for="flashBack"></div><div id="flashBack" class="notetext rich flash-editor" contenteditable="true" data-placeholder="🎯 Mặt sau / lưu ý ngắn: chỉ ghi ý cần nhớ thôi nhé"></div>
-        <button class="btn" type="button" onclick="insertCloze()">🟩 Chèn ô trống [...]</button>
-        <button class="btn primary" id="quickMemorySave" type="submit">🃏 Thêm thẻ vào bộ nhớ</button>
+        <div class="flash-section-title">Thêm thẻ</div><label class="flash-field-label">Bộ thẻ</label><div class="chips" id="flashSubjChips"></div><label class="flash-field-label">1 · Văn bản</label>
+        <div class="ntoolbar" data-for="flashFront"></div><div id="flashFront" class="notetext rich flash-editor" contenteditable="true" data-placeholder="Viết câu hỏi hoặc câu điền khuyết {{c1::...}}. LaTeX: $...$"></div>
+        <label class="flash-field-label">2 · Lưu ý</label><div class="ntoolbar" data-for="flashBack"></div><div id="flashBack" class="notetext rich flash-editor" contenteditable="true" data-placeholder="Đáp án hoặc lưu ý ngắn"></div>
+        <button class="btn" type="button" onclick="insertCloze()">Chèn ô trống [...]</button>
+        <button class="btn primary" id="quickMemorySave" type="submit">Thêm thẻ</button>
       </form>
       <div class="flash-manager">
-        <h4>🗂 Duyệt thẻ</h4>
+        <h4>Duyệt thẻ</h4>
         <div class="flash-manager-tools">
           <input id="flashSearch" type="search" placeholder="Tìm thẻ / tag…" autocomplete="off">
           <select id="flashFilter"><option value="">Tất cả</option><option value="due">Đến hạn</option><option value="flag">Có cờ 🚩</option></select>
@@ -1989,7 +2051,7 @@
         <div id="flashBrowser" class="flash-browser"></div>
         <div id="flashEditor" class="flash-editor-box"></div>
       </div>
-      <div id="quickMemoryList" class="quick-memory-list"></div>
+      
     </div>
 
   </section>
@@ -5166,8 +5228,7 @@ function renderFlashDecks() {
       const st = subjStyle(d.v || "");
       return '<button class="flash-deck-row' + (flashDeck === d.v ? ' active' : '') + '" type="button" onclick="pickFlashDeck(' +
         (d.v === null ? 'null' : "'" + d.v + "'") + ')">' +
-        '<span class="flash-deck-name"><span class="subj" style="background:' + st.bg + ';color:' + st.fg + '">' +
-        (d.v === null ? '🗂' : d.label) + '</span>' + (d.v === null ? 'Tất cả bộ thẻ' : '') + '</span>' +
+        '<span class="flash-deck-name">' + (d.v === null ? 'Tất cả bộ thẻ' : d.label) + '</span>' +
         '<span class="flash-deck-new">' + fresh + '</span>' +
         '<span class="flash-deck-learn">' + learning + '</span>' +
         '<span class="flash-deck-due">' + due + '</span></button>';
@@ -5219,7 +5280,7 @@ function renderFlash() {
         '" onclick="gradeFlash(' + g.rating + ')">' + g.emoji + ' ' + g.label + '<small>' + days + ' ngày</small></button>';
     }).join("");
     study.innerHTML =
-      '<div class="mp-sub" style="margin:0 0 8px">Còn <b>' + allDueFlashCount() + '</b> thẻ đến hạn · tổng ' + flashCards.length + ' thẻ' + (flashOptimized ? ' · ⚡ Optimized đang bật: phiên này 20 thẻ sắp quên nhất' : '') + ' <button class="flash-del" type="button" title="Xoá thẻ này" onclick="deleteFlash(' + c.row + ')">🗑 Xoá thẻ</button></div>' +
+      '<div class="mp-sub" style="margin:0 0 8px">Còn <b>' + allDueFlashCount() + '</b> thẻ đến hạn · tổng ' + flashCards.length + ' thẻ' + (flashOptimized ? ' · Optimized: 20 thẻ sắp quên nhất' : '') + ' <button class="flash-del" type="button" title="Xoá thẻ này" onclick="deleteFlash(' + c.row + ')">Xoá thẻ</button></div>' +
       '<div class="flash-card" onclick="flipFlash()">' +
         "<div>" + (c.subject ? '<span class=\"subj\" style=\"background:' + subjStyle(c.subject).bg + ';color:' + subjStyle(c.subject).fg + '\">' + esc(c.subject) + '</span>' : '') + '<div class="flash-side" style="margin-top:8px">' + (flashFlipped ? "Mặt sau · đáp án" : "Mặt trước · cố nhớ đã") + '</div>' +
         "<div class='flash-text'>" + (hasCloze(c.front)
