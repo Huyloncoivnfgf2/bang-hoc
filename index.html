@@ -1237,6 +1237,13 @@
     background:#fff; border-color:#E2E8F0; border-radius:18px; padding:16px;
     box-shadow:0 24px 64px rgba(15,23,42,.24)}
   body.custom-bg .missing-panel{background:#fff}
+  /* Hàng môn đọc rõ trên mọi hình nền; thẻ GẤP NHẤT căn trái gọn */
+  body .grouphead{background:rgba(255,255,255,.96); border:1px solid rgba(226,232,240,.95);
+    border-radius:14px; padding:8px 10px; margin:14px 0 8px;
+    box-shadow:0 6px 18px rgba(15,23,42,.08)}
+  body .grouphead .gcount{color:#475569; font-weight:600}
+  body .grouphead .chev{color:#475569; font-weight:700}
+  .card.urgent .row-sub{justify-content:flex-start}
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1395,7 +1402,7 @@
 
     <div class="note">
       <h4>Ghi nhận đã ôn ở đâu?</h4>
-      <p>Trang này chỉ để xem và thêm bài mới. Muốn ghi nhận đã ôn, bạn vào Google Sheet: chọn <b>Mức độ nhớ TRƯỚC</b> cho bài đó, rồi mới tick <b>Đã ôn</b> - hệ thống FSRS sẽ tự tính ngày ôn tiếp theo.</p>
+      <p>Ôn xong bài nào, bấm vào bài đó rồi chọn <b>✓ Đã ôn xong</b> và chấm mức nhớ thật lòng. Web sẽ tự tính FSRS và ghi ngày ôn tiếp theo vào Google Sheet cho bạn.</p>
       <a class="btn small" href="https://docs.google.com/spreadsheets/d/11RklBcauP9tG--BFHY4a5ysHHIrgH43Hb-uPJbqJ27I" target="_blank" rel="noopener">Mở Google Sheet</a>
     </div>
   </section>
