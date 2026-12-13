@@ -5672,6 +5672,7 @@ function buildFlashSubjChips() {
 
 let flashTheoryOpen = true;
 let flashDecksOpen = true;
+let flashStudyOpen = false;
 function flashDeckStats(v) {
   const today = todaySerialVN();
   const cards = flashCards.filter(function (c) { return v === null || (c.subject || "") === v; });
@@ -5689,7 +5690,7 @@ function flashDeckRow(v, label, indent) {
     '<span class="theon-progress"><i style="width:' + st.mastery + '%"></i></span>' +
     '<span class="theon-mastery">' + st.mastery + '%</span>' +
     '<button class="theon-study-btn" type="button" ' + (st.due ? '' : 'disabled') +
-      ' onclick="event.stopPropagation();pickFlashDeck(' + key + ');document.getElementById(\'flashStudy\').scrollIntoView({behavior:\'smooth\'})">' +
+      ' onclick="event.stopPropagation();flashStudyOpen=true;pickFlashDeck(' + key + ');document.getElementById(\'flashStudy\').scrollIntoView({behavior:\'smooth\'})">' +
       (st.due ? '▶ Học ' + st.due : '0') + '</button></div>';
 }
 function renderFlashDecks() {
@@ -5898,6 +5899,8 @@ function renderFlash() {
         ? '<div class="flash-opt-notice"><div class="flash-opt-bolt">⚡</div><div style="flex:1;min-width:0"><b>Nhiều thẻ đến hạn rồi nè!</b><span>Có ' + dueCount + ' thẻ đang chờ. Bật Optimized để ôn 20 thẻ sắp quên nhất trước nhé.</span></div><button type="button" onclick="toggleFlashOptimized()">Bật ngay</button></div>'
         : '');
   }
+  if (!flashStudyOpen) { study.innerHTML = ""; study.style.display = "none"; return; }
+  study.style.display = "";
   const due = dueFlashCards();
   const cnt = document.getElementById("flashCnt");
   if (cnt) { const n = allDueFlashCount(); cnt.textContent = n; cnt.style.display = n ? "" : "none"; }
