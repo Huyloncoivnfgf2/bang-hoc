@@ -2607,6 +2607,18 @@
 .fchip.picked{animation:u011-pick .5s ease}
 @keyframes u011-pick{50%{transform:scale(1.18)}}
 @media (prefers-reduced-motion:reduce){.fchip{transition:none}.fchip.active::after,.fchip.picked{animation:none}}
+
+#subjChips{position:relative}
+#subjChips .fchip{transition:transform .55s cubic-bezier(.34,1.45,.64,1),opacity .3s,box-shadow .35s,background .25s,color .25s}
+#subjChips.fan-closed .fchip:not(:first-child){transform:translateX(-70px) scale(.3);opacity:0;pointer-events:none}
+#subjChips:not(.fan-closed) .fchip{animation:u011-fan .55s cubic-bezier(.34,1.45,.64,1) both}
+#subjChips .fchip:nth-child(2){animation-delay:.05s}
+#subjChips .fchip:nth-child(3){animation-delay:.1s}
+#subjChips .fchip:nth-child(4){animation-delay:.15s}
+#subjChips .fchip:nth-child(5){animation-delay:.2s}
+#subjChips .fchip:nth-child(6){animation-delay:.25s}
+@keyframes u011-fan{from{opacity:0;transform:translateX(-50px) translateY(14px) scale(.4)}}
+@media (prefers-reduced-motion:reduce){#subjChips .fchip{animation:none;transition:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -8018,6 +8030,8 @@ subjChipsBox.innerHTML = ['<button class="fchip active" type="button" data-s="">
   .concat(SUBJECTS.map(function (s) { return '<button class="fchip" type="button" data-s="' + s + '">' + (SUBJ_ICON[s] || "") + ' ' + s + '</button>'; })).join("");
 subjChipsBox.querySelectorAll(".fchip").forEach(function (ch) {
   ch.addEventListener("click", function () {
+    if (!ch.getAttribute("data-s") && ch.classList.contains("active")) { subjChipsBox.classList.toggle("fan-closed"); return; }
+    subjChipsBox.classList.remove("fan-closed");
     subjChipsBox.querySelectorAll(".fchip").forEach(function (x) { x.classList.remove("active"); });
     ch.classList.add("active"); ch.classList.remove("picked"); void ch.offsetWidth; ch.classList.add("picked");
     filterSubj = ch.getAttribute("data-s");
@@ -8910,7 +8924,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=67").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=68").catch(function () {});
     });
   }
 })();
