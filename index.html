@@ -2168,6 +2168,10 @@
   .theon-heat i{width:34px;height:34px;border-radius:9px;background:#22c55e;display:block}
   .flash-manager{display:none}
   .flash-manager.open{display:block;position:fixed;inset:24px;z-index:130;overflow:auto;background:rgba(255,255,255,.98);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:18px}
+  
+  .anki-browser-top,.anki-table thead th{background:#f8fafc!important;color:#172033!important}
+  .anki-browser-top{padding:12px;border-bottom:1px solid #e2e8f0}
+  .anki-browser-top input{background:#fff!important;color:#172033!important;border:1px solid #cbd5e1!important;border-radius:12px;padding:10px 12px;width:min(720px,100%)}
   .anki-browser{background:#fff!important;color:#172033!important;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden}
   .anki-browser *{color:#172033!important}
   .anki-sidebar,.anki-table-wrap,.anki-editor{background:#fff!important}
@@ -2341,6 +2345,10 @@
   .theon-heat i{width:34px;height:34px;border-radius:9px;background:#22c55e;display:block}
   .flash-manager{display:none}
   .flash-manager.open{display:block;position:fixed;inset:24px;z-index:130;overflow:auto;background:rgba(255,255,255,.98);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:18px}
+  
+  .anki-browser-top,.anki-table thead th{background:#f8fafc!important;color:#172033!important}
+  .anki-browser-top{padding:12px;border-bottom:1px solid #e2e8f0}
+  .anki-browser-top input{background:#fff!important;color:#172033!important;border:1px solid #cbd5e1!important;border-radius:12px;padding:10px 12px;width:min(720px,100%)}
   .anki-browser{background:#fff!important;color:#172033!important;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden}
   .anki-browser *{color:#172033!important}
   .anki-sidebar,.anki-table-wrap,.anki-editor{background:#fff!important}
@@ -6558,7 +6566,7 @@ function renderFlashManager() {
     ["all", "Tất cả thẻ"], ["due", "Đến hạn"], ["new", "Mới"], ["learning", "Đang học"], ["flag", "Có cờ"]
   ];
   const decks = SUBJECTS.map(function (x) { return { v: x, label: x }; });
-  const c = flashCards.find(function (x) { return x.row === flashEditRow; });
+  const c = flashCards.find(function (x) { return x.row === flashEditRow; }) || shown[0] || null; if(c) flashEditRow = c.row;
   app.innerHTML = '<div class="anki-browser">' +
     '<div class="anki-browser-top"><input id="flashSearch" type="search" placeholder="Tìm kiếm thẻ / nhãn…" value="' + esc(flashManagerQuery) + '" autocomplete="off">' +
     '<span class="anki-count">' + shown.length + ' thẻ</span></div>' +
@@ -6619,7 +6627,7 @@ function renderFlashManager() {
 }
 function editFlash(row) { flashEditRow = row; renderFlashManager(); }
 async function saveFlashEdit() {
-  const c = flashCards.find(function (x) { return x.row === flashEditRow; });
+  const c = flashCards.find(function (x) { return x.row === flashEditRow; }) || shown[0] || null; if(c) flashEditRow = c.row;
   if (!c) return;
   const front = sanitizeNoteHtml(document.getElementById("flashEditFront").innerHTML);
   const back = sanitizeNoteHtml(document.getElementById("flashEditBack").innerHTML);
@@ -6638,7 +6646,7 @@ async function saveFlashEdit() {
   } catch (e) { alert("Chưa lưu được: " + (e.message || e)); }
 }
 async function toggleFlashFlag() {
-  const c = flashCards.find(function (x) { return x.row === flashEditRow; });
+  const c = flashCards.find(function (x) { return x.row === flashEditRow; }) || shown[0] || null; if(c) flashEditRow = c.row;
   if (!c) return;
   try {
     const tok = await notesToken();
@@ -8602,7 +8610,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=31").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=32").catch(function () {});
     });
   }
 })();
