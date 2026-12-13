@@ -7970,6 +7970,7 @@ async function tokenOrSignIn() {
 }
 
 window.signInGoogle = async function () {
+  showNotice("Đang mở đăng nhập Google…");
   try {
     const tok = await signIn();
     if (tok) { showToast("Đăng nhập xong - đang tải dữ liệu mới…"); refreshWithToken(tok); }
@@ -8696,7 +8697,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=47").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=48").catch(function () {});
     });
   }
 })();
