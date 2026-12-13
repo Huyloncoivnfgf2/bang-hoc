@@ -3053,8 +3053,9 @@
 <script>
 "use strict";
 window.signInGoogle = async function () {
+  document.getElementById("btnAuth").textContent = "Đang đăng nhập…";
   const notice = document.getElementById("notice");
-  if (notice) { notice.textContent = "Đang mở đăng nhập Google…"; notice.style.display = "block"; }
+  if (notice) { notice.textContent = "Đang mở đăng nhập Google…"; notice.classList.add("show"); }
   try {
     if (typeof firebase === "undefined") throw new Error("Chưa tải được thư viện đăng nhập Google");
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
@@ -3073,7 +3074,7 @@ window.signInGoogle = async function () {
     const tok = res.credential && res.credential.accessToken;
     if (tok) { saveToken(tok); refreshWithToken(tok); }
   } catch (e) {
-    if (notice) { notice.textContent = "Đăng nhập không thành công: " + (e.message || e); notice.style.display = "block"; }
+    if (notice) { notice.textContent = "Đăng nhập không thành công: " + (e.message || e); notice.classList.add("show"); }
   }
 };
 
@@ -8722,7 +8723,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=49").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=50").catch(function () {});
     });
   }
 })();
