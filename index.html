@@ -2064,6 +2064,55 @@
     .add-savebar{display:grid; grid-template-columns:1fr 1fr}.add-draft{grid-column:1/-1}.add-save{grid-column:1/-1}
   }
 
+  /* Thêm thẻ: theme riêng, màu đổi theo môn */
+  .add-card-form{
+    --subj-main:#7c5cff; --subj-soft:rgba(124,92,255,.08); --subj-ring:rgba(124,92,255,.2);
+    max-width:1040px; margin:22px auto; padding:26px; position:relative; isolation:isolate;
+    background:rgba(255,255,255,.92); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    border:1px solid #fff; border-radius:24px; box-shadow:0 24px 70px rgba(20,24,60,.28);
+    transition:--subj-main .25s ease, background .25s ease;
+  }
+  .add-card-form::before{content:""; position:absolute; inset:-24px; z-index:-1; border-radius:32px;
+    background:linear-gradient(rgba(10,16,38,.35),rgba(10,16,38,.35)),url("assets/pomo-bg.jpg") center/cover;
+    filter:blur(2px)}
+  .flash-page.flash-dark .add-card-form{background:rgba(29,27,46,.94); color:#f2f2f2}
+  .add-card-head h3{font-size:30px}
+  .add-close{width:40px; height:40px}
+  .add-card-grid{grid-template-columns:60% 40%; gap:24px}
+  .add-card-main{gap:16px}
+  .add-step{background:var(--subj-soft); border:1px solid var(--subj-ring); border-radius:18px; box-shadow:none;
+    transition:background .25s ease,border-color .25s ease}
+  .flash-page.flash-dark .add-step{background:rgba(42,39,64,.92)}
+  .add-step-title>span{width:36px; height:36px; background:var(--subj-main); border:0; transition:background .25s ease}
+  .add-step-title h4{font-size:18px}
+  .add-card-form .fchip{border-color:var(--subj-main)!important; transition:all .25s ease}
+  .add-card-form .fchip.active{background:var(--subj-main)!important; box-shadow:0 8px 20px var(--subj-ring)}
+  .add-hint{color:var(--subj-main)}
+  .add-mode button.active{background:var(--subj-main); color:#fff; border-radius:999px; padding-inline:16px}
+  .add-card-form .flash-editor{border:1.5px solid var(--subj-ring); border-radius:14px}
+  .add-card-form .flash-editor:focus{border-color:var(--subj-main); box-shadow:0 0 0 4px var(--subj-ring)}
+  .add-card-form .flash-editor.invalid{border-color:#e5484d; box-shadow:0 0 0 4px rgba(229,72,77,.18)}
+  .add-error{color:#e5484d; white-space:normal}
+  .add-card-form .ntoolbar{border-color:var(--subj-ring); border-radius:14px 14px 0 0}
+  .add-drop{border-color:var(--subj-main); background:var(--subj-soft)}
+  .add-preview{border:1px solid var(--subj-ring); box-shadow:0 16px 40px rgba(20,24,60,.14)}
+  .add-preview-card{border:1px solid var(--subj-ring); border-top:6px solid var(--subj-main); background:#fff}
+  .add-flip{background:var(--subj-main); border:0; transition:background .25s ease,transform .1s ease}
+  .add-preview-progress{height:8px; border-radius:99px; background:#ececf3; overflow:hidden; margin-top:14px}
+  .add-preview-progress i{display:block; height:100%; width:0; background:var(--subj-main); transition:background .25s ease}
+  .add-save-next{background:var(--subj-main); border:0; box-shadow:0 8px 20px var(--subj-ring)}
+  .add-cancel{background:#fff}
+  .add-savebar{border-top-color:var(--subj-ring)}
+  .add-draft i{background:var(--subj-main)}
+  .add-card-form button:active{transform:translateY(2px)}
+  @media(prefers-reduced-motion:reduce){
+    .add-card-form,.add-step,.add-card-form *{transition:none!important; animation:none!important}
+  }
+  @media(max-width:768px){
+    .add-card-form{padding:16px; border-radius:20px}
+    .add-card-grid{grid-template-columns:1fr; gap:14px}
+  }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -2359,7 +2408,7 @@
             <div class="add-preview">
               <div class="add-preview-head"><b>Xem trước thẻ</b><span id="flashPreviewKind">Hỏi–đáp</span></div>
               <div id="flashPreviewCard" class="add-preview-card"></div>
-              <button class="add-flip" type="button" onclick="flashPreviewBack=!flashPreviewBack;renderFlashPreview()">Mặt sau</button>
+              <button class="add-flip" type="button" onclick="flashPreviewBack=!flashPreviewBack;renderFlashPreview()">Xem mặt sau</button><div class="add-preview-progress"><i></i></div><div class="add-hint">Thẻ mới: 0%</div>
             </div>
           </aside>
         </div>
@@ -5942,6 +5991,12 @@ function renderFlashPreview() {
     : (flashAddMode === "cloze" && !hasCloze(front) ? "Chưa có chỗ trống nào" : "");
   document.getElementById("quickMemorySave").disabled = empty;
   document.querySelector(".add-save-next").disabled = empty;
+  const subjColors = {"":"#7c5cff","TOÁN":"#2f6fe0","LÝ":"#7b4fd6","HÓA":"#1fa35b","SỬ":"#e0792b","VĂN":"#d6457a"};
+  const main = subjColors[flashSubject] || subjColors[""];
+  const form = document.getElementById("quickMemoryForm");
+  form.style.setProperty("--subj-main", main);
+  form.style.setProperty("--subj-soft", main + "14");
+  form.style.setProperty("--subj-ring", main + "33");
   const hint = document.getElementById("flashDeckHint");
   hint.textContent = flashSubject ? "Thẻ sẽ vào bộ LÝ THUYẾT › " + flashSubject : "Thẻ sẽ vào bộ Chung";
   typesetEl(document.getElementById("flashPreviewCard"));
