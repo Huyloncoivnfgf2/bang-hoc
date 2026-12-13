@@ -2691,7 +2691,7 @@
 .u413-it{min-height:54px;font-size:16px}
 }
 
-.rowstar{position:absolute;top:7px;left:7px;z-index:4;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font-size:20px;font-weight:900;box-shadow:0 8px 18px -8px rgba(239,68,68,.9);cursor:pointer;animation:rowStar 1.4s ease-in-out infinite}
+.rowstar{position:absolute;top:7px;left:7px;z-index:4;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:24px;line-height:1;font-weight:900;box-shadow:0 8px 18px -8px rgba(124,58,237,.9);padding-top:7px;box-sizing:border-box;cursor:pointer;animation:rowStar 1.4s ease-in-out infinite}
 @keyframes rowStar{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.22) rotate(18deg);opacity:.75}}
 .rowstar:hover{transform:scale(1.3) rotate(-12deg)}
 @media (prefers-reduced-motion:reduce){.rowstar{animation:none}}
@@ -9088,7 +9088,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=80").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=81").catch(function () {});
     });
   }
 })();
