@@ -2545,9 +2545,21 @@
 
 #fPhotoDrop,#fWorkDrop,#fFileDrop,#bgDrop,#flashDrop,.add-drop{transition:transform .5s cubic-bezier(.3,1.5,.5,1),background-color .25s,border-color .25s!important}
 #fPhotoDrop:hover,#fWorkDrop:hover,#fFileDrop:hover,#bgDrop:hover,#flashDrop:hover,.add-drop:hover{transform:scale(1.015)}
-#bgDrop>span:first-child,#flashDrop{animation:u432-bob 2.6s ease-in-out infinite}
+#bgDrop .bg-drop-icon,#flashDrop .u432-ic{display:inline-block;animation:u432-bob 2.6s ease-in-out infinite}
 #fPhotoDrop.paste-hot,#fWorkDrop.paste-hot,#fFileDrop.paste-hot,#bgDrop.paste-hot,#flashDrop.paste-hot{transform:scale(1.03);border-style:solid!important;border-color:#6a57f2!important;background:rgba(106,87,242,.12)!important}
-@media (prefers-reduced-motion:reduce){#bgDrop>span:first-child,#flashDrop{animation:none}}
+@media (prefers-reduced-motion:reduce){#bgDrop .bg-drop-icon,#flashDrop .u432-ic{animation:none}}
+
+.taskpager{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0;padding:6px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px rgba(22,21,27,.09)}
+.taskpager button{width:36px;height:36px;border:0;border-radius:10px;background:none;font-weight:650;cursor:pointer;transition:transform .35s cubic-bezier(.34,1.45,.64,1),background .2s,color .2s}
+.taskpager button:hover:not(:disabled){background:#f5f3ef}
+.taskpager button:active:not(:disabled){transform:scale(.9)}
+.taskpager button[aria-current]{background:#16151b;color:#fff}
+.taskpager button:disabled{opacity:.3;cursor:default}
+.taskstar{position:relative;transition:transform .5s cubic-bezier(.34,1.45,.64,1),color .3s}
+.taskstar:active{transform:scale(.85)}
+.taskstar.on{animation:u012-drop .7s ease}
+@keyframes u012-drop{0%{transform:none}30%{transform:translateY(4px) scaleY(.9)}60%{transform:translateY(-4px) scale(1.25)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.taskpager button,.taskstar{transition:none;animation:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -2828,7 +2840,7 @@
                   <button type="button" class="active" onclick="setFlashImageTab('upload',this)">Tải lên</button>
                   <button type="button" onclick="setFlashImageTab('link',this)">Dán link</button>
                 </div>
-                <div id="flashDrop" class="add-drop">☆<br>Kéo ảnh vào đây, dán hoặc dán link
+                <div id="flashDrop" class="add-drop"><span class="u432-ic">☆</span><br>Kéo ảnh vào đây, dán hoặc dán link
                   <input id="flashImageFile" type="file" accept="image/*"></div>
                 <input id="flashImage" type="url" placeholder="Dán link hình ảnh" hidden>
                 <div id="flashImagePreview"></div>
@@ -6930,6 +6942,7 @@ const DEFAULT_TASK_LIST = "Việc cần làm của tôi";
 let tasks = [];
 let tasksLoaded = false;
 let taskLists = [];
+let taskPage = 1;
 let taskView = "__ALL__";
 let taskSort = "order";
 let expandedTaskId = null;
@@ -7263,19 +7276,34 @@ function renderTasks() {
   else if (taskView !== "__ALL__") tops = tops.filter(function (t) { return t.list === taskView; });
   const open = tops.filter(function (t) { return !t.done; }).sort(taskCmp);
   const done = tops.filter(function (t) { return t.done; }).sort(taskCmp);
+  const totalPages = Math.max(1, Math.ceil(open.length / 10));
+  if (taskPage > totalPages) taskPage = totalPages;
+  const pageOpen = open.slice((taskPage - 1) * 10, taskPage * 10);
   let h = "";
-  let taskNo = 0;
+  let taskNo = (taskPage - 1) * 10;
   if (taskView === "__ALL__") {
     allTaskLists().forEach(function (ln) {
-      const g = open.filter(function (t) { return t.list === ln; });
+      const g = pageOpen.filter(function (t) { return t.list === ln; });
       if (!g.length) return;
       h += '<div class="taskgroup">' + esc(ln) + ' <span>(' + g.length + ')</span></div>';
       g.forEach(function (t) { taskNo++; h += taskRowHTML(t, false, taskNo); });
     });
   } else {
-    open.forEach(function (t) { taskNo++; h += taskRowHTML(t, false, taskNo); });
+    pageOpen.forEach(function (t) { taskNo++; h += taskRowHTML(t, false, taskNo); });
+  }
+  if (totalPages > 1) {
+    h += '<nav class="taskpager" aria-label="Trang việc"><button type="button" data-page="prev" ' + (taskPage === 1 ? "disabled" : "") + '>‹</button>';
+    for (let pg = 1; pg <= totalPages; pg++) h += '<button type="button" data-page="' + pg + '"' + (pg === taskPage ? ' aria-current="page"' : "") + '>' + pg + '</button>';
+    h += '<button type="button" data-page="next" ' + (taskPage === totalPages ? "disabled" : "") + '>›</button></nav>';
   }
   box.innerHTML = h || '<div class="empty">Không có việc nào đang chờ ở mục này. 🎉</div>';
+  box.querySelectorAll("[data-page]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      const v = b.getAttribute("data-page");
+      taskPage = v === "prev" ? taskPage - 1 : v === "next" ? taskPage + 1 : +v;
+      renderTasks();
+    });
+  });
   if (dbox) {
     if (!done.length) dbox.innerHTML = "";
     else {
@@ -8712,8 +8740,8 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   if (tok) refreshWithToken(tok);
 })();
 
-document.querySelectorAll("select").forEach(function (sel) {
-  if (sel.dataset.u413) return;
+function u413Enhance(sel) {
+  if (!sel || sel.dataset.u413 || !sel.parentNode) return;
   sel.dataset.u413 = "1";
   const wrap = document.createElement("span");
   wrap.className = "u413sel";
@@ -8761,7 +8789,17 @@ document.querySelectorAll("select").forEach(function (sel) {
   });
   sel.addEventListener("change", sync);
   sync();
-});
+}
+document.querySelectorAll("select").forEach(u413Enhance);
+new MutationObserver(function (muts) {
+  muts.forEach(function (m) {
+    m.addedNodes.forEach(function (n) {
+      if (n.nodeType !== 1) return;
+      if (n.tagName === "SELECT") u413Enhance(n);
+      else if (n.querySelectorAll) n.querySelectorAll("select").forEach(u413Enhance);
+    });
+  });
+}).observe(document.body, { childList: true, subtree: true });
 </script>
 
 <script>
@@ -8806,7 +8844,7 @@ document.querySelectorAll("select").forEach(function (sel) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=55").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=56").catch(function () {});
     });
   }
 })();
