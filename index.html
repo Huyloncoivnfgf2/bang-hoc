@@ -2285,6 +2285,11 @@
   .theon-deck-row:hover{transform:translateY(-2px) rotate(-.15deg);box-shadow:0 14px 30px rgba(15,23,42,.12)}
   .theon-deck-row:hover .theon-deck-name::before{animation:deckIconPop .45s cubic-bezier(.34,1.8,.64,1)}
   @keyframes deckIconPop{40%{transform:scale(1.18) rotate(-7deg)}}
+  
+  .flash-manager{background:#fff!important;color:#172033!important;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden}
+  .flash-manager *{color:#172033}
+  .flash-manager .fm-editor,.flash-manager textarea,.flash-manager input,.flash-manager select{background:#fff!important;color:#172033!important;border:1px solid #cbd5e1!important}
+  .flash-manager .fm-side button.active{background:#e0e7ff!important;color:#3730a3!important}
   @keyframes flashStepIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
   .add-step{animation:flashStepIn .45s cubic-bezier(.22,1,.36,1) both}
   .add-step:nth-child(2){animation-delay:.06s}.add-step:nth-child(3){animation-delay:.12s}
@@ -5985,7 +5990,6 @@ function renderFlashDecks() {
     (!flashDecksOpen ? '' : flashCards.length === 0
       ? '<div class="theon-empty"><b>Bắt đầu với bộ thẻ đầu tiên</b><p class="theon-muted">1. Tạo thẻ đầu tiên ở form bên dưới · 2. Hoặc nhập file .csv/.txt · 3. Chia sẻ bộ thẻ khi đã có nội dung.</p></div>'
       : '<div class="theon-tree">' +
-          flashDeckRow(null, "▸ Tất cả", 0) +
           '<div class="theon-deck-row" onclick="flashTheoryOpen=!flashTheoryOpen;renderFlashDecks()"><span class="theon-deck-name">' +
             (flashTheoryOpen ? '▾' : '▸') + ' LÝ THUYẾT</span><span></span><span></span><span></span></div>' +
           (flashTheoryOpen ? SUBJECTS.map(function (x) { return flashDeckRow(x, x, 28); }).join("") : '') +
@@ -6489,7 +6493,7 @@ function renderFlashManager() {
   const side = [
     ["all", "Tất cả thẻ"], ["due", "Đến hạn"], ["new", "Mới"], ["learning", "Đang học"], ["flag", "Có cờ"]
   ];
-  const decks = [{ v: "", label: "Chung" }].concat(SUBJECTS.map(function (x) { return { v: x, label: x }; }));
+  const decks = SUBJECTS.map(function (x) { return { v: x, label: x }; });
   const c = flashCards.find(function (x) { return x.row === flashEditRow; });
   app.innerHTML = '<div class="anki-browser">' +
     '<div class="anki-browser-top"><input id="flashSearch" type="search" placeholder="Tìm kiếm thẻ / nhãn…" value="' + esc(flashManagerQuery) + '" autocomplete="off">' +
@@ -8534,7 +8538,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=21").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=22").catch(function () {});
     });
   }
 })();
