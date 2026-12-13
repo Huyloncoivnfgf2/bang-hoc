@@ -1981,9 +1981,92 @@
     .deck-options-bottom{position:sticky; bottom:0}
   }
 
+  .add-card-form{margin-top:20px; padding:22px; background:#fff8ef; color:#1d1b2e; border:2px solid #1d1b2e;
+    border-radius:16px; box-shadow:4px 4px 0 #1d1b2e; font-family:Nunito,system-ui,sans-serif}
+  .flash-page.flash-dark .add-card-form{background:#1d1b2e; color:#f2f2f2}
+  .flash-page.flash-dark .add-step,.flash-page.flash-dark .add-preview{background:#2a2740; color:#f2f2f2}
+  .add-card-head{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  .add-card-head h3{margin:0; font-family:"Baloo 2",Nunito,sans-serif; font-size:28px}
+  .add-card-shortcut{color:#6b6880; font-size:13px; font-weight:700}
+  .add-dark-toggle{margin-left:auto; font-weight:800}
+  .add-close{width:44px; height:44px; border:2px solid #1d1b2e; border-radius:999px; background:#fff; color:#1d1b2e; font-size:24px; cursor:pointer}
+  .add-card-grid{display:grid; grid-template-columns:58% 42%; gap:18px; margin-top:18px; align-items:start}
+  .add-card-main{display:grid; gap:14px; min-width:0}
+  .add-step{background:#fff; border:2px solid #1d1b2e; border-radius:16px; box-shadow:4px 4px 0 #1d1b2e; padding:17px}
+  .add-step-title{display:flex; align-items:center; gap:11px; margin-bottom:13px}
+  .add-step-title>span{width:34px; height:34px; border-radius:50%; display:grid; place-items:center;
+    background:#7c5cff; color:#fff; border:2px solid #1d1b2e; font-family:"Baloo 2"; font-weight:800}
+  .add-step-title h4{margin:0; font-family:"Baloo 2"; font-size:21px}
+  .add-expand{margin-left:auto; min-height:44px; padding:8px 14px; border:2px solid #1d1b2e; border-radius:999px; background:#ffd23f; color:#1d1b2e; font:inherit; font-weight:900; cursor:pointer}
+  .add-deck-chips{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px}
+  .add-card-form .fchip{flex:none; min-height:44px; padding:8px 16px; border:2px solid #1d1b2e!important; border-radius:999px;
+    background:#fff!important; color:#1d1b2e!important; font-weight:900; cursor:pointer}
+  .add-card-form .fchip.active{background:#7c5cff!important; color:#fff!important; box-shadow:3px 3px 0 #1d1b2e}
+  .add-hint{color:#6b6880; font-size:13px; margin-top:7px; font-weight:700}
+  .add-mode{margin:0 0 12px}
+  .add-mode button{color:#6b6880}
+  .add-mode button.active{color:#1d1b2e; border-bottom-color:#7c5cff}
+  .flash-page.flash-dark .add-mode button.active{color:#fff}
+  .add-card-form .flash-field-label{color:inherit; font-size:15px; font-weight:900; margin:13px 0 7px}
+  .add-card-form .ntoolbar{display:flex; gap:2px; overflow-x:auto; flex-wrap:nowrap; padding:5px;
+    background:#fff; border:2px solid #1d1b2e; border-bottom:0; border-radius:12px 12px 0 0}
+  .flash-page.flash-dark .add-card-form .ntoolbar{background:#2a2740}
+  .add-card-form .ntbtn{flex:none; width:36px; height:36px; min-width:36px; border-radius:9px; background:transparent; color:inherit}
+  .add-card-form .ntbtn:hover{background:#efeaff}
+  .add-card-form .ntcolor{flex:none; width:22px; height:22px}
+  .add-editor-wrap{position:relative}
+  .add-card-form .flash-editor{min-height:120px; background:#fff; color:#1d1b2e; border:2px solid #1d1b2e;
+    border-radius:0 0 12px 12px; padding:14px; font-size:17px; line-height:1.55}
+  .flash-page.flash-dark .add-card-form .flash-editor{background:#1d1b2e; color:#f2f2f2}
+  .add-card-form .flash-editor:focus{outline:none; border-color:#7c5cff; box-shadow:4px 4px 0 #7c5cff}
+  .add-card-form .flash-editor.invalid{border-color:#ff6b9d; box-shadow:4px 4px 0 #ff6b9d}
+  .add-count{position:absolute; right:10px; bottom:7px; color:#8a87a0; font-size:12px; font-weight:700}
+  .add-error{min-height:20px; color:#d92d68; font-size:13px; font-weight:800; margin-top:5px}
+  .add-error.warn{color:#d97706}
+  .add-image-tabs{display:flex; gap:8px; margin-bottom:10px}
+  .add-image-tabs button{min-height:40px; padding:7px 14px; border:2px solid #1d1b2e; border-radius:999px; background:#fff; color:#1d1b2e; font:inherit; font-weight:900; cursor:pointer}
+  .add-image-tabs button.active{background:#7c5cff; color:#fff}
+  .add-drop{padding:24px; text-align:center; border:2px dashed #1d1b2e; border-radius:14px; background:#fff8ef; color:#1d1b2e; font-weight:800}
+  .add-drop input{display:block; margin:12px auto 0; max-width:100%}
+  .add-card-form input[type="url"],.add-card-form input[type="text"]{width:100%; min-height:44px; padding:9px 12px;
+    border:2px solid #1d1b2e; border-radius:12px; background:#fff; color:#1d1b2e; font:inherit}
+  .add-tag-chips{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:8px}
+  .add-tag-chip{padding:6px 10px; border:2px solid #1d1b2e; border-radius:999px; background:#efeaff; color:#1d1b2e; font-weight:850}
+  .add-tag-chip button{border:0; background:transparent; cursor:pointer; font-weight:900}
+  .add-preview-wrap{position:sticky; top:18px}
+  .add-preview{background:#fff; border:2px solid #1d1b2e; border-radius:16px; box-shadow:4px 4px 0 #1d1b2e; padding:17px}
+  .add-preview-head{display:flex; justify-content:space-between; gap:10px; margin-bottom:12px}
+  .add-preview-head span{color:#6b6880; font-size:13px; font-weight:800}
+  .add-preview-card{min-height:220px; display:grid; place-items:center; text-align:center; padding:24px;
+    border:2px solid #1d1b2e; border-radius:16px; background:#fff8ef; color:#1d1b2e; font-size:22px; font-weight:800; line-height:1.5}
+  .flash-page.flash-dark .add-preview-card{background:#1d1b2e; color:#f2f2f2}
+  .add-preview-card .cloze-blank{background:#ddd3ff; color:#1d1b2e}
+  .add-preview-card .cloze-answer{background:#ffd23f; color:#1d1b2e}
+  .add-preview-card img{max-width:120px; max-height:120px; border-radius:12px; margin-top:14px}
+  .add-flip{width:100%; min-height:44px; margin-top:12px; border:2px solid #1d1b2e; border-radius:999px; background:#7c5cff; color:#fff; font:inherit; font-weight:900; cursor:pointer}
+  .add-preview-mobile{display:none}
+  .add-savebar{position:sticky; bottom:0; display:flex; align-items:center; gap:10px; margin-top:18px; padding:13px 0 2px;
+    background:inherit; border-top:2px solid #1d1b2e; flex-wrap:wrap}
+  .add-draft{font-weight:850; color:#6b6880}.add-draft i{display:inline-block; width:10px; height:10px; border-radius:50%; background:#ffb020; margin-right:7px}
+  .add-draft.saved i{background:#00a98f}
+  .add-cancel,.add-save-next,.add-save{min-height:48px; padding:10px 20px; border:2px solid #1d1b2e; border-radius:999px; font:inherit; font-weight:900; cursor:pointer}
+  .add-cancel{background:#fff; color:#1d1b2e}.add-save-next{background:#7c5cff; color:#fff; box-shadow:3px 3px 0 #1d1b2e}
+  .add-save{background:#ffd23f; color:#1d1b2e; box-shadow:3px 3px 0 #1d1b2e}
+  .add-save:disabled,.add-save-next:disabled{opacity:.45; cursor:not-allowed; box-shadow:none}
+  .add-star{position:fixed; right:28px; bottom:92px; font-size:42px; color:#ffd23f; opacity:0; pointer-events:none; z-index:50}
+  .add-star.pop{animation:addStar .8s ease-out}
+  @keyframes addStar{0%{opacity:0; transform:scale(.4) rotate(0)}35%{opacity:1; transform:scale(1.25) rotate(18deg)}100%{opacity:0; transform:translateY(-42px) scale(1) rotate(35deg)}}
+  @media(prefers-reduced-motion:reduce){.add-star.pop{animation:none}}
+  @media(max-width:768px){
+    .add-card-form{padding:15px}.add-card-grid{grid-template-columns:1fr}
+    .add-preview-wrap{position:static}.add-preview-mobile{display:block; width:100%; min-height:48px; border:2px solid #1d1b2e; border-radius:999px; background:#ffd23f; color:#1d1b2e; font:inherit; font-weight:900}
+    .add-preview{display:none; margin-top:10px}.add-preview.open{display:block}
+    .add-savebar{display:grid; grid-template-columns:1fr 1fr}.add-draft{grid-column:1/-1}.add-save{grid-column:1/-1}
+  }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-</head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
 <body>
 <div id="pageBackground" aria-hidden="true"><div id="pageBackgroundImage"></div><div id="pageBackgroundVeil"></div></div>
 <div id="gate">
@@ -2225,13 +2308,69 @@
       <div id="flashDecks"></div>
       <div id="flashOptimizedBar"></div>
       <div id="flashStudy" class="flash-study"></div>
-      <form id="quickMemoryForm" class="flash-form">
-        <div class="flash-section-title">Thêm thẻ</div><label class="flash-field-label">Bộ thẻ</label><div class="chips" id="flashSubjChips"></div><label class="flash-field-label">1 · Văn bản</label>
-        <div class="ntoolbar" data-for="flashFront"></div><div id="flashFront" class="notetext rich flash-editor" contenteditable="true" data-placeholder="Viết câu hỏi hoặc câu điền khuyết {{c1::...}}. LaTeX: $...$"></div>
-        <label class="flash-field-label">2 · Giải thích</label><div class="ntoolbar" data-for="flashBack"></div><div id="flashBack" class="notetext rich flash-editor" contenteditable="true" data-placeholder="Đáp án, bản chất, mẹo nhớ, lỗi thường gặp"></div>
-        <label class="flash-field-label">3 · Hình ảnh</label><input id="flashImage" type="url" placeholder="Dán link hình ảnh (không bắt buộc)">
-        <button class="btn" type="button" onclick="insertCloze()">Chèn ô trống [...]</button>
-        <button class="btn primary" id="quickMemorySave" type="submit">Thêm thẻ</button>
+      <form id="quickMemoryForm" class="flash-form add-card-form">
+        <div class="add-card-head">
+          <h3>Thêm thẻ mới</h3>
+          <span class="add-card-shortcut">Ctrl+Enter để lưu</span>
+          <label class="add-dark-toggle"><input id="flashDarkToggle" type="checkbox"> Chế độ tối</label>
+          <button class="add-close" type="button" aria-label="Đóng" onclick="document.getElementById('flashStudy').scrollIntoView({behavior:'smooth'})">×</button>
+        </div>
+        <div class="add-card-grid">
+          <div class="add-card-main">
+            <section class="add-step">
+              <div class="add-step-title"><span>1</span><h4>Bộ thẻ</h4></div>
+              <div class="chips add-deck-chips" id="flashSubjChips"></div>
+              <div id="flashDeckHint" class="add-hint"></div>
+            </section>
+            <section class="add-step">
+              <div class="add-step-title"><span>2</span><h4>Nội dung</h4></div>
+              <div class="add-mode segmented">
+                <button type="button" id="flashModeBasic" class="active" onclick="setFlashAddMode('basic')">Hỏi – đáp</button>
+                <button type="button" id="flashModeCloze" onclick="setFlashAddMode('cloze')">Điền khuyết</button>
+              </div>
+              <label class="flash-field-label">Mặt trước</label>
+              <div class="ntoolbar" data-for="flashFront"></div>
+              <div class="add-editor-wrap"><div id="flashFront" class="notetext rich flash-editor" contenteditable="true" data-placeholder="Thủ đô của Việt Nam là gì?"></div><span id="flashFrontCount" class="add-count">0 ký tự</span></div>
+              <div id="flashFrontError" class="add-error"></div>
+              <label class="flash-field-label">Mặt sau</label>
+              <div class="ntoolbar" data-for="flashBack"></div>
+              <div class="add-editor-wrap"><div id="flashBack" class="notetext rich flash-editor" contenteditable="true" data-placeholder="Hà Nội, từ năm 1010 là kinh đô."></div><span id="flashBackCount" class="add-count">0 ký tự</span></div>
+            </section>
+            <section class="add-step">
+              <div class="add-step-title"><span>3</span><h4>Hình và nhãn</h4>
+                <button class="add-expand" type="button" onclick="toggleFlashExtras()">Thêm hình hoặc nhãn</button></div>
+              <div id="flashExtras" hidden>
+                <div class="add-image-tabs">
+                  <button type="button" class="active" onclick="setFlashImageTab('upload',this)">Tải lên</button>
+                  <button type="button" onclick="setFlashImageTab('link',this)">Dán link</button>
+                </div>
+                <div id="flashDrop" class="add-drop">☆<br>Kéo ảnh vào đây, dán hoặc dán link
+                  <input id="flashImageFile" type="file" accept="image/*"></div>
+                <input id="flashImage" type="url" placeholder="Dán link hình ảnh" hidden>
+                <div id="flashImagePreview"></div>
+                <label class="flash-field-label">Nhãn</label>
+                <div id="flashTagChips" class="add-tag-chips"></div>
+                <input id="flashTagInput" type="text" placeholder="Gõ nhãn rồi nhấn Enter">
+              </div>
+            </section>
+          </div>
+          <aside class="add-preview-wrap">
+            <button class="add-preview-mobile" type="button" onclick="document.querySelector('.add-preview').classList.toggle('open')">Xem trước</button>
+            <div class="add-preview">
+              <div class="add-preview-head"><b>Xem trước thẻ</b><span id="flashPreviewKind">Hỏi–đáp</span></div>
+              <div id="flashPreviewCard" class="add-preview-card"></div>
+              <button class="add-flip" type="button" onclick="flashPreviewBack=!flashPreviewBack;renderFlashPreview()">Mặt sau</button>
+            </div>
+          </aside>
+        </div>
+        <div class="add-savebar">
+          <span id="flashDraftState" class="add-draft"><i></i>Chưa lưu</span>
+          <span style="flex:1"></span>
+          <button class="add-cancel" type="button" onclick="clearFlashForm()">Hủy</button>
+          <button class="add-save-next" type="button" onclick="submitFlashForm(true)">Lưu &amp; thêm tiếp</button>
+          <button class="add-save" id="quickMemorySave" type="submit">Lưu</button>
+        </div>
+        <div id="flashStar" class="add-star" aria-hidden="true">★</div>
       </form>
       <div id="deckOptions"></div>
       <div class="flash-manager"><div id="flashManagerApp"></div></div>
@@ -5749,12 +5888,82 @@ function clozeBackHTML(html) {
       : sanitizeNoteHtml(x.text);
   }).join("");
 }
+
+let flashAddMode = "basic";
+let flashPreviewBack = false;
+let flashAddTags = [];
+let flashSaveNext = false;
+function setFlashAddMode(mode) {
+  flashAddMode = mode;
+  document.getElementById("flashModeBasic").classList.toggle("active", mode === "basic");
+  document.getElementById("flashModeCloze").classList.toggle("active", mode === "cloze");
+  document.getElementById("flashFront").setAttribute("data-placeholder",
+    mode === "cloze" ? "Thủ đô của Việt Nam là {{c1::Hà Nội}}." : "Thủ đô của Việt Nam là gì?");
+  renderFlashPreview();
+}
+function toggleFlashExtras() {
+  const box = document.getElementById("flashExtras");
+  box.hidden = !box.hidden;
+}
+function setFlashImageTab(tab, btn) {
+  btn.parentElement.querySelectorAll("button").forEach(function (b) { b.classList.remove("active"); });
+  btn.classList.add("active");
+  document.getElementById("flashDrop").hidden = tab !== "upload";
+  document.getElementById("flashImage").hidden = tab !== "link";
+}
+function renderFlashTags() {
+  document.getElementById("flashTagChips").innerHTML = flashAddTags.map(function (t, i) {
+    return '<span class="add-tag-chip">#' + esc(t) + ' <button type="button" onclick="flashAddTags.splice(' + i + ',1);renderFlashTags()">×</button></span>';
+  }).join("");
+}
+function renderFlashPreview() {
+  const frontEl = document.getElementById("flashFront");
+  const backEl = document.getElementById("flashBack");
+  if (!frontEl || !backEl) return;
+  const front = frontEl.innerHTML, back = backEl.innerHTML;
+  const ords = clozeSegments(front).filter(function (x) { return x.cloze != null; }).length;
+  document.getElementById("flashPreviewKind").textContent =
+    flashAddMode === "cloze" ? "Điền khuyết · " + ords + " chỗ trống" : "Hỏi–đáp";
+  const image = document.getElementById("flashImage").value.trim();
+  document.getElementById("flashPreviewCard").innerHTML = "<div>" +
+    (flashPreviewBack
+      ? (hasCloze(front) ? clozeBackHTML(front) : sanitizeNoteHtml(back || "Mặt sau"))
+      : (hasCloze(front) ? clozeFrontHTML(front) : sanitizeNoteHtml(front || "Mặt trước"))) +
+    (flashPreviewBack && hasCloze(front) && backEl.textContent.trim()
+      ? '<div style="font-size:16px;margin-top:16px">' + sanitizeNoteHtml(back) + '</div>' : '') +
+    (flashPreviewBack && image ? '<br><img src="' + esc(image) + '" alt="">' : '') + "</div>";
+  document.getElementById("flashFrontCount").textContent = frontEl.textContent.length + " ký tự";
+  document.getElementById("flashBackCount").textContent = backEl.textContent.length + " ký tự";
+  const err = document.getElementById("flashFrontError");
+  const empty = !frontEl.textContent.trim();
+  frontEl.classList.toggle("invalid", empty);
+  err.className = "add-error" + (!empty && flashAddMode === "cloze" && !hasCloze(front) ? " warn" : "");
+  err.textContent = empty ? "Thẻ cần có nội dung mặt trước"
+    : (flashAddMode === "cloze" && !hasCloze(front) ? "Chưa có chỗ trống nào" : "");
+  document.getElementById("quickMemorySave").disabled = empty;
+  document.querySelector(".add-save-next").disabled = empty;
+  const hint = document.getElementById("flashDeckHint");
+  hint.textContent = flashSubject ? "Thẻ sẽ vào bộ LÝ THUYẾT › " + flashSubject : "Thẻ sẽ vào bộ Chung";
+  typesetEl(document.getElementById("flashPreviewCard"));
+}
+function clearFlashForm() {
+  document.getElementById("flashFront").innerHTML = "";
+  document.getElementById("flashBack").innerHTML = "";
+  document.getElementById("flashImage").value = "";
+  document.getElementById("flashImagePreview").innerHTML = "";
+  flashAddTags = []; renderFlashTags(); flashPreviewBack = false;
+  renderFlashPreview();
+}
+function submitFlashForm(next) {
+  flashSaveNext = !!next;
+  document.getElementById("quickMemoryForm").requestSubmit();
+}
 function insertCloze() {
   const ed = document.getElementById("flashFront");
   ed.focus();
   const sel = window.getSelection();
   const text = sel && sel.toString().trim();
-  document.execCommand("insertText", false, "{{" + (text || "chữ cần giấu") + "}}");
+  document.execCommand("insertText", false, "{{c" + (clozeSegments(ed.innerHTML).filter(function(x){return x.cloze!=null}).length + 1) + "::" + (text || "") + "}}"); renderFlashPreview();
 }
 
 let flashEditRow = null;
@@ -5911,6 +6120,42 @@ document.getElementById("theonSearch").addEventListener("keydown", function (e) 
   renderFlashManager();
   document.getElementById("flashManagerApp").scrollIntoView({ behavior: "smooth", block: "start" });
 });
+["flashFront","flashBack"].forEach(function (id) {
+  document.getElementById(id).addEventListener("input", function () {
+    document.getElementById("flashDraftState").innerHTML = "<i></i>Chưa lưu";
+    document.getElementById("flashDraftState").classList.remove("saved");
+    renderFlashPreview();
+  });
+});
+document.getElementById("flashImage").addEventListener("input", renderFlashPreview);
+document.getElementById("flashDarkToggle").addEventListener("change", function (e) {
+  document.querySelector(".flash-page").classList.toggle("flash-dark", e.target.checked);
+});
+document.getElementById("flashTagInput").addEventListener("keydown", function (e) {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  const value = e.target.value.trim();
+  if (value && !flashAddTags.includes(value)) flashAddTags.push(value);
+  e.target.value = ""; renderFlashTags();
+});
+document.getElementById("flashImageFile").addEventListener("change", function (e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function () {
+    document.getElementById("flashImage").value = reader.result;
+    document.getElementById("flashImagePreview").innerHTML =
+      '<img src="' + reader.result + '" style="width:120px;height:120px;object-fit:cover;border-radius:12px;border:2px solid #1d1b2e"> ' +
+      '<button class="add-cancel" type="button" onclick="document.getElementById(\'flashImage\').value=\'\';document.getElementById(\'flashImagePreview\').innerHTML=\'\';renderFlashPreview()">Gỡ</button>';
+    renderFlashPreview();
+  };
+  reader.readAsDataURL(file);
+});
+document.getElementById("quickMemoryForm").addEventListener("keydown", function (e) {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    e.preventDefault(); submitFlashForm(e.shiftKey);
+  }
+});
+renderFlashPreview();
 document.getElementById("quickMemoryForm").addEventListener("submit", async function (ev) {
   ev.preventDefault();
   const frontEl = document.getElementById("flashFront");
@@ -5930,7 +6175,7 @@ document.getElementById("quickMemoryForm").addEventListener("submit", async func
     }
     const newRow = cur.length ? Math.max.apply(null, cur.map(function (c) { return c.row; })) + 1 : 2;
     await writeNoteCells(tok, [{ range: FLASH_TAB + "!A" + newRow + ":L" + newRow,
-      values: [[front, back, todaySerialVN(), "", "", "", 0, "", flashSubject, "", "", document.getElementById("flashImage").value.trim()]] }]);
+      values: [[front, back, todaySerialVN(), "", "", "", 0, "", flashSubject, "", flashAddTags.join(", "), document.getElementById("flashImage").value.trim()]] }]);
     frontEl.innerHTML = ""; backEl.innerHTML = "";
     showToast("Đã nhét vào bộ nhớ rồi 🃏");
     flashLoaded = false;
@@ -5939,7 +6184,7 @@ document.getElementById("quickMemoryForm").addEventListener("submit", async func
   } catch (e) {
     alert("Chưa thêm được: " + (e.message || e));
   } finally {
-    btn.disabled = false; btn.textContent = "🃏 Thêm thẻ vào bộ nhớ";
+    btn.disabled = false; btn.textContent = "Lưu"; renderFlashPreview();
   }
 });
 
