@@ -2145,7 +2145,11 @@
   .theon-deck-row{border-top-color:#edf0f6}.theon-deck-row:hover,.theon-deck-row.active{background:#f6f8ff}
   .theon-progress{background:#e8ecf3}.theon-progress i{background:#22a35a}
   .theon-tool{background:#fff!important; color:#172033!important; border-color:#dbe2ef!important}
-  .flash-opt-bar,.flash-study,.flash-manager{background:#fff!important; color:#172033!important; border-color:#e3e8f2!important}
+  .flash-opt-bar,.flash-study,
+  .theon-deck-row{min-height:64px!important;padding:10px 14px!important}
+  .theon-study-btn{min-width:76px!important;min-height:44px!important;border-radius:999px!important}
+  .theon-progress{max-width:260px}
+  .flash-manager{background:#fff!important; color:#172033!important; border-color:#e3e8f2!important}
   .add-card-form{background:#fff!important; color:#172033!important; border:1px solid #e3e8f2!important;
     border-top:6px solid var(--subj-main)!important; border-radius:22px; box-shadow:0 18px 45px rgba(20,35,70,.13)!important}
   .add-card-form::before{display:none!important}
@@ -2286,6 +2290,10 @@
   .theon-deck-row:hover .theon-deck-name::before{animation:deckIconPop .45s cubic-bezier(.34,1.8,.64,1)}
   @keyframes deckIconPop{40%{transform:scale(1.18) rotate(-7deg)}}
   
+  
+  .theon-deck-row{min-height:64px!important;padding:10px 14px!important}
+  .theon-study-btn{min-width:76px!important;min-height:44px!important;border-radius:999px!important}
+  .theon-progress{max-width:260px}
   .flash-manager{background:#fff!important;color:#172033!important;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden}
   .flash-manager *{color:#172033}
   .flash-manager .fm-editor,.flash-manager textarea,.flash-manager input,.flash-manager select{background:#fff!important;color:#172033!important;border:1px solid #cbd5e1!important}
@@ -8538,7 +8546,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=22").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=23").catch(function () {});
     });
   }
 })();
