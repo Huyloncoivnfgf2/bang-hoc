@@ -18,7 +18,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
-  /* ===== Taste: Be Vietnam Pro tự host (không dùng Google Fonts link) ===== */
+  
   @font-face{font-family:"Be Vietnam Pro"; font-style:normal; font-weight:400; font-display:swap; src:url("fonts/be-vietnam-pro-vietnamese-400.woff2") format("woff2"); unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
   @font-face{font-family:"Be Vietnam Pro"; font-style:normal; font-weight:400; font-display:swap; src:url("fonts/be-vietnam-pro-latin-ext-400.woff2") format("woff2"); unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
   @font-face{font-family:"Be Vietnam Pro"; font-style:normal; font-weight:400; font-display:swap; src:url("fonts/be-vietnam-pro-latin-400.woff2") format("woff2"); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
@@ -34,11 +34,7 @@
   @font-face{font-family:"Be Vietnam Pro"; font-style:normal; font-weight:800; font-display:swap; src:url("fonts/be-vietnam-pro-vietnamese-800.woff2") format("woff2"); unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
   @font-face{font-family:"Be Vietnam Pro"; font-style:normal; font-weight:800; font-display:swap; src:url("fonts/be-vietnam-pro-latin-ext-800.woff2") format("woff2"); unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
   @font-face{font-family:"Be Vietnam Pro"; font-style:normal; font-weight:800; font-display:swap; src:url("fonts/be-vietnam-pro-latin-800.woff2") format("woff2"); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-    /* ===== Design tokens (Linear/Notion clean, 01/12/2026) =====
-     Nền trắng xám ấm, viền hairline, bóng gần như phẳng, accent indigo #5E6AD2 dùng tiết chế.
-     Bo góc: nút/ô nhập 8px; thẻ/modal 12px; dòng bài 10px; chip lọc giữ pill.
-     Màu môn pastel + chữ đậm sẫm GIỮ NGUYÊN theo ý chủ. Không dark mode (chủ đã chốt bảng sáng).
-     Khung Pomodoro + trình xem ảnh/PDF giữ nguyên token riêng đã duyệt. */
+    
   :root{
     --bg:#FAFAF9; --card:#FFFFFF; --ink:#1F1F1E; --muted:#6F6E69; --faint:#9B9B98;
     --accent:#5E6AD2; --accent-soft:#EEF0FC; --line:#E9E9E7; --line-strong:#D9D9D6;
@@ -58,7 +54,7 @@
   ::placeholder{color:var(--faint); opacity:1}
   button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 
-  /* ===== Header ===== */
+  
   header.top{position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; padding:2px 0 14px}
   .title{display:flex; align-items:center; gap:9px; font-size:17px; font-weight:600; letter-spacing:-.01em; margin-right:auto}
   .title svg{flex:none}
@@ -91,7 +87,7 @@
     padding:9px 13px; font-size:13.5px; margin:2px 0 10px}
   #notice.show{display:block}
 
-  /* ===== Tab bar ===== */
+  
   .tabbar{position:sticky; top:10px; z-index:30; background:var(--gray-soft); border:1px solid var(--line); border-radius:10px; padding:3px;
     display:flex; gap:2px; margin:4px 0 16px}
   .tabbtn{flex:1; min-width:0; appearance:none; border:1px solid transparent; background:transparent; font:inherit; font-weight:500; font-size:14px;
@@ -104,7 +100,7 @@
   section.tabpane.active{display:block; animation:paneIn .25s ease both}
   @keyframes paneIn{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
 
-  /* ===== Cards & summary blocks ===== */
+  
   .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px}
   .card h3{margin:0 0 12px; font-size:14px; font-weight:600; letter-spacing:.01em}
   .summary-grid{display:grid; grid-template-columns:1fr; gap:12px; margin-bottom:14px}
@@ -118,7 +114,7 @@
   .linklike{color:var(--accent); font-weight:500; cursor:pointer; background:none; border:0; font:inherit; padding:6px 0 0}
   .linklike:hover{text-decoration:underline}
 
-  /* ===== Rows ===== */
+  
   .grouphead{display:flex; align-items:center; gap:9px; margin:18px 2px 8px; font-weight:600; font-size:14px}
   .grouphead .gcount{color:var(--faint); font-weight:400; font-size:13px}
   .subj{display:inline-flex; align-items:center; font-weight:600; font-size:12.5px; padding:2px 9px; border-radius:6px; white-space:nowrap}
@@ -147,7 +143,7 @@
   @keyframes fadeUp{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
   .empty{color:var(--muted); text-align:center; padding:26px 10px; grid-column:1/-1}
 
-  /* ===== All tab toolbar ===== */
+  
   .toolbar{position:sticky; top:54px; z-index:20; background:var(--bg); padding:8px 0 10px}
   @media (max-width:1023px){ .toolbar{position:static} }
   .search{width:100%; font:inherit; padding:10px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; outline:none}
@@ -160,12 +156,12 @@
   .filters select{font:inherit; font-size:13.5px; padding:7px 10px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink)}
   .addbtn{margin-left:auto}
 
-  /* ===== Note & footer ===== */
+  
   .note{margin-top:20px; background:#F7F7F5; border:1px solid var(--line); border-radius:var(--radius); padding:15px 16px}
   .note h4{margin:0 0 6px; font-size:14px; font-weight:600}
   .note p{margin:0 0 10px; color:var(--muted); font-size:14px}
 
-  /* ===== Modal ===== */
+  
   .overlay{position:fixed; inset:0; background:rgba(15,15,15,.42); z-index:60; display:none; align-items:flex-end; justify-content:center; padding:0}
   @media(min-width:700px){ .overlay{align-items:center; padding:20px} }
   .overlay.open{display:flex}
@@ -197,7 +193,7 @@
     *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
   }
 
-  /* Hàng đợi hôm nay: chip lọc môn + nhóm gập/mở + lưới 2 cột trên máy tính */
+  
   .tchips{display:flex; gap:8px; overflow-x:auto; padding:2px 0 4px; margin-top:14px; scrollbar-width:none}
   .tchips::-webkit-scrollbar{display:none}
   .tchip{flex:0 0 auto; border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 13px; font-weight:500; font-size:13.5px; cursor:pointer; color:var(--muted); transition:background .15s ease, color .15s ease, border-color .15s ease}
@@ -224,7 +220,7 @@
     .rows.solo{max-height:560px; overflow-y:auto; padding-right:4px; scrollbar-width:thin}
   }
 
-  /* Tab Tất cả bài học: danh sách nằm trong khung cuộn riêng, có thanh cuộn rõ ràng */
+  
   @media (min-width:1024px){
     #allRows{max-height:calc(100vh - 215px); overflow-y:auto; padding:2px 6px 10px 2px; scrollbar-width:thin}
     #allRows::-webkit-scrollbar{width:8px}
@@ -232,17 +228,17 @@
     #allRows::-webkit-scrollbar-track{background:transparent}
   }
 
-  /* Thanh tỉ lệ tự chạy hiệu ứng bằng CSS, không phụ thuộc JS gọi sau khi vẽ */
+  
   .dist-row .bar i, .recallbox .bar i{animation:none}
 
-  /* Thanh mức nhớ chạy ngang dưới mỗi dòng bài (như bên Thống kê) */
+  
   .row{flex-wrap:wrap; row-gap:8px}
   .rowbar{flex:1 1 100%; height:6px; background:var(--gray-soft); border-radius:99px; overflow:hidden}
   .rowbar i{display:block; height:100%; border-radius:99px; animation:none}
   .grow2{display:flex; flex-direction:column; gap:8px; margin-bottom:10px}
   .gmain .grouphead:first-child{margin-top:4px}
 
-  /* Ôn bài ngay trên web: nút Đã ôn + chọn mức nhớ */
+  
   .reviewbox{margin-top:16px; border-top:1px solid var(--line); padding-top:14px}
   .grade-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
   .gradebtn{appearance:none; border:1px solid var(--line); background:#fff; border-radius:10px; padding:10px 12px; text-align:left; cursor:pointer; font:inherit; transition:border-color .15s ease, background .15s ease}
@@ -252,7 +248,7 @@
   .gradebtn:disabled{opacity:.55; cursor:default}
   .review-msg{margin-top:10px; font-size:14px; line-height:1.5}
 
-  /* Bảng chấm mức nhớ (hiện riêng khi bấm Đã ôn) */
+  
   #gradeOverlay{z-index:70; background:rgba(15,15,15,.5)}
   .grademodal{max-width:480px; padding:22px}
   .grade-list{display:flex; flex-direction:column; gap:8px; margin-top:14px}
@@ -264,7 +260,7 @@
   .gradeopt b{display:block; font-size:15.5px; font-weight:600}
   .gradeopt .ghint{display:block; color:var(--muted); font-size:13px; line-height:1.45; margin-top:1px}
 
-  /* Việc cần làm */
+  
   .taskrow{display:flex; gap:10px; align-items:flex-start; padding:10px 4px; border-bottom:1px solid var(--line)}
   .tasknum{flex:none; min-width:24px; height:24px; padding:0 6px; border-radius:999px; background:var(--accent-soft); color:var(--accent); font-size:12.5px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px}
   .taskdone .tasknum{background:var(--gray-soft); color:var(--faint)}
@@ -295,7 +291,7 @@
   .taskdonehead{border:0; background:transparent; font:inherit; font-weight:600; color:var(--muted); cursor:pointer; padding:10px 4px 2px}
   .chipcnt{background:rgba(255,255,255,.35); border-radius:999px; padding:0 6px; font-size:11.5px}
   .btn.danger{color:#B42318}
-  /* Pomodoro - giao diện tối kiểu pomodorotimer.online (GIỮ NGUYÊN token đã duyệt) */
+  
   .pomo-scene{position:relative; border-radius:18px; overflow:hidden; min-height:72vh; background:url("assets/pomo-bg.jpg") center/cover no-repeat #0B0D14; color:#fff; display:flex; flex-direction:column}
   .pomo-scene::before{content:""; position:absolute; inset:0; background:radial-gradient(ellipse at center, rgba(5,5,12,.28), rgba(5,5,12,.68) 78%), linear-gradient(rgba(5,5,12,.42), rgba(5,5,12,.55) 55%, rgba(3,3,8,.88)); pointer-events:none}
   .pomo-scene.dim2::before{background:radial-gradient(ellipse at center, rgba(5,5,12,.55), rgba(5,5,12,.85) 80%), linear-gradient(rgba(5,5,12,.65), rgba(5,5,12,.75) 55%, rgba(3,3,8,.94))}
@@ -383,7 +379,7 @@
     .pomo-quote{margin-top:26px; font-size:17px}
     .pomo-musicpanel{bottom:92px}
   }
-  /* Ghi chú */
+  
   .notetext{width:100%; font:inherit; padding:11px 13px; border-radius:10px; border:1px solid var(--line); background:#fff; outline:none; resize:vertical; line-height:1.55}
   .notetext:focus{border-color:var(--accent); box-shadow:var(--ring)}
   .note-card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; box-shadow:var(--shadow)}
@@ -394,7 +390,7 @@
   .note-actions{display:flex; gap:6px}
   .note-actions .btn.small{padding:5px 11px; font-size:12.5px}
 
-  /* Thanh định dạng ghi chú */
+  
   .ntoolbar{display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-bottom:8px}
   .ntbtn{min-width:36px; height:34px; padding:0 9px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer; font:inherit; font-size:14.5px; color:var(--ink); transition:background .15s ease, border-color .15s ease}
   .ntbtn:hover{border-color:var(--line-strong); background:#FCFCFB}
@@ -408,7 +404,7 @@
 
   .note-num{font-weight:600; color:var(--accent); background:var(--accent-soft); border-radius:6px; padding:2px 8px; font-size:12.5px}
 
-  /* Bảng trong ghi chú */
+  
   .tablewrap{overflow-x:auto; margin:8px 0}
   .tablewrap table{border-collapse:collapse; min-width:520px; font-size:14.5px; line-height:1.5}
   .note-text th, .note-text td, .notetext th, .notetext td{border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top}
@@ -418,7 +414,7 @@
   .note-text ul, .note-text ol{margin:6px 0; padding-left:22px}
   .note-text li{margin:2px 0}
 
-  /* Công thức trong chi tiết bài + xem trước */
+  
   .mathcell{white-space:pre-wrap; line-height:1.65; word-break:break-word}
   .mathcell table{border-collapse:collapse; margin:6px 0}
   .mathcell th, .mathcell td{border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top}
@@ -426,7 +422,7 @@
   .mathcell .katex-display{margin:6px 0; overflow-x:auto; overflow-y:hidden; padding:2px 0}
   .addform textarea{font-size:15px; line-height:1.6; padding:10px 12px}
 
-  /* ===== Chi tiết bài: lỗi sai đập vào mắt trước, số liệu FSRS gập lại cho gọn ===== */
+  
   #detailOverlay .modal{max-width:920px; padding:24px 28px 18px}
   #detailOverlay h3{font-size:22px; line-height:1.3; font-weight:700; letter-spacing:-.015em; margin:0 40px 7px 0}
   .d-sub{display:flex; align-items:center; gap:9px; flex-wrap:wrap; color:var(--muted); font-size:13.5px; font-weight:600}
@@ -505,7 +501,7 @@
     .detail-actions .btn{font-size:13.5px; padding:8px 7px}
   }
 
-  /* ===== Ảnh tài liệu trong chi tiết bài ===== */
+  
   .photogrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px}
   .photogrid .ph{padding:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#F1F1EF; cursor:pointer; aspect-ratio:4/3}
   .photogrid .ph{position:relative}
@@ -517,7 +513,7 @@
   .tn-toggle{margin-left:auto; background:none; border:1px solid var(--line); border-radius:8px; padding:3px 10px; font:inherit; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer}
   .tn-toggle:hover{background:#F7F7F5}
   .t5groups.collapsed{display:none}
-  /* Biểu đồ bài đến hạn 30 ngày tới (kiểu Anki Future Due) */
+  
   .fd-card{margin-bottom:14px}
   .fd-bars{display:flex; align-items:flex-end; gap:2px; height:120px; padding-top:8px}
   .fd-col{flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%}
@@ -553,7 +549,7 @@
   .workhead{width:100%; display:flex; align-items:center; gap:8px; background:none; border:none; padding:0; margin:0 0 8px; cursor:pointer; font:inherit; font-size:14px; font-weight:600; color:var(--ink); text-align:left}
   .workhead .chev{margin-left:auto; color:var(--faint); font-size:14px; transition:transform .15s}
   .workhead.open .chev{transform:rotate(90deg)}
-  /* Bảng bài tập: lưới ô nhỏ - điện thoại 3 ô/hàng, máy tính 5 ô/hàng, số thứ tự trong vòng tròn */
+  
   .rownum{display:none}
   body .gaccord .rows, body .gmain > .grouphead + .rows, body .grow2, body #allRows{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
   body .rows.collapsed{display:none}
@@ -584,7 +580,7 @@
   .paste-target{outline:2px solid var(--accent); outline-offset:2px}
   #fPhotoDrop:focus:not(:focus-visible){outline:none}
 
-  /* ===== Làm đẹp: bóng + điểm nhấn nhìn thấy cả trên điện thoại (giữ nguyên bố cục/màu) ===== */
+  
   .card{box-shadow:0 2px 12px rgba(15,15,15,.07)}
   .tabbar{box-shadow:0 2px 10px rgba(15,15,15,.05)}
   .row{box-shadow:0 2px 10px rgba(15,15,15,.06); transition:background .15s ease, border-color .15s ease, box-shadow .2s ease, transform .2s ease}
@@ -606,7 +602,7 @@
     .photogrid .ph:hover img{transform:none}
   }
 
-  /* ===== Làm đẹp v3: điểm nhấn nhìn thấy ngay, cả trên điện thoại ===== */
+  
   body{background:linear-gradient(180deg, rgba(94,106,210,.07), rgba(94,106,210,0) 340px), var(--bg)}
   .chipstat:has(.n-blue){background:#EEF0FC}
   .chipstat:has(.n-orange){background:#FFF4E8}
@@ -619,7 +615,7 @@
   body .recallbox .pct{font-size:14px}
   body .rowbar{height:5px}
 
-  /* Điện thoại: thanh tab vừa khít màn hình, không tràn ngang */
+  
   @media(max-width:640px){
     .tabbar{overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch}
     .tabbar::-webkit-scrollbar{display:none}
@@ -633,7 +629,7 @@
   .summary-grid>*{min-width:0}
   .card{min-width:0}
 
-  /* ===== File bài làm (PDF) ===== */
+  
   .filerow{display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:10px; padding:9px 11px; margin-top:8px; background:#FAFAF9}
   .filerow .fname{flex:1; min-width:0; font-weight:500; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .filerow .ftag{flex:none; font-size:11px; font-weight:700; letter-spacing:.04em; padding:3px 8px; border-radius:6px; background:var(--accent-soft); color:var(--accent)}
@@ -663,7 +659,7 @@
   .pdfnav{display:flex; align-items:center; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap}
   .pdfnav .btn:disabled{opacity:.45; cursor:default}
 
-  /* ===== Hình nền tuỳ chọn: ảnh cố định sau giao diện + lớp phủ sáng + thẻ kính mờ ===== */
+  
   #pageBackground{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; display:none; background:#E9E9E6}
   body.custom-bg{background:#E9E9E6}
   body.custom-bg #pageBackground{display:block}
@@ -735,7 +731,7 @@
   .bg-note{font-size:12px; line-height:1.45; color:var(--muted); margin-top:10px; text-align:center}
   @media(max-width:640px){ .background-panel{top:10px; right:10px; max-height:calc(100dvh - 20px)} .bg-preset-thumb{height:46px} }
 
-  /* ===== UI v4 (11/12/2026): app học bài mềm, màu có điểm nhấn, thẻ nổi rõ ===== */
+  
   :root{--radius:18px; --shadow:0 6px 20px rgba(31,31,30,.055);
     --shadow-pop:0 10px 30px rgba(31,31,30,.12),0 24px 64px rgba(31,31,30,.14)}
   .btn{border-radius:11px; font-weight:600; box-shadow:0 1px 2px rgba(31,31,30,.04)}
@@ -765,7 +761,7 @@
   .xbtn{border-radius:50%}
   #toast{border-radius:999px; padding:11px 18px; box-shadow:0 14px 36px rgba(15,15,15,.22)}
 
-  /* Ghi chú: mỗi thẻ một màu môn, đầu thẻ gọn, chữ đọc rõ cả trên hình nền */
+  
   #pane-notes .note-composer{position:relative; overflow:hidden; padding:20px}
   #pane-notes .note-composer::before{content:""; position:absolute; inset:0 0 auto; height:5px;
     background:linear-gradient(90deg,#5E6AD2,#A78BFA,#F0A6C0,#F6C177)}
@@ -823,7 +819,7 @@
     .note-text td .katex{font-size:.94em}
   }
 
-  /* Chấm mức nhớ: đầu bảng màu tím, bốn thẻ chọn lớn, mức đã chọn nổi hẳn lên */
+  
   #gradeOverlay{background:rgba(18,18,32,.56); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px)}
   .grademodal{max-width:530px; padding:0; overflow:auto; border-radius:24px 24px 0 0}
   @media(min-width:700px){.grademodal{border-radius:24px}}
@@ -879,7 +875,7 @@
     .gradeopt{gap:11px; padding:12px 12px 12px 14px}
     .gradeopt .gdot{width:36px; height:36px}
   }
-  /* ===== UI v5 (12/12/2026): đầu trang + chi tiết bài màu mè, đặc sắc hơn ===== */
+  
   header.top{padding:18px; margin-bottom:14px; border:1px solid rgba(255,255,255,.88); border-radius:24px;
     background:
       radial-gradient(circle at 92% -30%,rgba(240,166,192,.42),transparent 36%),
@@ -941,7 +937,7 @@
     header.top .boardswitch .boardbtn{font-size:14px; padding:10px 6px}
   }
 
-  /* Chi tiết bài: hero theo màu môn */
+  
   #detailOverlay .modal{background:linear-gradient(180deg,#FFFFFF,#FBFAFF 42%,#FFFFFF)}
   #detailOverlay .xbtn{z-index:4; background:rgba(255,255,255,.88); border-color:rgba(31,31,30,.10);
     box-shadow:0 8px 22px rgba(31,31,30,.14); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px)}
@@ -1018,7 +1014,7 @@
     .d-hero .d-quick{padding:13px}
     .d-hero .d-recall{font-size:30px; padding:7px 10px}
   }
-  /* ===== UI v6 (12/12/2026): form Thêm bài/câu sai màu theo môn ===== */
+  
   #addOverlay .modal{--subj-bg:#CCE0FA; --subj-fg:#0D1A40; --subj-bar:#4A7FD4;
     max-width:790px; padding:24px; background:linear-gradient(180deg,#fff,#FBFAFF 38%,#fff)}
   #addOverlay .xbtn{z-index:4; background:rgba(255,255,255,.9); border-color:rgba(31,31,30,.10);
@@ -1095,8 +1091,8 @@
     #addOverlay #addForm{grid-template-columns:1fr; gap:11px}
     #addOverlay .add-field,#addOverlay .add-zone{padding:13px}
   }
-  /* ===== UI v7 (12/12/2026): kéo màu về mức tinh tế + lưới bài/toolbar ===== */
-  /* Đầu trang: trắng kính, một màu nhấn chính, bỏ cầu vồng kẹo */
+  
+  
   header.top{padding:16px 18px; border-radius:20px; border-color:rgba(255,255,255,.92);
     background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(248,250,252,.90));
     box-shadow:0 14px 36px rgba(15,23,42,.10),inset 0 1px 0 #fff}
@@ -1127,7 +1123,7 @@
   body .tabbtn.active{background:#4F46E5 !important; color:#fff !important;
     box-shadow:0 10px 24px rgba(79,70,229,.24)}
 
-  /* Form Thêm: giữ màu môn nhưng giảm kẹo */
+  
   .add-hero::before{background:var(--subj-bar)}
   #addOverlay .add-field,#addOverlay .add-zone{
     background:linear-gradient(145deg,color-mix(in srgb,var(--field-bg) 42%,#fff),rgba(255,255,255,.97) 72%)}
@@ -1135,7 +1131,7 @@
     box-shadow:0 14px 30px rgba(79,70,229,.24)}
   #addOverlay #fPreviewBtn{background:rgba(255,255,255,.92); border-color:#E2E8F0; color:#334155}
 
-  /* Toolbar Tất cả bài học */
+  
   #pane-all .toolbar{padding:14px; margin-bottom:12px; border:1px solid rgba(255,255,255,.92); border-radius:20px;
     background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(248,250,252,.90));
     box-shadow:0 14px 34px rgba(15,23,42,.09),inset 0 1px 0 #fff;
@@ -1166,7 +1162,7 @@
     background:rgba(255,255,255,.88); border:1px solid rgba(226,232,240,.95); color:#475569 !important;
     font-size:13px; font-weight:700; box-shadow:0 6px 16px rgba(15,23,42,.05)}
 
-  /* Ô bài: nhuốm màu môn, % nhớ thành pill, thanh gradient có sọc */
+  
   body .row, body.custom-bg.glass-bg .row{--subj-bg:#EEF2F7; --subj-fg:#1A2332; --subj-bar:#94A3B8; --recall-color:#94A3B8;
     position:relative; overflow:hidden; isolation:isolate; padding:15px 11px 12px; gap:6px; row-gap:6px;
     border:1px solid color-mix(in srgb,var(--subj-bar) 30%,#fff); border-radius:18px;
@@ -1203,48 +1199,48 @@
     body .row-topic{font-size:13.5px}
     body .recallbox .pct{min-width:52px; font-size:14.5px; padding:3px 8px}
   }
-  /* Form Thêm: thẻ trung tính, màu chỉ ở môn/lỗi sai/đáp án */
+  
   #addOverlay .add-topic,#addOverlay .add-grade,#addOverlay .add-date,
   #addOverlay .add-photo,#addOverlay .add-work,#addOverlay .add-file{
     --field-bg:#F8FAFC; --field-line:#E2E8F0; --field-accent:#CBD5E1}
   #addOverlay .add-notebook{--field-bg:#F8FAFC; --field-line:#E2E8F0; --field-accent:var(--subj-bar)}
   #addHeroMark{right:56px}
   @media(max-width:640px){#addHeroMark{right:44px}}
-  /* Thanh mức nhớ: một màu duy nhất theo % nhớ, không pha màu môn */
+  
   body .rowbar i{background:var(--recall-color) !important}
   body .rowbar i::after{content:none}
   .d-hero .d-quick-bar i{background:var(--recall-color) !important}
   .d-hero .d-quick-bar i::after{content:none}
-  /* Panel Hình nền nằm ngoài header, nền đặc, luôn trên tab/toolbar */
+  
   .background-panel{z-index:80; width:min(400px,calc(100vw - 20px)); background:#fff;
     border-color:#E2E8F0; box-shadow:0 24px 64px rgba(15,23,42,.24)}
   .bg-drop{border-color:#C7D2FE; background:#EEF2FF}
   .bg-actions #bgDone{background:#4F46E5; box-shadow:0 10px 24px rgba(79,70,229,.24)}
-  /* Lớp dính và ô bài đặc nền để không xuyên chữ khi cuộn */
+  
   body .tabbar, body.custom-bg.glass-bg .tabbar{background:rgba(255,255,255,.97)}
   #pane-all .toolbar{background:rgba(255,255,255,.97)}
   body .row, body.custom-bg.glass-bg .row{
     background:linear-gradient(155deg,color-mix(in srgb,var(--subj-bg) 58%,#fff),#fff 68%)}
-  /* Thẻ nội dung đặc nền, dải 6 bài không xuyên chữ và không bóp nhóm môn */
+  
   body.custom-bg.glass-bg .card, body.custom-bg.glass-bg .note,
   body.custom-bg.glass-bg .gside-item{background:rgba(255,255,255,.97)}
   body .today-top5{background:#fff}
   @media(min-width:1024px){.t5groups{grid-template-columns:1fr}}
   @media(min-width:1024px){.t5rows{grid-template-columns:repeat(6,minmax(0,1fr))}}
-  /* Bảng bài chưa có ảnh/file nằm ngoài header, nổi trên tab/toolbar */
+  
   .missing-panel{position:fixed; top:14px; right:14px; z-index:79;
     width:min(430px,calc(100vw - 20px)); max-height:calc(100dvh - 28px);
     background:#fff; border-color:#E2E8F0; border-radius:18px; padding:16px;
     box-shadow:0 24px 64px rgba(15,23,42,.24)}
   body.custom-bg .missing-panel{background:#fff}
-  /* Hàng môn đọc rõ trên mọi hình nền; thẻ GẤP NHẤT căn trái gọn */
+  
   body .grouphead{background:rgba(255,255,255,.96); border:1px solid rgba(226,232,240,.95);
     border-radius:14px; padding:8px 10px; margin:14px 0 8px;
     box-shadow:0 6px 18px rgba(15,23,42,.08)}
   body .grouphead .gcount{color:#475569; font-weight:600}
   body .grouphead .chev{color:#475569; font-weight:700}
   .card.urgent .row-sub{justify-content:flex-start}
-  /* Trình xem ảnh điện thoại: nền đặc, điều khiển gọn, ảnh ngang tự xoay */
+  
   #imgOverlay{background:#05070D}
   #imgOverlay .modal{padding-top:calc(12px + env(safe-area-inset-top))}
   #imgOverlay #imgTitle{display:inline-block; max-width:calc(100% - 52px); padding:7px 12px;
@@ -1254,7 +1250,7 @@
     background:rgba(255,255,255,.11); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px)}
   #imgOverlay #imgRotate{color:#A5F3FC}
   @media(min-width:701px){#imgOverlay #imgRotate{display:none}}
-  /* Form Sửa trong chi tiết: gọn, rõ môn, máy tính hai cột */
+  
   #editBox{background:#fff; border:1px solid #E2E8F0; border-radius:18px; padding:16px;
     box-shadow:0 12px 32px rgba(15,23,42,.08)}
   #editForm{display:grid; grid-template-columns:1fr; gap:12px}
@@ -1270,7 +1266,7 @@
     #editForm > label:first-child, #editForm > .flabel, #editForm > .formerr,
     #editForm > div:last-child{grid-column:1/-1}
   }
-  /* Hoạ tiết nhẹ cho chi tiết bài: chấm sao, quỹ đạo, vân chấm mờ */
+  
   .d-hero{background-image:
       radial-gradient(circle,rgba(255,255,255,.95) 1.6px,transparent 2.2px),
       radial-gradient(circle,color-mix(in srgb,var(--subj-bar) 55%,#fff) 1.4px,transparent 2px),
@@ -1292,7 +1288,7 @@
       radial-gradient(circle,rgba(217,119,6,.16) 1.4px,transparent 2px),
       linear-gradient(145deg,#FFF9E8,#FFEDC9);
     background-size:24px 24px,auto; background-position:calc(100% - 6px) 6px,0 0}
-  /* Xoay ngang trên điện thoại: ảnh chiếm toàn màn hình */
+  
   @media(max-width:700px){
     #imgOverlay .modal.imgrotated{padding:0}
     #imgOverlay .modal.imgrotated #imgTitle,
@@ -1309,7 +1305,7 @@
       right:14px; z-index:6; background:rgba(15,23,42,.72)}
     #imgOverlay .modal.imgrotated .imgnav{display:none}
   }
-  /* Dấu ! bài chưa có tài liệu */
+  
   body .rowmissing{position:absolute; top:9px; left:9px; z-index:3; width:29px; height:29px;
     display:flex; align-items:center; justify-content:center; border-radius:50%;
     background:linear-gradient(145deg,#F59E0B,#DC2626); color:#fff; font-size:18px; font-weight:900;
@@ -1322,7 +1318,7 @@
     50%{transform:scale(1.10) rotate(-5deg); box-shadow:0 8px 20px rgba(220,38,38,.38),0 0 0 7px rgba(245,158,11,0)}
   }
   @media(prefers-reduced-motion:reduce){body .rowmissing{animation:none}}
-  /* Animation khi đưa chuột vào ô bài */
+  
   body .row{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
   body .row:hover{transform:translateY(-4px) scale(1.012);
     border-color:var(--subj-bar); box-shadow:0 16px 34px rgba(15,23,42,.14)}
@@ -1342,7 +1338,7 @@
     body .row:hover{transform:none}
     body .row:hover .rowbar i::after{animation:none}
   }
-  /* Hover ô bài: mượt, nảy nhẹ, vui mắt */
+  
   body .row{transition:transform .34s cubic-bezier(.34,1.56,.64,1),
     box-shadow .28s ease,border-color .22s ease; will-change:transform}
   body .row:hover{transform:translateY(-6px) scale(1.018) rotate(-.25deg);
@@ -1368,7 +1364,7 @@
     body .row:hover .recallbox,body .row:hover .subj{transform:none}
     body .row:hover .rowmissing{animation:none}
   }
-  /* Tối ưu điện thoại: chạm dễ, không tràn ngang, animation thay hover bằng active */
+  
   @media(max-width:700px){
     html{-webkit-text-size-adjust:100%}
     body{overflow-x:hidden}
@@ -1416,7 +1412,7 @@
     body .row-topic{font-size:12.5px}
     body .subj{font-size:10.5px; padding:2px 6px}
   }
-  /* Cuộn mượt: giảm blur/bóng/animation nặng, nhất là điện thoại */
+  
   body .row{will-change:auto}
   body .rowmissing{animation:missingPulseLite 1.8s ease-in-out infinite}
   @keyframes missingPulseLite{
@@ -1437,7 +1433,7 @@
     .photogrid .ph:hover img{transform:none}
   }
 
-  /* Bảng chấm mức nhớ: gọn vừa màn hình, vui nhộn, phản hồi nhanh */
+  
   #gradeOverlay{backdrop-filter:none; -webkit-backdrop-filter:none}
   #gradeOverlay.open .grademodal{animation:gradePop .20s cubic-bezier(.34,1.45,.64,1)}
   @keyframes gradePop{from{opacity:0; transform:translateY(14px) scale(.97)}to{opacity:1; transform:none}}
@@ -1482,7 +1478,7 @@
     #gradeOverlay.open .grademodal,.gradeopt,.gradeopt.selected{animation:none}
   }
 
-  /* Chi tiết bài: hero nổi bật, vui nhộn hơn */
+  
   .d-hero{background-image:
       radial-gradient(circle,rgba(255,255,255,.98) 1.8px,transparent 2.5px),
       radial-gradient(circle,color-mix(in srgb,var(--subj-bar) 68%,#fff) 1.6px,transparent 2.3px),
@@ -1509,7 +1505,7 @@
   .d-hero .d-quick-meta span:nth-child(3){transform:rotate(-.6deg)}
   .d-hero .d-quick-meta span:nth-child(4){transform:rotate(1deg)}
 
-  /* Chi tiết bài phần dưới: gọn, sạch, hết cẩu */
+  
   #detailBody .d-sec{margin-top:14px}
   #detailBody .d-sec h4{margin:0 0 7px; font-size:13.5px; font-weight:800; letter-spacing:.01em}
   #detailBody .d-sec h4::before{width:7px; height:17px}
@@ -1540,7 +1536,7 @@
   #detailBody .d-disclosure{border-radius:15px; box-shadow:0 5px 16px rgba(15,23,42,.05)}
   #detailBody .d-disclosure-toggle{padding:11px 14px; background:#F6F7FC}
 
-  /* Vui nhộn thêm: bản riêng, không vừa ý thì revert commit này */
+  
   header.top .title svg{transition:transform .3s cubic-bezier(.34,1.8,.64,1)}
   header.top .title:hover svg{transform:rotate(-7deg) scale(1.08)}
   header.top .chipstat{transition:transform .22s cubic-bezier(.34,1.7,.64,1),box-shadow .22s ease}
@@ -1581,7 +1577,7 @@
     .note-entry,.todo-item,#detailBody .d-media,.photogrid .ph{transition:none}
   }
 
-  /* Nhớ lẻ: ghi nhanh thứ hay quên lặt vặt */
+  
   .quick-memory-panel{width:min(390px,calc(100vw - 24px))}
   .quick-memory-form{display:flex; gap:8px; margin-top:12px}
   .quick-memory-form input{flex:1; min-width:0; min-height:48px; padding:11px 13px;
@@ -1595,7 +1591,7 @@
   .quick-memory-empty{padding:10px 12px; border:1.5px dashed #DDD6FE; border-radius:13px;
     color:var(--muted); font-size:13.5px; text-align:center}
 
-  /* Flashcard nhớ lẻ kiểu Anki */
+  
   .quick-memory-panel{width:min(460px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow-y:auto}
   .flash-study{margin-top:12px}
   .flash-card{min-height:150px; display:grid; place-items:center; text-align:center; padding:22px 18px;
@@ -1620,7 +1616,7 @@
   .flash-form input:focus{outline:none; border-color:#7C5CFC; box-shadow:0 0 0 4px rgba(124,92,252,.16)}
   .flash-form .btn{min-height:48px; border-radius:14px; font-weight:850}
 
-  /* Flashcard nhớ lẻ: thêm thẻ đẹp và vui hơn */
+  
   .flash-card{animation:flashIn .24s cubic-bezier(.34,1.5,.64,1)}
   @keyframes flashIn{from{opacity:0; transform:translateY(8px) rotate(-.6deg) scale(.98)}to{opacity:1; transform:none}}
   .flash-form{padding:13px; border:1.5px solid #EDE9FE; border-radius:18px;
@@ -1654,7 +1650,7 @@
   @keyframes flashBolt{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.18) rotate(-8deg)}}
   @media(prefers-reduced-motion:reduce){.flash-opt-notice,.flash-opt-notice .flash-opt-bolt{animation:none}}
 
-  /* Trang riêng Flashcard nhớ lẻ */
+  
   .flash-page{max-width:760px; margin:0 auto; padding:20px;
     background:linear-gradient(160deg,rgba(255,255,255,.98),#FBFAFF 55%,#FFF7ED)}
   .flash-page h3{font-size:22px; margin:0 0 6px}
@@ -1729,7 +1725,7 @@
     .flash-deck-head,.flash-deck-row{grid-template-columns:1fr 48px 48px 62px; padding-left:11px; padding-right:11px}
   }
 
-  /* Nhớ lẻ: giao diện khoa học kiểu Anki, trung tính */
+  
   .flash-page{max-width:820px; margin:0 auto; padding:22px; background:#fff; color:#171717;
     border:1px solid #E5E5E0; border-radius:16px; box-shadow:none}
   .flash-page h3{font-size:22px; font-weight:750; letter-spacing:-.02em; margin:0}
@@ -1791,7 +1787,7 @@
   .flash-del:hover{background:#FFF5F5; transform:none}
   @media(max-width:640px){.flash-page{padding:16px 13px}.flash-form{padding:14px}}
 
-  /* Thanh soạn Nhớ lẻ gọn kiểu Anki */
+  
   .flash-form .ntoolbar,.flash-editor-card .ntoolbar{display:flex; align-items:center; gap:2px; flex-wrap:wrap;
     padding:5px 6px; border:1px solid #3A3A3A; border-bottom:0; border-radius:9px 9px 0 0; background:#2F2F2F}
   .flash-form .ntbtn,.flash-editor-card .ntbtn{min-width:34px; height:32px; padding:0 7px; border:0; border-radius:6px;
@@ -1806,7 +1802,7 @@
   .flash-deck-row{padding:6px 12px; font-size:14px; line-height:1.35}
   .flash-deck-name{font-weight:600}
 
-  /* Duyệt thẻ kiểu Anki: lọc trái, bảng giữa, sửa phải */
+  
   .flash-page{max-width:1180px}
   .flash-manager{margin-top:20px; padding-top:0; border-top:0}
   .anki-browser{background:#242424; color:#EDEDED; border:1px solid #3A3A3A; border-radius:12px; overflow:hidden}
@@ -1864,7 +1860,7 @@
   .flash-form input[type="url"]{min-height:44px; padding:10px 12px; border:1px solid #D8D8D3; border-radius:10px; background:#fff; font:inherit}
   .flash-note::before{content:"GIẢI THÍCH"}
 
-  /* ThẻÔn trong Bảng học: dark theme khoa học */
+  
   .flash-page{max-width:1180px; background:#2b2b2b; color:#f2f2f2; border:1px solid #444; border-radius:12px;
     box-shadow:0 8px 24px rgba(0,0,0,.18); font-family:Inter,"Segoe UI",system-ui,sans-serif}
   .theon-top{display:flex; align-items:center; gap:18px}
@@ -2064,7 +2060,7 @@
     .add-savebar{display:grid; grid-template-columns:1fr 1fr}.add-draft{grid-column:1/-1}.add-save{grid-column:1/-1}
   }
 
-  /* Thêm thẻ: theme riêng, màu đổi theo môn */
+  
   .add-card-form{
     --subj-main:#7c5cff; --subj-soft:rgba(124,92,255,.08); --subj-ring:rgba(124,92,255,.2);
     max-width:1040px; margin:22px auto; padding:26px; position:relative; isolation:isolate;
@@ -2113,7 +2109,7 @@
     .add-card-grid{grid-template-columns:1fr; gap:14px}
   }
 
-  /* Sửa độ đọc: modal kính sáng, không để ảnh nền nuốt chữ */
+  
   .flash-page .add-card-form{background:rgba(255,255,255,.96)!important; color:#1d1b2e!important}
   .flash-page.flash-dark .add-card-form{background:rgba(29,27,46,.97)!important; color:#f2f2f2!important}
   .add-card-form::before{inset:-18px; opacity:.9}
@@ -2128,7 +2124,7 @@
   .add-mode button.active{color:#fff!important}
   .add-error{position:relative; z-index:2}
 
-  /* Nhớ lẻ cùng theme Bảng học: trắng kính, màu môn, thanh nhớ một màu */
+  
   .flash-page{background:rgba(255,255,255,.94)!important; color:#172033!important; border:1px solid rgba(255,255,255,.9)!important;
     border-radius:22px; box-shadow:0 18px 45px rgba(20,35,70,.14)}
   .theon-top h3{color:#172033!important}
@@ -2216,7 +2212,7 @@
 
   .add-card-form.collapsed .add-card-grid,.add-card-form.collapsed .add-savebar{display:none!important}
 
-  /* Nhớ lẻ vui nhộn cùng theme web */
+  
   .flash-page{position:relative; overflow:hidden}
   .flash-page::after{content:"✦  ✧  ★"; position:absolute; right:22px; top:14px; color:#c7d2fe;
     font-size:18px; letter-spacing:8px; pointer-events:none}
@@ -2250,7 +2246,7 @@
   .flash-grade button:hover{transform:translateY(-3px) rotate(-1deg)}
   @media(max-width:768px){.flash-page::after{display:none}.theon-deck-row:hover{transform:none}}
 
-  /* Nhớ lẻ theo kiểu chi tiết bài: hero chấm bi + chip pastel */
+  
   .flash-page{background:
     radial-gradient(circle at 85% 0,rgba(214,69,122,.14),transparent 34%),
     radial-gradient(circle at 0 0,rgba(79,70,229,.12),transparent 30%),
@@ -2557,469 +2553,7 @@
         <b id="bgDropTitle">Chọn ảnh từ máy</b>
         <span id="bgDropSub">hoặc kéo thả / dán Ctrl+V vào đây</span>
       </div>
-      <input id="bgFile" type="file" accept="image/*" hidden>
-      <div class="bg-urlrow">
-        <input id="bgUrl" type="url" inputmode="url" placeholder="Dán link ảnh https://…" aria-label="Link ảnh nền">
-        <button class="btn small" id="bgUseUrl" type="button">Dùng link</button>
-      </div>
-      <div class="bg-section-title">Mẫu có sẵn</div>
-      <div class="bg-presets" id="bgPresets"></div>
-      <div class="bg-control">
-        <div class="bg-control-head"><label for="bgVeil">Phủ sáng để dễ đọc</label><output id="bgVeilVal">52%</output></div>
-        <input id="bgVeil" type="range" min="0" max="88" step="1" value="52">
-      </div>
-      <div class="bg-control">
-        <div class="bg-control-head"><label for="bgBlur">Làm mờ hình nền</label><output id="bgBlurVal">0px</output></div>
-        <input id="bgBlur" type="range" min="0" max="16" step="1" value="0">
-      </div>
-      <div class="bg-grid2">
-        <label>Vị trí ảnh
-          <select id="bgPosition">
-            <option value="center">Ở giữa</option>
-            <option value="top">Phần trên</option>
-            <option value="bottom">Phần dưới</option>
-            <option value="left">Bên trái</option>
-            <option value="right">Bên phải</option>
-          </select>
-        </label>
-        <label>Màu tự chọn
-          <span class="bg-colorrow"><input id="bgColor" type="color" value="#e8eaf6"><span id="bgColorText">#E8EAF6</span></span>
-        </label>
-      </div>
-      <label class="bg-switch">
-        <span><b>Thẻ kính mờ</b><small>Cho hình nền xuyên nhẹ qua các thẻ học</small></span>
-        <input id="bgGlass" type="checkbox" checked>
-      </label>
-      <div class="bg-actions">
-        <button class="btn" id="bgReset" type="button">Về nền mặc định</button>
-        <button class="btn primary" id="bgDone" type="button">Xong</button>
-      </div>
-      <div class="bg-note">Ảnh bạn chọn chỉ lưu trên máy/trình duyệt này, không tải lên Google Sheet.</div>
-    </div>
-
-  <div id="notice" role="status"></div>
-
-  <nav class="tabbar" aria-label="Mục chính">
-    <button class="tabbtn active" data-tab="today" type="button">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-      Hôm nay <span class="cnt" id="todayCnt">0</span>
-    </button>
-    <button class="tabbtn" data-tab="all" type="button">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg>
-      Tất cả bài học
-    </button>
-    <button class="tabbtn" data-tab="notes" type="button">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-      Ghi chú
-    </button>
-    <button class="tabbtn" data-tab="tasks" type="button">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg>
-      Việc cần làm <span class="cnt" id="tasksCnt" style="display:none">0</span>
-    </button>
-    <button class="tabbtn" data-tab="flash" type="button">
-      🧠 Nhớ lẻ <span class="cnt" id="flashCnt" style="display:none">0</span>
-    </button>
-    <button class="tabbtn" data-tab="pomo" type="button">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
-      Pomodoro
-    </button>
-  </nav>
-
-  <!-- ===== TAB HÔM NAY ===== -->
-  <section class="tabpane active" id="pane-today">
-    <div id="todayNotice"></div>
-    <div class="summary-grid">
-      <div class="card">
-        <h3>Phân bố theo % nhớ</h3>
-        <div id="distRecallToday"></div>
-      </div>
-      <div class="card">
-        <h3>Mức nhớ theo môn</h3>
-        <div id="quickSummary"></div>
-      </div>
-    </div>
-
-    <div id="futureDueBox"></div>
-    <div id="urgentBox"></div>
-    <div id="todayGroups"></div>
-
-    <div class="note">
-      <h4>Ghi nhận đã ôn ở đâu?</h4>
-      <p>Ôn xong bài nào, bấm vào bài đó rồi chọn <b>✓ Đã ôn xong</b> và chấm mức nhớ thật lòng. Web sẽ tự tính FSRS và ghi ngày ôn tiếp theo vào Google Sheet cho bạn.</p>
-      <a class="btn small" href="https://docs.google.com/spreadsheets/d/11RklBcauP9tG--BFHY4a5ysHHIrgH43Hb-uPJbqJ27I" target="_blank" rel="noopener">Mở Google Sheet</a>
-    </div>
-  </section>
-
-  <!-- ===== TAB TẤT CẢ BÀI HỌC ===== -->
-  <section class="tabpane" id="pane-all">
-    <div class="toolbar">
-      <input class="search" id="searchBox" type="search" placeholder="Tìm theo tên bài…" autocomplete="off">
-      <div class="filters">
-        <span id="subjChips"></span>
-        <select id="statusSel" aria-label="Lọc theo trạng thái">
-          <option value="">Mọi trạng thái</option>
-          <option>Trễ hạn</option>
-          <option>Hôm nay cần ôn</option>
-          <option>Chờ đặt lịch</option>
-        </select>
-        <select id="recallSel" aria-label="Lọc theo mức nhớ">
-          <option value="">Mọi mức nhớ</option>
-          <option value="g1">Nhớ ≥ 90%</option>
-          <option value="g2">80 - 90%</option>
-          <option value="g3">70 - 80%</option>
-          <option value="g4">50 - 70%</option>
-          <option value="g5">Dưới 50%</option>
-        </select>
-        <button class="btn primary small addbtn" id="btnAdd" type="button">+ Thêm bài mới</button>
-      </div>
-    </div>
-    <div class="duetxt" id="allCount" style="margin:2px 2px 10px"></div>
-    <div class="rows" id="allRows"></div>
-  </section>
-
-  <!-- ===== TAB GHI CHÚ ===== -->
-  <section class="tabpane" id="pane-notes">
-    <div class="card note-composer">
-      <h3>✍️ Ghi chú nhanh</h3>
-      <p style="color:var(--muted);font-size:13.5px;margin:0 0 10px">Viết gì cũng được - ghi chú lưu vào tab <b>Ghi chú</b> trong Google Sheet của bạn nên không sợ mất, mở Sheet cũng thấy.</p>
-      <form id="noteForm">
-        <div style="font-size:13px;color:var(--muted);font-weight:600;margin-bottom:6px">Môn của ghi chú:</div>
-        <div class="chips" id="noteSubjChips" style="margin-bottom:10px"></div>
-        <div class="ntoolbar" data-for="noteInput" id="noteToolbar"></div>
-        <div id="noteInput" class="notetext rich" contenteditable="true" data-placeholder="Viết ghi chú… công thức gõ kiểu $x^2 + y^2 = r^2$"></div>
-        <div class="formerr" id="noteError"></div>
-        <div id="noteSaveInfo" style="font-size:13.5px;margin-top:10px">📁 Sẽ lưu vào môn: <b>Chung</b></div>
-        <button class="btn primary" type="submit" id="noteSave" style="width:100%;justify-content:center;margin-top:8px">Lưu ghi chú</button>
-        <button class="btn" type="button" style="width:100%;justify-content:center;margin-top:8px" onclick="togglePreview('noteInput','notePreview',this)">👀 Xem trước</button>
-        <div id="notePreview" class="note-card" style="display:none;margin-top:10px"></div>
-        <p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Mẹo: công thức viết dạng $...$ (cùng dòng) hoặc $$...$$ (riêng một dòng) - web tự hiện thành công thức đẹp.</p>
-      </form>
-    </div>
-    <div class="note-filterbar"><span class="note-filter-label">Lọc theo môn:</span><div class="chips" id="noteFilterChips" style="flex:1;min-width:230px;width:auto"></div></div>
-    <div id="notesList" style="display:flex;flex-direction:column;gap:13px;margin-top:12px"></div>
-  </section>
-
-  <!-- ===== TAB VIỆC CẦN LÀM ===== -->
-  <section class="tabpane" id="pane-tasks">
-    <div class="card">
-      <h3>✅ Việc cần làm</h3>
-      <p style="color:var(--muted);font-size:13.5px;margin:0 0 10px">Việc cần làm lưu vào tab <b>Việc cần làm</b> trong Google Sheet của bạn nên không sợ mất, mở Sheet cũng thấy.</p>
-      <div class="chips" id="taskListChips" style="margin-bottom:10px"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <input class="taskin" id="taskAddInput" style="flex:1;min-width:200px" placeholder="Thêm việc cần làm… rồi Enter" autocomplete="off">
-        <button class="btn primary small" id="taskAddBtn" type="button">+ Thêm việc</button>
-        <select id="taskSortSel" aria-label="Sắp xếp việc" class="taskin" style="width:auto">
-          <option value="order">Thứ tự của tôi</option>
-          <option value="date">Ngày</option>
-          <option value="star">Có gắn sao</option>
-          <option value="title">Tiêu đề</option>
-        </select>
-      </div>
-      <div id="taskAddInfo" style="font-size:13.5px;margin-top:8px"></div>
-      <div id="taskListOpts" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"></div>
-      <div id="tasksList" style="margin-top:6px"></div>
-      <div id="tasksDoneBox"></div>
-    </div>
-  </section>
-
-  <!-- ===== TAB FLASHCARD NHỚ LẺ ===== -->
-  <section class="tabpane" id="pane-flash">
-    <div class="card flash-page">
-      <div class="theon-top"><h3>ThẻÔn</h3><input id="theonSearch" type="search" placeholder="Tìm bộ thẻ, thẻ, nhãn…"><div class="theon-avatar">T</div></div>
-      <div class="mp-sub">Mục tiêu ghi nhớ 95%</div>
-      <div id="flashDecks"></div>
-      <div id="flashOptimizedBar"></div>
-      <div id="flashStudy" class="flash-study"></div>
-      <form id="quickMemoryForm" class="flash-form add-card-form collapsed">
-        <div class="add-card-head">
-          <h3>Thêm thẻ mới</h3>
-          <span class="add-card-shortcut">Ctrl+Enter để lưu</span>
-          
-          <button class="theon-tool" type="button" onclick="document.getElementById('quickMemoryForm').classList.toggle('collapsed');this.textContent=document.getElementById('quickMemoryForm').classList.contains('collapsed')?'▸ Hiện':'▾ Ẩn'">▸ Hiện</button><button class="add-close" type="button" aria-label="Đóng" onclick="document.getElementById('flashStudy').scrollIntoView({behavior:'smooth'})">×</button>
-        </div>
-        <div class="add-card-grid">
-          <div class="add-card-main">
-            <section class="add-step">
-              <div class="add-step-title"><span>1</span><h4>Bộ thẻ</h4></div>
-              <div class="chips add-deck-chips" id="flashSubjChips"></div>
-              <div id="flashDeckHint" class="add-hint"></div>
-            </section>
-            <section class="add-step">
-              <div class="add-step-title"><span>2</span><h4>Nội dung</h4></div>
-              <div class="add-mode segmented">
-                <button type="button" id="flashModeBasic" class="active" onclick="setFlashAddMode('basic')">Hỏi – đáp</button>
-                <button type="button" id="flashModeCloze" onclick="setFlashAddMode('cloze')">Điền khuyết</button>
-              </div>
-              <label class="flash-field-label">Mặt trước</label>
-              <div class="ntoolbar" data-for="flashFront"></div>
-              <div class="add-editor-wrap"><button class="editor-pin" id="flashPinFront" type="button" title="Ghim câu hỏi chống trùng" onclick="this.classList.toggle('on')">📌</button><div id="flashFront" class="notetext rich flash-editor" contenteditable="true" data-placeholder="Thủ đô của Việt Nam là gì?"></div><span id="flashFrontCount" class="add-count">0 ký tự</span></div>
-              <div id="flashFrontError" class="add-error"></div>
-              <label class="flash-field-label">Mặt sau</label>
-              <div class="ntoolbar" data-for="flashBack"></div>
-              <div class="add-editor-wrap"><button class="editor-pin" id="flashPinBack" type="button" title="Ghim đáp án, trùng vẫn cho lưu" onclick="this.classList.toggle('on')">📌</button><div id="flashBack" class="notetext rich flash-editor" contenteditable="true" data-placeholder="Hà Nội, từ năm 1010 là kinh đô."></div><span id="flashBackCount" class="add-count">0 ký tự</span></div>
-            </section>
-            <section class="add-step">
-              <div class="add-step-title"><span>3</span><h4>Hình và nhãn</h4>
-                <button class="add-expand" type="button" onclick="toggleFlashExtras()">Thêm hình hoặc nhãn</button></div>
-              <div id="flashExtras" hidden>
-                <div class="add-image-tabs">
-                  <button type="button" class="active" onclick="setFlashImageTab('upload',this)">Tải lên</button>
-                  <button type="button" onclick="setFlashImageTab('link',this)">Dán link</button>
-                </div>
-                <div id="flashDrop" class="add-drop">☆<br>Kéo ảnh vào đây, dán hoặc dán link
-                  <input id="flashImageFile" type="file" accept="image/*"></div>
-                <input id="flashImage" type="url" placeholder="Dán link hình ảnh" hidden>
-                <div id="flashImagePreview"></div>
-                <label class="flash-field-label">Nhãn</label>
-                <div id="flashTagChips" class="add-tag-chips"></div>
-                <input id="flashTagInput" type="text" placeholder="Gõ nhãn rồi nhấn Enter">
-              </div>
-            </section>
-          </div>
-          <aside class="add-preview-wrap">
-            <button class="add-preview-mobile" type="button" onclick="document.querySelector('.add-preview').classList.toggle('open')">Xem trước</button>
-            <div class="add-preview">
-              <div class="add-preview-head"><b>Xem trước thẻ</b><span id="flashPreviewKind">Hỏi–đáp</span></div>
-              <div id="flashPreviewCard" class="add-preview-card"></div>
-              <button class="add-flip" type="button" onclick="flashPreviewBack=!flashPreviewBack;renderFlashPreview()">Xem mặt sau</button><div class="add-preview-progress"><i></i></div><div class="add-hint">Thẻ mới: 0%</div>
-            </div>
-          </aside>
-        </div>
-        <div class="add-savebar">
-          <span id="flashDraftState" class="add-draft"><i></i>Chưa lưu</span>
-          <span style="flex:1"></span>
-          <button class="add-cancel" type="button" onclick="clearFlashForm()">Hủy</button>
-          <button class="add-save-next" type="button" onclick="submitFlashForm(true)">Lưu &amp; thêm tiếp</button>
-          <button class="add-save" id="quickMemorySave" type="submit">Lưu</button>
-        </div>
-        <div id="flashStar" class="add-star" aria-hidden="true">★</div>
-      </form>
-      <div id="deckOptions"></div>
-      <div class="flash-manager"><button class="flash-modal-close" type="button" onclick="document.querySelector('.flash-manager').classList.remove('open')">×</button><div id="flashManagerApp"></div></div>
-      
-    </div>
-
-  </section>
-
-  <!-- ===== TAB POMODORO ===== -->
-  <section class="tabpane" id="pane-pomo">
-    <div class="pomo-scene" id="pomoScene">
-      <div class="pomo-title">Pomodoro Timer</div>
-      <div class="pomo-rail">
-        <div class="pomo-railitem" title="Số phiên tập trung hôm nay">🔥<span id="pomoFlameCnt">0</span></div>
-        <div class="pomo-raildiv"></div>
-        <button class="pomo-railbtn" id="pomoDimBtn" type="button" title="Tối nền hơn">🎨</button>
-        <button class="pomo-railbtn" id="pomoGearBtn" type="button" title="Cài đặt">⚙️</button>
-        <button class="pomo-railbtn" id="pomoFloatBtn" type="button" title="Cửa sổ nổi">🪟</button>
-      </div>
-      <div class="pomo-center">
-        <div class="pomo-tabs">
-          <button class="pomotab active" id="pomoMode-focus" type="button">Tập trung</button>
-          <button class="pomotab" id="pomoMode-short" type="button">Nghỉ ngắn</button>
-          <button class="pomotab" id="pomoMode-long" type="button">Nghỉ dài</button>
-        </div>
-        <div class="pomo-clock" id="pomoClock">25:00</div>
-        <div class="pomo-pill"><span class="pomo-pilldot"></span><span id="pomoSessionLabel">Phiên Tập trung</span></div>
-        <div class="pomodots" id="pomoDots"></div>
-        <div class="pomo-quote"><span id="pomoQuote"></span> <button class="pomo-qbtn" id="pomoQuoteBtn" type="button" title="Đổi câu nói">🔄</button></div>
-      </div>
-      <div class="pomo-musicpanel" id="pomoMusicPanel">
-        <div class="pomo-seclabel">Kênh</div>
-        <div id="pomoChannels"></div>
-        <div class="pomo-seclabel" style="margin-top:14px">Âm nền</div>
-        <div class="pomoamb">
-          <button class="fchip active" id="pomoAmb-off" type="button">Tắt</button>
-          <button class="fchip" id="pomoAmb-rain" type="button">🌧 Mưa</button>
-          <button class="fchip" id="pomoAmb-forest" type="button">🌲 Rừng</button>
-        </div>
-        <div class="pomo-seclabel" style="margin-top:14px">Liên kết của bạn</div>
-        <div class="pomo-linkrow">
-          <input id="pomoLinkInput" type="text" placeholder="Dán liên kết YouTube hoặc Spotify" aria-label="Dán liên kết YouTube hoặc Spotify">
-          <button class="pomo-linkadd" id="pomoLinkAdd" type="button" title="Thêm liên kết">＋</button>
-        </div>
-        <div id="pomoLinks"></div>
-        <p class="pomo-linknote">Liên kết được lưu trên thiết bị này. YouTube và Spotify chỉ tải khi bạn phát một liên kết.</p>
-        <div id="pomoSpotifyBox"></div>
-        <div class="pomo-volrow"><span>🔊</span><input class="pomovol" id="pomoVol" type="range" min="0" max="100" aria-label="Âm lượng"></div>
-      </div>
-      <div class="pomo-setpanel" id="pomoSetPanel">
-        <div style="display:flex;justify-content:space-between;align-items:center"><b>⚙️ Cài đặt</b><button class="pomo-qbtn" id="pomoSetClose" type="button">✕</button></div>
-        <div class="pomosetgrid">
-          <label>Tập trung (phút)<input type="number" id="pomoSetFocus" min="1" max="180"></label>
-          <label>Nghỉ ngắn (phút)<input type="number" id="pomoSetShort" min="1" max="60"></label>
-          <label>Nghỉ dài (phút)<input type="number" id="pomoSetLong" min="1" max="120"></label>
-          <label>Nghỉ dài sau (phiên)<input type="number" id="pomoSetAfter" min="2" max="12"></label>
-        </div>
-        <label class="pomocheck"><input type="checkbox" id="pomoSetAutoBreak"> Tự bắt đầu nghỉ</label>
-        <label class="pomocheck"><input type="checkbox" id="pomoSetAutoFocus"> Tự bắt đầu tập trung</label>
-        <label class="pomocheck"><input type="checkbox" id="pomoSetSound"> Chuông báo hết phiên</label>
-        <label class="pomocheck"><input type="checkbox" id="pomoSetNotify"> Thông báo trình duyệt</label>
-        <p style="color:#9CA3AF;font-size:12.5px;margin:6px 0 0">Mẹo: bấm phím Space để bắt đầu / tạm dừng khi đang ở tab này.</p>
-      </div>
-      <div class="pomo-stats" id="pomoStats"></div>
-      <div class="pomo-bar">
-        <button class="pomo-barbtn" id="pomoMusicBtn" type="button">🎵 <span class="pomo-barlbl">Nhạc</span></button>
-        <button class="pomo-start" id="pomoStartBtn" type="button">Bắt đầu</button>
-        <button class="pomo-barbtn" id="pomoResetBtn" type="button" title="Đặt lại">↺</button>
-        <button class="pomo-barbtn" id="pomoSkipBtn" type="button" title="Bỏ qua phiên">⏭</button>
-        <button class="pomo-barbtn" id="pomoTasksBtn" type="button">✅ <span class="pomo-barlbl">Việc cần làm</span></button>
-      </div>
-      <div class="pomo-progress"><div class="pomo-progressfill" id="pomoBarFill"></div></div>
-    </div>
-  </section>
-</div>
-
-<!-- ===== MODAL CHI TIẾT ===== -->
-<div class="overlay" id="detailOverlay">
-  <div class="modal modalwrap" role="dialog" aria-modal="true">
-    <button class="xbtn" id="detailClose" type="button" aria-label="Đóng">✕</button>
-    <div id="detailBody"></div>
-  </div>
-</div>
-
-<!-- ===== XEM FILE (PDF) ===== -->
-<div class="overlay" id="fileOverlay" style="z-index:76">
-  <div class="modal modalwrap" role="dialog" aria-modal="true">
-    <button class="xbtn" id="fileClose" type="button" aria-label="Đóng">✕</button>
-    <h3 id="fileTitle" style="margin:0 36px 4px 0;font-size:16px">File bài làm</h3>
-    <div id="fileSub" style="color:var(--muted);font-size:13px;margin-bottom:10px"></div>
-    <div id="fileBody" style="overflow:hidden;max-height:74vh;text-align:center"></div>
-    <div class="pdfnav">
-      <span id="filePageInfo" style="font-weight:600;font-size:14px"></span>
-      <span style="display:inline-flex;gap:6px;align-items:center"><input id="fileJump" type="number" min="1" inputmode="numeric" placeholder="Số trang" style="width:88px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:14px"><button class="btn small" id="fileGo" type="button">Đi tới</button></span>
-      <button class="btn small" id="fileZoomOut" type="button">− Thu nhỏ</button>
-      <button class="btn small" id="fileZoomIn" type="button">＋ Phóng to</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===== XEM ẢNH LỚN ===== -->
-<div class="overlay" id="imgOverlay" style="z-index:75">
-  <div class="modal modalwrap" role="dialog" aria-modal="true">
-    <button class="xbtn" id="imgClose" type="button" aria-label="Đóng">✕</button>
-    <h3 id="imgTitle" style="margin:0 36px 10px 0;font-size:16px">Ảnh tài liệu</h3>
-    <div id="imgFrameWrap"></div>
-    <div class="imgdlrow" style="display:flex;gap:8px;margin-top:12px">
-      <button class="btn" id="imgRotate" type="button" style="flex:.72;justify-content:center">⟳ Xoay ngang</button>
-      <a class="btn" id="imgDownload" href="#" target="_blank" rel="noopener" style="flex:1;justify-content:center;text-decoration:none">⬇️ Tải xuống</a>
-      <button class="btn" id="imgDelete" type="button" style="flex:1;justify-content:center;color:#FCA5A5">🗑 Xoá ảnh này</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===== BẢNG CHẤM MỨC NHỚ ===== -->
-<div class="overlay" id="gradeOverlay">
-  <div class="modal grademodal" role="dialog" aria-modal="true">
-    <button class="xbtn" id="gradeClose" type="button" aria-label="Đóng">✕</button>
-    <div class="grade-hero">
-      <span class="grade-kicker">CHẤM MỨC NHỚ</span>
-      <h3>Bạn nhớ bài này ở mức nào?</h3>
-      <p class="grade-topic" id="gradeTopic"></p>
-    </div>
-    <div class="grade-body">
-      <p class="grade-guide">Chấm thật lòng nhé, não không biết nói dối đâu 😄</p>
-      <div class="grade-list" id="gradeList"></div>
-      <div class="review-msg" id="reviewMsg"></div>
-      <button class="btn primary" id="gradeDone" type="button" style="width:100%;justify-content:center;display:none;margin-top:12px">Xong</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===== MODAL THÊM BÀI ===== -->
-<!-- ===== LỊCH CHỌN NGÀY KIỂU VIỆT NAM ===== -->
-<div class="overlay" id="dpOverlay" style="z-index:95">
-  <div class="modal" style="max-width:340px;padding:18px">
-    <div class="dp-head"><button type="button" id="dpPrev" aria-label="Tháng trước">‹</button><b id="dpTitle" style="font-size:15.5px"></b><button type="button" id="dpNext" aria-label="Tháng sau">›</button></div>
-    <div class="dp-grid" id="dpGrid"></div>
-    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="dpToday" type="button" style="flex:1;justify-content:center">Hôm nay</button><button class="btn" id="dpClose" type="button" style="flex:1;justify-content:center">Đóng</button></div>
-  </div>
-</div>
-
-<div class="overlay" id="addOverlay">
-  <div class="modal modalwrap" role="dialog" aria-modal="true">
-    <button class="xbtn" id="addClose" type="button" aria-label="Đóng">✕</button>
-    <div class="add-hero"><span id="addHeroMark" aria-hidden="true">TOÁN</span>
-      <span class="add-kicker" id="addKicker">📚 Bảng học · Bài mới</span>
-      <h3 id="addTitle">Thêm bài mới</h3>
-      <p class="add-sub">Bài sẽ được ghi vào tab <b id="fTabName">Bảng ôn tập</b> trong Google Sheet.</p>
-    </div>
-    <form class="addform" id="addForm">
-      <label class="add-field add-topic"><span id="fTopicLabelText">Chủ đề *</span>
-        <input id="fTopic" type="text" required placeholder="Tên bài học">
-      </label>
-      <label class="add-field add-subject">Môn
-        <select id="fSubject">
-          <option>TOÁN</option><option>LÝ</option><option>HÓA</option><option>SỬ</option><option>VĂN</option>
-        </select>
-      </label>
-      <label class="add-field add-grade">Mức độ nhớ
-        <select id="fGrade">
-          <option selected>Mới học</option><option>Rất khó</option><option>Khó</option><option>Bình thường</option><option>Dễ</option>
-        </select>
-        <span style="display:block; font-weight:400; color:var(--muted); font-size:12.5px; margin-top:3px">Vừa học xong thì để “Mới học” như trong Sheet.</span>
-      </label>
-      <label class="add-field add-date">Ngày học
-        <span style="display:flex;gap:8px"><input id="fDate" type="text" inputmode="numeric" placeholder="25/11/2026" autocomplete="off" required style="flex:1;min-width:0"><button class="btn" id="fDateCal" type="button" aria-label="Chọn ngày">📅</button></span>
-      </label>
-      <div class="flabel add-field add-notebook" id="fNotebookLabel"><span style="display:flex;align-items:center;gap:6px"><span id="fNotebookLabelText">Nơi viết</span><button class="btn small" id="fMathBtn" type="button" title="Chèn công thức $...$" style="margin-left:auto;padding:3px 10px;font-size:12.5px">∑ Math</button></span>
-        <div id="fNotebook" class="notetext rich" contenteditable="true" data-placeholder="Vở, giấy, máy… (không bắt buộc)"></div>
-      </div>
-      <div class="add-zone add-photo" id="fPhotoZone" style="display:none;flex-direction:column;gap:5px">
-        <span id="fPhotoLabelText" style="font-size:13.5px;font-weight:600;color:var(--muted)">Ảnh đề bài</span>
-        <div id="fPhotoDrop" tabindex="0" role="button" style="display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px dashed var(--line);border-radius:12px;padding:16px 12px;background:#FBFCFE;cursor:pointer;text-align:center">
-          <span style="font-size:22px">📷</span>
-          <span id="fPhotoDropText" style="font-size:14px;font-weight:600;color:var(--ink)">Bấm để chụp hoặc chọn ảnh đề bài</span>
-          <span style="font-size:12.5px;color:var(--muted)">Trên máy tính: chụp màn hình rồi dán ảnh vào đây (Ctrl+V)</span>
-        </div>
-        <input type="file" id="fPhotoInput" accept="image/*" multiple hidden>
-        <div id="fPhotoThumbs" style="display:flex;gap:8px;flex-wrap:wrap"></div>
-      </div>
-      <div class="add-zone add-work" id="fWorkZone" style="display:none;flex-direction:column;gap:5px">
-        <span style="font-size:13.5px;font-weight:600;color:var(--muted)">Ảnh bài làm</span>
-        <div id="fWorkDrop" tabindex="0" role="button" style="display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px dashed var(--line);border-radius:12px;padding:16px 12px;background:#FBFCFE;cursor:pointer;text-align:center">
-          <span style="font-size:22px">✍️</span>
-          <span style="font-size:14px;font-weight:600;color:var(--ink)">Bấm để chụp hoặc chọn ảnh bài làm</span>
-          <span style="font-size:12.5px;color:var(--muted)">Không bắt buộc. Trên máy tính: di chuột vào đây rồi dán ảnh (Ctrl+V)</span>
-        </div>
-        <input type="file" id="fWorkInput" accept="image/*" multiple hidden>
-        <div id="fWorkThumbs" style="display:flex;gap:8px;flex-wrap:wrap"></div>
-      </div>
-      <div class="add-zone add-file" id="fFileZone" style="display:none;flex-direction:column;gap:5px">
-        <span style="font-size:13.5px;font-weight:600;color:var(--muted)">File bài làm (PDF)</span>
-        <div id="fFileDrop" tabindex="0" role="button" style="display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px dashed var(--line);border-radius:12px;padding:16px 12px;background:#FBFCFE;cursor:pointer;text-align:center">
-          <span style="font-size:22px">📎</span>
-          <span style="font-size:14px;font-weight:600;color:var(--ink)">Bấm để chọn file PDF bài làm</span>
-          <span style="font-size:12.5px;color:var(--muted)">File PDF xem được ngay trên web (không bắt buộc)</span>
-        </div>
-        <input type="file" id="fFileInput" accept=".pdf,application/pdf" multiple hidden>
-        <div id="fFileList" style="display:flex;flex-direction:column;gap:6px"></div>
-      </div>
-      <div class="flabel add-field add-mistakes">Ghi chú lỗi sai
-        <div class="ntoolbar" data-for="fMistakes"></div><div id="fMistakes" class="notetext rich" contenteditable="true" data-placeholder="Không bắt buộc"></div>
-      </div>
-      <div class="flabel add-field add-answer">Đáp án / Gợi ý
-        <div class="ntoolbar" data-for="fAnswer"></div><div id="fAnswer" class="notetext rich" contenteditable="true" data-placeholder="Không bắt buộc"></div>
-      </div>
-      <div class="formerr" id="fError"></div>
-      <button class="btn primary" id="fSubmit" type="submit" style="justify-content:center">Lưu vào Bảng ôn tập</button>
-      <button class="btn" id="fPreviewBtn" type="button" style="justify-content:center">👀 Xem trước lỗi sai & đáp án</button>
-      <div id="fPreview" class="note-card" style="display:none"></div>
-    </form>
-  </div>
-</div>
-
-<div id="pomoFloat" role="status" aria-label="Đồng hồ Pomodoro nổi">
-  <div class="pf-top" id="pomoFloatDrag"><span class="pf-label" id="pomoFloatLabel">Phiên Tập trung</span><button class="pf-x" id="pomoFloatClose" type="button" title="Đóng cửa sổ nổi">✕</button></div>
-  <div class="pf-clock" id="pomoFloatClock">25:00</div>
-  <button class="pf-btn" id="pomoFloatToggle" type="button">Bắt đầu</button>
-  <div class="pf-bar"><div class="pf-barfill" id="pomoFloatBar"></div></div>
-</div>
-
-<div id="toast" role="status"></div>
-
-<script>
-"use strict";
-/* ===== Firebase config - chép nguyên văn từ web Thư viện Video Bấm Máy ===== */
+      <input id="bgFile" type="file" accept="image
 const firebaseConfig = { apiKey: "AIzaSyBAyMWdWWYySvGGsGORFZrTj4aM6oj6cpE", authDomain: "giupaedonv1.firebaseapp.com", projectId: "giupaedonv1", storageBucket: "giupaedonv1.firebasestorage.app", messagingSenderId: "1053830682519", appId: "1:1053830682519:web:4a1ceada98de52d8c956d2" };
 const OWNER_SHEET_ID = "11RklBcauP9tG--BFHY4a5ysHHIrgH43Hb-uPJbqJ27I";
 let SR_SHEET_ID = OWNER_SHEET_ID;
@@ -3065,19 +2599,19 @@ function setSheetId(id) {
   SR_SHEET_ID = id;
   SHEETS_API = "https://sheets.googleapis.com/v4/spreadsheets/" + id + "/values/";
 }
-/* Mỗi tài khoản Google dùng Sheet riêng của họ; cache/token/thư mục Drive tách theo email */
+
 let currentEmail = "";
 try {
   currentEmail = localStorage.getItem("sb-last-email") || "";
-  /* Bản cũ chỉ chủ dùng được nên cache cũ (khoá không hậu tố) chắc chắn là của chủ */
+  
   if (!currentEmail && localStorage.getItem("sb-cache-v1")) currentEmail = OWNER_EMAIL_SR;
 } catch (e) {}
 function userKey(base) { return currentEmail ? base + "-" + currentEmail : base; }
 
-/* ===== Bản chụp dự phòng (69 bài, chụp 23/11/2026) ===== */
+
 const SNAPSHOT = [];
 
-/* ===== Màu môn: nền pastel + chữ đậm sẫm ===== */
+
 const SUBJ = {
   "TOÁN": { bg: "#CCE0FA", fg: "#0D1A40", bar: "#4A7FD4" },
   "LÝ":   { bg: "#E3D6F7", fg: "#29144D", bar: "#8B5CF6" },
@@ -3088,13 +2622,13 @@ const SUBJ = {
 const SUBJ_DEFAULT = { bg: "#EEF2F7", fg: "#1A2332", bar: "#94A3B8" };
 const SUBJECTS = ["TOÁN", "LÝ", "HÓA", "SỬ", "VĂN"];
 
-/* ===== Trạng thái ===== */
+
 let lessons = [];
 let filterSubj = "";
 let lastCounts = { total: 0, today: 0, over: 0 };
 const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ===== Tiện ích ===== */
+
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -3134,10 +2668,7 @@ function dueText(L) {
 }
 function subjStyle(name) { return SUBJ[name] || SUBJ_DEFAULT; }
 
-/* ===== Token & cache =====
-   Firebase nhớ TÀI KHOẢN lâu dài, nhưng Google chỉ cấp quyền đọc/ghi Sheet + Drive
-   khoảng một giờ một lần. Hết quyền thì web xem bản đã lưu; chỉ khi người dùng chủ
-   động bấm Cập nhật/lưu/chấm/đăng file mới mở cửa sổ Google để xin lại. */
+
 let signInPromise = null;
 function saveToken(tok) {
   try { localStorage.setItem(userKey("sb-gtoken"), JSON.stringify({ t: tok, exp: Date.now() + 55 * 60 * 1000 })); } catch (e) {}
@@ -3171,7 +2702,7 @@ function loadCache() {
   return null;
 }
 
-/* ===== Thông báo ===== */
+
 const noticeEl = document.getElementById("notice");
 function showNotice(msg) { noticeEl.textContent = msg; noticeEl.classList.add("show"); }
 function hideNotice() { noticeEl.classList.remove("show"); }
@@ -3183,7 +2714,7 @@ function showToast(msg) {
   toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3400);
 }
 
-/* ===== Đếm tăng số liệu ===== */
+
 function countUp(el, to) {
   if (REDUCED || !el) { if (el) el.textContent = to; return; }
   const from = parseInt(el.textContent, 10) || 0;
@@ -3197,7 +2728,7 @@ function countUp(el, to) {
   requestAnimationFrame(step);
 }
 
-/* ===== Render ===== */
+
 function badgeHTML(L) {
   if (L.status === "Trễ hạn") return '<span class="badge badge-over">Trễ hạn</span>';
   if (L.status === "Hôm nay cần ôn") return '<span class="badge badge-today">Hôm nay cần ôn</span>';
@@ -3269,7 +2800,7 @@ function renderHeader(animate) {
   ensureBackgroundUser();
 }
 
-/* ===== Góc nhỏ: bài chưa có ảnh tài liệu lẫn file bài làm nào ===== */
+
 let missingPanelOpen = false;
 function missingLessons() {
   return lessons.filter(function (L) {
@@ -3280,8 +2811,7 @@ function renderMissingChip() {
   if (missingPanelOpen) renderMissingPanel();
 }
 function syncMediaState() {
-  /* Ảnh/file vừa ghi xong vào Sheet: lưu cache máy + đếm lại chip ngay,
-     không chờ lần Cập nhật sau (lỗi 11/12: bảng còn 58 mà chip vẫn đứng 61). */
+  
   saveCache(lessons);
   renderMissingChip();
 }
@@ -3300,12 +2830,12 @@ function toggleMissingPanel(force) {
   missingPanelOpen = force != null ? force : !missingPanelOpen;
   const box = document.getElementById("missingPanel");
   if (!box) return;
-  /* Luôn đếm lại trước khi hiện để chip ngoài và số trong bảng không bao giờ lệch nhau. */
+  
   renderMissingChip();
   box.style.display = missingPanelOpen ? "" : "none";
 }
 
-/* ===== Hình nền tuỳ chọn: ảnh của người dùng / link / mẫu / màu, lưu riêng theo tài khoản trên máy này ===== */
+
 const BG_PRESETS = [
   { id: "default", name: "Mặc định", css: "linear-gradient(180deg,#EEF0FC,#FAFAF9 58%)", veil: 0 },
   { id: "castle", name: "Lâu đài", image: "assets/pomo-bg.jpg", veil: 58 },
@@ -3691,7 +3221,7 @@ function toggleT5Group(el) {
   renderToday();
 }
 function renderToday() {
-  /* Khối tóm tắt lên đầu */
+  
   const total = lessons.length;
   const bandsToday = [
     { label: "≥ 90%", key: "g1" }, { label: "80 - 90%", key: "g2" }, { label: "70 - 80%", key: "g3" },
@@ -3716,7 +3246,7 @@ function renderToday() {
       '<span class="num" style="color:' + col + ';min-width:52px">' + avg + '%</span></div>';
   }).join("");
 
-  /* Gấp nhất hôm nay */
+  
   const todayList = lessons.filter(isTodayLesson);
   const urgentBox = document.getElementById("urgentBox");
   if (todayList.length) {
@@ -3742,7 +3272,7 @@ function renderToday() {
     }
   }
 
-  /* Biểu đồ bài đến hạn 30 ngày tới (kiểu Anki Future Due): cột 0 gồm cả bài trễ hạn */
+  
   const fdBox = document.getElementById("futureDueBox");
   if (fdBox) {
     const NDAYS = 30;
@@ -3778,7 +3308,7 @@ function renderToday() {
     }
   }
 
-  /* Hàng đợi hôm nay - NHÓM THEO MÔN (group-by-subject) */
+  
   const groups = {};
   todayList.forEach(function (L) { (groups[L.subject] = groups[L.subject] || []).push(L); });
   const groupList = Object.keys(groups).map(function (name) {
@@ -3788,7 +3318,7 @@ function renderToday() {
     return { name: name, items: items, maxOver: Math.max.apply(null, items.map(overdueDays)) };
   }).sort(function (a, b) { return b.maxOver - a.maxOver; });
 
-  /* Dải thông báo: mỗi môn 6 bài cần ôn nhất hôm nay (groupList đã xếp quên nhất lên đầu trong từng môn) */
+  
   const notice = document.getElementById("todayNotice");
   if (!lessons.length || !todayList.length) {
     notice.innerHTML = "";
@@ -3815,14 +3345,14 @@ function renderToday() {
       '<span class="gcount">' + g.items.length + ' bài · ' + nOver + ' trễ hạn</span>' + (chev || "");
   }
   {
-    /* Điện thoại: các nhóm xếp dọc, gập/mở được */
+    
     const accord = '<div class="gaccord">' + groupList.map(function (g, gi) {
       const open = closedGroups[g.name] != null ? !closedGroups[g.name] : gi === 0;
       const head = '<div class="grouphead" data-g="' + esc(g.name) + '" onclick="toggleGroup(this.getAttribute(\'data-g\'))">' + headHTML(g, '<span class="chev">' + (open ? "▾ Thu gọn" : "▸ Mở") + '</span>') + '</div>';
       const rows = '<div class="rows' + (open ? "" : " collapsed") + '">' + g.items.map(function (L) { return rowHTML(L, idx++); }).join("") + '</div>';
       return '<div class="gcol">' + head + rows + '</div>';
     }).join("") + '</div>';
-    /* Máy tính: cột trái là danh mục môn (có thẻ Tất cả trên cùng), ấn thẻ nào khung phải hiện bài môn đó */
+    
     const totT = groupList.reduce(function (a, g) { return a + g.items.length; }, 0) || 1;
     const totOver = groupList.reduce(function (a, g) { return a + g.items.filter(function (L) { return overdueDays(L) > 0; }).length; }, 0);
     const allItem = '<button type="button" class="gside-item' + (todaySubj === "" ? " active" : "") + '" data-g="" onclick="setTodaySubj(this.getAttribute(\'data-g\'))">' +
@@ -3880,8 +3410,8 @@ function renderAll_Tabs(animate) {
   animateBars(document.getElementById("pane-today"));
 }
 
-/* ===== Chi tiết bài ===== */
-/* ===== FSRS-6: lõi chép nguyên văn từ script trong Sheet (fsrs-gop.gs) ===== */
+
+
 function fsrsClampD(d) { return Math.min(Math.max(d, 1), 10); }
 function fsrsClampS(s) { return Math.max(s, 0.001); }
 function fsrsFactorDecay(w) {
@@ -3959,7 +3489,7 @@ async function sheetsGetRaw(token, range) {
   const j = await r.json();
   return j.values || [];
 }
-/* Ghi nhận 1 lần ôn: tính FSRS y hệt script trong Sheet rồi ghi C/E/F/M/N/R */
+
 async function submitReview(row, grade) {
   const msg = document.getElementById("reviewMsg");
   const btns = document.querySelectorAll(".gradeopt");
@@ -4021,7 +3551,7 @@ function dmyToIso(dmy) {
   const p = String(dmy || "").split("/");
   return p.length === 3 ? p[2] + "-" + p[1].padStart(2, "0") + "-" + p[0].padStart(2, "0") : "";
 }
-/* Sửa thông tin bài: chỉ ghi các ô nội dung A/B/D/J/K/L - không đụng cột công thức, S/D, lịch sử */
+
 async function submitEdit(row) {
   const errBox = document.getElementById("eError");
   function fail(m) { errBox.textContent = m; errBox.classList.add("show"); }
@@ -4147,29 +3677,7 @@ function openDetail(row) {
     '<div class="d-sec d-media" id="photoSec"><h4>' + (board === "ex" ? "🖼️ Ảnh đề bài" : "🖼️ Ảnh tài liệu") + ' (<span id="photoCount">0</span>)</h4><div class="photogrid" id="photoGrid"></div>' +
     '<button class="btn" id="btnAddPhoto" type="button" style="width:100%;justify-content:center;margin-top:10px">📷 ' + (board === "ex" ? "Thêm ảnh đề bài" : "Thêm ảnh") + ' - chụp hoặc chọn từ máy</button>' +
     '<div style="font-size:12.5px;color:var(--muted);margin-top:6px;text-align:center">Trên máy tính: di chuột vào mục này rồi dán ảnh (Ctrl+V)</div>' +
-    '<input type="file" id="photoInput" accept="image/*" multiple hidden></div>' +
-    (board === "ex" ? workSectionHTML() : fileSectionHTML()) +
-    historyHTML + '</div>' +
-    '<div class="reviewbox detail-actions">' +
-      '<button class="btn" id="btnEdit" type="button">✏️ Sửa</button>' +
-      '<button class="btn primary" id="btnReviewed" type="button">✓ Đã ôn xong</button>' +
-      '<button class="btn" id="btnDelete" type="button">🗑 Xoá</button>' +
-    '</div>' +
-    '<div id="editBox" style="display:none;margin-top:14px"><form class="addform" id="editForm">' +
-      '<label>' + (board === "ex" ? "Chủ đề (không bắt buộc)" : "Chủ đề *") + '<input id="eTopic" type="text"' + (board === "ex" ? "" : " required") + '></label>' +
-      '<label>Môn<select id="eSubject">' + (SUBJECTS.indexOf(L.subject) >= 0 ? SUBJECTS : SUBJECTS.concat([L.subject])).map(function (x) { return '<option value="' + esc(x) + '"' + (x === L.subject ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join("") + '</select></label>' +
-      '<label>Ngày học<span style="display:flex;gap:8px"><input id="eDate" type="text" inputmode="numeric" placeholder="25/11/2026" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="eDateCal" type="button" aria-label="Chọn ngày">📅</button></span></label>' +
-      '<div class="flabel"><span style="display:flex;align-items:center;gap:6px">' + (board === "ex" ? "Đề bài" : "Nơi viết / Câu hỏi gợi nhớ") + '<button class="btn small" id="eMathBtn" type="button" title="Chèn công thức $...$" style="margin-left:auto;padding:3px 10px;font-size:12.5px">∑ Math</button></span><div id="eNotebook" class="notetext rich" contenteditable="true"></div></div>' +
-      '<div class="flabel">Ghi chú lỗi sai<div class="ntoolbar" data-for="eMistakes">' + noteToolbarHTML() + '</div><div id="eMistakes" class="notetext rich" contenteditable="true"></div></div>' +
-      '<div class="flabel">Đáp án / Gợi ý<div class="ntoolbar" data-for="eAnswer">' + noteToolbarHTML() + '</div><div id="eAnswer" class="notetext rich" contenteditable="true"></div></div>' +
-      '<div class="formerr" id="eError"></div>' +
-      '<div style="display:flex;gap:8px"><button class="btn" id="eCancel" type="button" style="flex:1;justify-content:center">Huỷ</button>' +
-      '<button class="btn primary" id="eSave" type="submit" style="flex:2;justify-content:center">Lưu thay đổi</button></div>' +
-    '</form>' +
-      '<button class="btn" id="ePreviewBtn" type="button" style="width:100%;justify-content:center;margin-top:8px">👀 Xem trước lỗi sai & đáp án</button>' +
-      '<div id="ePreview" class="note-card" style="display:none;margin-top:10px"></div></div>' +
-    '';
-  /* Bảng bài tập: ảnh là chính nên đưa mục ảnh lên trên cùng */
+    '<input type="file" id="photoInput" accept="image
   if (board === "ex") {
     const vb = document.getElementById("viewBox");
     const photoSec = document.getElementById("photoSec");
@@ -4261,7 +3769,7 @@ async function deleteLesson(row) {
     try { tok = await signIn(); } catch (e) { showToast("Cần đăng nhập Google trước khi xoá bài."); return; }
   }
   const hdr = { Authorization: "Bearer " + tok, "Content-Type": "application/json" };
-  /* Chỉ xoá ô nội dung, KHÔNG đụng cột công thức G/H/O/Q */
+  
   const cols = ["A", "B", "C", "D", "E", "F", "I", "J", "K", "L", "M", "N", "R", "S", "T", "U"];
   const data = cols.map(function (c) { return { range: SR_TAB + "!" + c + row, values: [[""]] }; });
   try {
@@ -4311,7 +3819,7 @@ document.getElementById("gradeClose").addEventListener("click", closeGrade);
 document.getElementById("gradeOverlay").addEventListener("click", function (e) { if (e.target === this) closeGrade(); });
 document.getElementById("gradeDone").addEventListener("click", function () { closeGrade(); closeDetail(); });
 
-/* ===== Ghi chú - lưu ở tab "Ghi chú" trong Sheet ===== */
+
 const NOTES_TAB = "Ghi chú";
 let notes = [];
 let notesLoaded = false;
@@ -4426,7 +3934,7 @@ function renderNotes() {
       : '<div class="empty">Ghi chú nằm trong Google Sheet của bạn - đăng nhập Google một lần để xem và viết ghi chú.</div>';
     return;
   }
-  /* Đánh số theo danh sách ĐANG HIỆN: lọc "Tất cả" thì số toàn cục, lọc theo môn thì số chạy 1→hết trong môn đó */
+  
   const shown = noteFilter === null ? notes : notes.filter(function (n) { return (n.subject || "") === noteFilter; });
   box.innerHTML = shown.map(function (n, idx) {
     const num = shown.length - idx;
@@ -4549,7 +4057,7 @@ document.addEventListener("mousedown", function (e) {
   else if (btn.hasAttribute("data-color")) document.execCommand("foreColor", false, btn.getAttribute("data-color"));
   else if (btn.hasAttribute("data-size")) applyFontSize(editor, +btn.getAttribute("data-size"));
 });
-/* Thanh định dạng nổi: bôi đen chữ trong ô ghi chú là hiện ngay cạnh vùng chọn */
+
 const selBar = document.createElement("div");
 selBar.id = "selToolbar";
 selBar.className = "ntoolbar";
@@ -4626,9 +4134,7 @@ function insertMathPair(ed) {
     }
   } catch (e) {}
 }
-/* Chua cong thuc bi cat doi boi the dinh dang: gom cac doan $...$ nam rai tren nhieu text node
-   (vd to mau do mot phan dong lam cong thuc tach lam doi) ve mot text node duy nhat
-   de renderMathInElement nhan dien duoc. Chi chay o phan hien thi, khong dung o soan .notetext. */
+
 function healSplitMath(el) {
   const BLOCKS = { DIV: 1, P: 1, LI: 1, TD: 1, TH: 1, H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, BLOCKQUOTE: 1, PRE: 1, SECTION: 1, ARTICLE: 1 };
   const DELIMS = [["$$", "$$"], ["\\(", "\\)"], ["\\[", "\\]"], ["$", "$"]];
@@ -4722,7 +4228,7 @@ function typesetWhenReady(el, tries) {
   if (window.renderMathInElement) { typesetEl(el); return; }
   if ((tries || 0) < 12) setTimeout(function () { typesetWhenReady(el, (tries || 0) + 1); }, 300);
 }
-/* ===== Ảnh tài liệu: lưu trên Google Drive của chủ, mã file ghi ở cột S ===== */
+
 const DRIVE_API = "https://www.googleapis.com/drive/v3/files";
 const DRIVE_UPLOAD = "https://www.googleapis.com/upload/drive/v3/files";
 function thumbUrl(id, sz) { return "https://drive.google.com/thumbnail?id=" + id + "&sz=w" + (sz || 400); }
@@ -4779,113 +4285,7 @@ function workSectionHTML() {
     '<div class="photogrid" id="workGrid"></div>' +
     '<button class="btn" id="btnAddWorkPhoto" type="button" style="width:100%;justify-content:center;margin-top:10px">📷 Thêm ảnh bài làm - chụp hoặc chọn từ máy</button>' +
     '<div style="font-size:12.5px;color:var(--muted);margin-top:6px;text-align:center">Trên máy tính: di chuột vào mục Bài làm rồi dán ảnh (Ctrl+V)</div>' +
-    '<input type="file" id="workPhotoInput" accept="image/*" multiple hidden>' +
-    '<div id="fileList" style="margin-top:14px"></div>' +
-    '<button class="btn" id="btnAddFile" type="button" style="width:100%;justify-content:center;margin-top:10px">📎 Thêm file PDF</button>' +
-    '<input type="file" id="fileInput" accept=".pdf,application/pdf" multiple hidden>' +
-    '<div style="font-size:12.5px;color:var(--muted);margin-top:8px">PDF xem được ngay trên web, cuộn dọc xem hết các trang. Bài làm viết trong Xournal++ thì xuất ra PDF (File → Export as PDF) rồi đăng file PDF đó lên đây.</div>' +
-    '</div></div>';
-}
-function workSummary(L) {
-  const a = Array.isArray(L.workImages) ? L.workImages.length : 0;
-  const f = Array.isArray(L.files) ? L.files.length : 0;
-  if (!a && !f) return "(trống)";
-  const parts = [];
-  if (a) parts.push(a + " ảnh");
-  if (f) parts.push(f + " file");
-  return "(" + parts.join(" · ") + ")";
-}
-function updateWorkCount(L) { const wc = document.getElementById("workCount"); if (wc) wc.textContent = workSummary(L); }
-function renderWorkPhotos(L) {
-  if (!Array.isArray(L.workImages)) L.workImages = [];
-  updateWorkCount(L);
-  const grid = document.getElementById("workGrid");
-  if (!grid) return;
-  if (!L.workImages.length) {
-    grid.innerHTML = '<div style="font-size:14px;color:var(--muted);grid-column:1/-1">Chưa có ảnh bài làm. Chụp bài làm của bạn đăng lên đây, hoặc thêm file PDF ở dưới.</div>';
-    return;
-  }
-  grid.innerHTML = L.workImages.map(function (id, i) {
-    return '<button type="button" class="ph" data-i="' + i + '"><span class="phnum">' + (i + 1) + '</span><span class="phload">⏳</span><img alt="Ảnh bài làm ' + (i + 1) + '" style="display:none"></button>';
-  }).join("");
-  grid.querySelectorAll(".ph").forEach(function (b) {
-    const i = Number(b.getAttribute("data-i"));
-    const id = L.workImages[i];
-    b.addEventListener("click", function () { openImg(L, i, "work"); });
-    fetchImgObjectUrl(id).then(function (u) {
-      const img = b.querySelector("img");
-      const ld = b.querySelector(".phload");
-      if (ld) ld.remove();
-      img.src = u; img.style.display = "";
-    }).catch(function () {
-      const ld = b.querySelector(".phload");
-      if (ld) ld.textContent = "🔐";
-    });
-  });
-}
-async function saveWorkPhotoIds(L) {
-  const tok = await tokenOrSilent();
-  if (!tok) throw new Error("no-token");
-  const range = SR_TAB + "!U" + L.row;
-  const r = await fetch(SHEETS_API + encodeURIComponent(range) + "?valueInputOption=USER_ENTERED", {
-    method: "PUT",
-    headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" },
-    body: JSON.stringify({ range: range, majorDimension: "ROWS", values: [[L.workImages.join(",")]] })
-  });
-  if (!r.ok) throw new Error("sheet-save-" + r.status);
-  syncMediaState();
-}
-async function uploadWorkPhotos(L, fileList) {
-  const files = Array.prototype.slice.call(fileList || []);
-  if (!files.length) return;
-  const btn = document.getElementById("btnAddWorkPhoto");
-  const oldLabel = btn ? btn.textContent : "";
-  if (btn) { btn.disabled = true; }
-  try {
-    let tok;
-    try { tok = await tokenOrSignIn(); } catch (e) { showToast("Cần đăng nhập Google để thêm ảnh."); return; }
-    if (!tok) { showToast("Cần đăng nhập Google để thêm ảnh."); return; }
-    let folderId;
-    try { folderId = await ensurePhotoFolder(tok); }
-    catch (e) {
-      clearToken();
-      tok = await signIn();
-      folderId = await ensurePhotoFolder(tok);
-    }
-    const base = L.workImages.slice();
-    const ids = await uploadPhotoList(tok, folderId, files, L.topic + " - bài làm", function (done, total, partial) {
-      if (btn) btn.textContent = "⏳ Đang tải ảnh " + done + "/" + total + "…";
-      L.workImages = base.concat(partial.filter(Boolean));
-      renderWorkPhotos(L);
-    });
-    L.workImages = base.concat(ids);
-    const done = ids.length;
-    await saveWorkPhotoIds(L);
-    showToast("Đã thêm " + done + " ảnh bài làm 📷");
-  } catch (e) {
-    showToast("Chưa thêm được ảnh: " + (e.message || e));
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = oldLabel; }
-  }
-}
-async function ensurePhotoFolder(tok) {
-  try { const saved = localStorage.getItem(userKey("sb-drive-folder")) || (currentEmail === OWNER_EMAIL_SR ? localStorage.getItem("sb-drive-folder") : null); if (saved) return saved; } catch (e) {}
-  const q = encodeURIComponent("name='BangHoc-Anh' and mimeType='application/vnd.google-apps.folder' and trashed=false");
-  const r = await fetch(DRIVE_API + "?q=" + q + "&fields=files(id,name)", { headers: { Authorization: "Bearer " + tok } });
-  if (r.ok) {
-    const j = await r.json();
-    if (j.files && j.files.length) { try { localStorage.setItem(userKey("sb-drive-folder"), j.files[0].id); } catch (e) {} return j.files[0].id; }
-  }
-  const r2 = await fetch(DRIVE_API, { method: "POST", headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ name: "BangHoc-Anh", mimeType: "application/vnd.google-apps.folder" }) });
-  if (!r2.ok) throw new Error("drive-folder-" + r2.status);
-  const j2 = await r2.json();
-  try { localStorage.setItem(userKey("sb-drive-folder"), j2.id); } catch (e) {}
-  return j2.id;
-}
-function compressImage(file) {
-  return new Promise(function (resolve, reject) {
-    function done(src, w, h, cleanup) {
-      /* Ảnh vừa và nhẹ thì giữ NGUYÊN file gốc, không nén lại cho khỏi mờ chữ */
+    '<input type="file" id="workPhotoInput" accept="image
       if (Math.max(w, h) <= 2560 && file.size <= 4 * 1024 * 1024) { if (cleanup) cleanup(); resolve(file); return; }
       const max = 2560;
       const sc = Math.min(1, max / Math.max(w, h));
@@ -4906,7 +4306,7 @@ function compressImage(file) {
       img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("img-load")); };
       img.src = url;
     }
-    /* createImageBitmap với imageOrientation: ảnh chụp dọc/ngang luôn ra đúng chiều, giải mã cũng nhanh hơn */
+    
     if (window.createImageBitmap) {
       try {
         createImageBitmap(file, { imageOrientation: "from-image" }).then(function (bmp) {
@@ -4927,7 +4327,7 @@ async function uploadOnePhoto(tok, folderId, blob, name) {
   const j = await r.json();
   return j.id;
 }
-/* Tải nhiều ảnh: 2 ảnh cùng lúc cho nhanh, mã file vẫn xếp đúng thứ tự đã chọn */
+
 async function uploadPhotoList(tok, folderId, files, topic, onProgress) {
   const ids = new Array(files.length).fill(null);
   let next = 0, done = 0;
@@ -4989,7 +4389,7 @@ async function uploadPhotos(L, fileList) {
     if (btn) { btn.disabled = false; btn.textContent = oldLabel; }
   }
 }
-/* ===== File bài làm (PDF): lưu Drive, danh sách ghi ở cột T ===== */
+
 async function saveFiles(L) {
   const tok = await tokenOrSilent();
   if (!tok) throw new Error("no-token");
@@ -5099,7 +4499,7 @@ async function deleteFile(L, idx) {
   showToast("Đã xoá file.");
 }
 
-/* ===== Xem file ngay trên web ===== */
+
 let fileView = null;
 function loadScriptOnce(src, test) {
   return new Promise(function (resolve, reject) {
@@ -5278,7 +4678,7 @@ async function appendPdfPage(body, fv, i, io) {
   else paint();
 }
 
-/* ===== Zoom PDF kieu anh (Discord): bam 2 lan / cham 2 ngon / lan chuot, keo de xem ===== */
+
 let pdfZoom = { s: 1, tx: 0, ty: 0, ts: 1, ttx: 0, tty: 0, on: false };
 let pdfZoomAnim = 0;
 let pdfRepaintTimer = 0;
@@ -5854,8 +5254,7 @@ function typesetNotes() {
     return;
   }
   mathRetries = 0;
-  /* Chỉ hiện công thức ở phần HIỂN THỊ (.note-text) - tuyệt đối không chạy trong khung soạn thảo,
-     nếu không mã nguồn trong khung sửa sẽ bị biến thành bản đã hiện rồi nhân đôi chữ khi lưu */
+  
   box.querySelectorAll(".note-text").forEach(function (el) { typesetEl(el); });
 }
 document.addEventListener("DOMContentLoaded", function () { typesetNotes(); });
@@ -5893,7 +5292,7 @@ async function deleteNote(row) {
   } catch (e) { alert("Chưa xoá được: " + (e.message || e)); }
 }
 
-/* ===== Flashcard nhớ lẻ: FSRS riêng từng thẻ, lưu tab Sheet "Nhớ lẻ" ===== */
+
 const FLASH_TAB = "Nhớ lẻ";
 const FLASH_HEADERS = ["Mặt trước", "Mặt sau", "Ngày ôn (serial)", "S", "D", "Ôn lần cuối (serial)", "Số lần ôn", "Lịch sử", "Môn", "Cờ", "Tag", "Hình ảnh"];
 const FLASH_W = [0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542];
@@ -5960,7 +5359,7 @@ async function loadFlashCards(force) {
 function dueFlashCards() {
   const today = todaySerialVN();
   const due = flashCards.filter(function (c) { return (flashDeck === null || (c.subject || "") === flashDeck) && (c.due == null || c.due <= today); });
-  /* Optimized do user tự bật: thẻ sắp quên nhất lên trước, hoà thì trễ lâu hơn */
+  
   if (flashOptimized) {
     due.sort(function (a, b) {
       return (flashRecall(a) - flashRecall(b)) || ((a.due || 0) - (b.due || 0));
@@ -6802,8 +6201,8 @@ document.getElementById("noteForm").addEventListener("submit", async function (e
   }
 });
 
-/* ===== Tabs ===== */
-/* ===== Việc cần làm - lưu ở tab "Việc cần làm" trong Sheet (kiểu Google Tasks) ===== */
+
+
 const TASKS_TAB = "Việc cần làm";
 const TASK_HEADERS = ["ID", "Danh sách", "Việc cần làm", "Chi tiết", "Ngày", "Sao", "Đã xong", "Việc cha", "Thứ tự", "Ngày tạo"];
 const DEFAULT_TASK_LIST = "Việc cần làm của tôi";
@@ -7215,7 +6614,7 @@ function wireTasksUI() {
   });
 }
 
-/* ===== Pomodoro - hẹn giờ tập trung, âm nền tạo bằng WebAudio ===== */
+
 const POMO_QUOTES = [
   "Làm tốt còn hơn nói hay.",
   "Tập trung một việc, làm cho xong.",
@@ -7385,7 +6784,7 @@ function renderPomoClock(r) {
   document.title = pomo.running ? t + " • " + pomoModeName(pomo.mode) : POMO_TITLE0;
   renderPomoFloat();
 }
-/* ===== Cua so noi Pomodoro: PiP that (Chrome/Edge may tinh) hoac the noi keo-tha trong trang ===== */
+
 let pomoPipWin = null;
 let pomoFloatOn = false;
 function renderPomoFloat() {
@@ -7504,7 +6903,7 @@ function wirePomoFloat() {
     });
   }
 }
-/* Cua so noi kieu video: ve dong ho len canvas -> video -> PiP nam tren cung moi ung dung */
+
 let pomoVid = null, pomoVidCanvas = null, pomoVidOn = false;
 function pomoVidDraw() {
   if (!pomoVidCanvas) return;
@@ -7663,7 +7062,7 @@ function wirePomoUI() {
   pomoNewQuote();
 }
 
-/* ===== Pomodoro: kênh nhạc + liên kết YouTube/Spotify ===== */
+
 const POMO_CHANNELS = [
   { id: "lofi", name: "Lofi", sub: "Lofi để học", yt: "jfKfPfyJRdk" },
   { id: "claudefm", name: "Claude FM", sub: "Nhạc trực tiếp để suy nghĩ và sáng tạo", yt: "tRsQsTMvPNg" }
@@ -7798,7 +7197,7 @@ document.querySelectorAll(".tabbtn").forEach(function (b) {
   b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
 });
 
-/* ===== Bộ lọc ===== */
+
 const subjChipsBox = document.getElementById("subjChips");
 subjChipsBox.innerHTML = ['<button class="fchip active" type="button" data-s="">Tất cả</button>']
   .concat(SUBJECTS.map(function (s) { return '<button class="fchip" type="button" data-s="' + s + '">' + s + '</button>'; })).join("");
@@ -7814,7 +7213,7 @@ document.getElementById("searchBox").addEventListener("input", renderAll);
 document.getElementById("statusSel").addEventListener("change", renderAll);
 document.getElementById("recallSel").addEventListener("change", renderAll);
 
-/* ===== Firebase Auth (mỗi người một Sheet riêng) ===== */
+
 let fbReady = false;
 try {
   if (typeof firebase !== "undefined") {
@@ -7857,14 +7256,14 @@ try {
 } catch (e) { fbReady = false; }
 
 function signIn() {
-  /* Nhiều việc cùng cần quyền thì chờ chung MỘT cửa sổ Google, không bật chồng nhau. */
+  
   if (signInPromise) return signInPromise;
   signInPromise = (async function () {
     if (!fbReady) { showNotice("Chưa tải được thư viện đăng nhập Google - kiểm tra mạng rồi thử lại."); throw new Error("no-firebase"); }
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.addScope("https://www.googleapis.com/auth/spreadsheets");
     provider.addScope("https://www.googleapis.com/auth/drive.file");
-    /* Nhắc Google đúng tài khoản web đang nhớ để khỏi hỏi chọn lại tài khoản. */
+    
     if (currentEmail) provider.setCustomParameters({ login_hint: currentEmail });
     const res = await firebase.auth().signInWithPopup(provider);
     currentEmail = (res.user && res.user.email || "").toLowerCase();
@@ -7878,12 +7277,7 @@ function signIn() {
   return signInPromise;
 }
 
-/* KHÔNG dùng GIS token client để xin quyền ngầm nữa.
-   Dù đặt prompt "none", Google vẫn mở một cửa sổ popup; khi không cấp ngay, cửa sổ đó
-   treo trắng ở accounts.google.com/gsi/transform trên Chrome của chủ web (12/12/2026).
-   Vì vậy tokenOrSilent chỉ đọc quyền còn hạn đã lưu — mở bài/xem ảnh không bao giờ
-   tự nhảy cửa sổ. Thao tác chủ động nào cần quyền mới thì gọi tokenOrSignIn/signIn,
-   mở đúng một cửa sổ Google bình thường (signIn đã gộp mọi lời gọi cùng lúc). */
+
 async function tokenOrSilent() {
   return getToken();
 }
@@ -7906,7 +7300,7 @@ document.getElementById("btnAuth").addEventListener("click", async function () {
   catch (e) { if (e && e.code !== "auth/popup-closed-by-user") showNotice("Đăng nhập không thành công: " + (e.message || e)); }
 });
 
-/* ===== Sheet riêng của từng người: tìm trong Drive của họ, chưa có thì tạo mới đúng cấu trúc ===== */
+
 let sheetResolvedFor = "";
 let sheetJustCreated = false;
 let sheetResolvePromise = null;
@@ -8030,7 +7424,7 @@ async function createUserSheet(tok) {
 
 window.addEventListener("resize", function () { if (imgFitFn) { imgFitFn(); clampImgZoom(); applyImgZoom(); } });
 
-/* ===== Đọc Sheet ===== */
+
 function parseFiles(txt) {
   if (!txt) return [];
   try {
@@ -8105,9 +7499,9 @@ document.getElementById("btnRefresh").addEventListener("click", async function (
   if (tok) { showToast("Đang đọc lại Google Sheet…"); refreshWithToken(tok); }
 });
 
-/* ===== Thêm bài mới → ghi vào tab Bảng ôn tập ===== */
+
 const addOverlay = document.getElementById("addOverlay");
-/* Ảnh đề bài khi thêm câu sai (chỉ bảng bài tập): điện thoại bấm để chụp/chọn, máy tính dán ảnh */
+
 let addPhotoFiles = [];
 function renderAddPhotoThumbs() {
   const box = document.getElementById("fPhotoThumbs");
@@ -8332,7 +7726,7 @@ function toDMY(iso) {
   const p = String(iso || "").split("-");
   return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : "";
 }
-/* Ô ngày kiểu Việt Nam: gõ số là tự chèn dấu / thành ngày/tháng/năm */
+
 function wireDateInput(el) {
   if (!el || el._dateWired) return;
   el._dateWired = true;
@@ -8355,7 +7749,7 @@ function validDMY(v) {
   return d.getFullYear() === +m[3] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[1];
 }
 wireDateInput(document.getElementById("fDate"));
-/* Lịch chọn ngày kiểu Việt Nam: bấm chọn ngày, ô tự điền ngày/tháng/năm */
+
 const dpOverlay = document.getElementById("dpOverlay");
 let dpTarget = null, dpView = { y: 2026, m: 10 };
 function dpParse(v) {
@@ -8438,7 +7832,7 @@ document.getElementById("addForm").addEventListener("submit", async function (ev
   btn.disabled = true; btn.textContent = "Đang lưu…";
   try {
     const hdr = { Authorization: "Bearer " + tok, "Content-Type": "application/json" };
-    /* Tìm dòng trống đầu tiên trong tab Bảng ôn tập (cột A, từ dòng 2) */
+    
     const r = await fetch(SHEETS_API + encodeURIComponent(SR_TAB + "!A2:A200"), { headers: hdr });
     if (!r.ok) throw new Error("HTTP " + r.status + " khi tìm dòng trống");
     const j = await r.json();
@@ -8449,7 +7843,7 @@ document.getElementById("addForm").addEventListener("submit", async function (ev
       if (!v || !String(v).trim()) { rowNum = i + 2; break; }
     }
     if (rowNum < 0) throw new Error(SR_TAB + " đã đầy 200 dòng.");
-    /* Ghi đúng 7 ô nội dung - KHÔNG ghi cột công thức G/H/O/Q, ô tick I, và KHÔNG đụng tab Hôm nay cần ôn */
+    
     const data = [
       { range: SR_TAB + "!A" + rowNum, values: [[topic]] },
       { range: SR_TAB + "!B" + rowNum, values: [[subject]] },
@@ -8510,9 +7904,9 @@ document.getElementById("addForm").addEventListener("submit", async function (ev
   }
 });
 
-/* ===== Khởi động: hiện ngay từ cache/bản chụp, có token thì đọc Sheet ở nền ===== */
 
-/* ===== Cổng riêng tư: máy chưa từng đăng nhập chủ và chưa có cache -> chỉ hiện màn hình đăng nhập ===== */
+
+
 function updateGate() {
   var g = document.getElementById("gate"); if (!g) return;
   var hasCache = false; try { hasCache = !!loadCache(); } catch (e) {}
@@ -8611,7 +8005,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=37").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=38").catch(function () {});
     });
   }
 })();
