@@ -2597,6 +2597,16 @@
 #backTop.fly svg{animation:u450-fly .7s cubic-bezier(.5,0,.3,1)}
 @keyframes u450-fly{45%{transform:translateY(-30px);opacity:0}46%{transform:translateY(26px);opacity:0}}
 @media (prefers-reduced-motion:reduce){#backTop{transition:none}#backTop.fly svg{animation:none}}
+
+.fchip{position:relative;transition:transform .5s cubic-bezier(.34,1.45,.64,1),box-shadow .35s,background .25s,color .25s}
+.fchip:hover{transform:translateY(-2px) scale(1.05)}
+.fchip:active{transform:scale(.92)}
+.fchip.active{box-shadow:0 12px 24px -14px rgba(91,72,255,.8)}
+.fchip.active::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(123,97,255,.45);animation:u011-breathe 2.6s ease infinite;pointer-events:none}
+@keyframes u011-breathe{0%{box-shadow:0 0 0 0 rgba(123,97,255,.45)}70%,100%{box-shadow:0 0 0 14px rgba(123,97,255,0)}}
+.fchip.picked{animation:u011-pick .5s ease}
+@keyframes u011-pick{50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.fchip{transition:none}.fchip.active::after,.fchip.picked{animation:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -8007,7 +8017,7 @@ subjChipsBox.innerHTML = ['<button class="fchip active" type="button" data-s="">
 subjChipsBox.querySelectorAll(".fchip").forEach(function (ch) {
   ch.addEventListener("click", function () {
     subjChipsBox.querySelectorAll(".fchip").forEach(function (x) { x.classList.remove("active"); });
-    ch.classList.add("active");
+    ch.classList.add("active"); ch.classList.remove("picked"); void ch.offsetWidth; ch.classList.add("picked");
     filterSubj = ch.getAttribute("data-s");
     renderAll();
   });
@@ -8898,7 +8908,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=62").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=63").catch(function () {});
     });
   }
 })();
