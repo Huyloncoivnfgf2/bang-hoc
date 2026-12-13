@@ -2678,6 +2678,7 @@
 .u413sel[data-sel="eGrade"] .u413-it:nth-child(5){background:#f0fdf4;color:#15803d}
 .u413sel[data-sel="eGrade"] .u413-it:nth-child(6){background:#ecfdf5;color:#047857}
 
+.lesson-link.generic{background:linear-gradient(135deg,#6a57f2,#3d8bff);box-shadow:0 10px 22px -12px rgba(106,87,242,.8)}
 .lesson-link{display:inline-flex;align-items:center;gap:6px;margin:6px 0;padding:11px 16px;border-radius:999px;background:linear-gradient(135deg,#ff0033,#ff4d6d);color:#fff!important;font-weight:800;text-decoration:none;box-shadow:0 10px 22px -12px rgba(255,0,51,.8);transition:transform .35s cubic-bezier(.34,1.45,.64,1)}
 .lesson-link:hover{transform:translateY(-2px) scale(1.03)}
 .lesson-link:active{transform:scale(.96)}
@@ -4874,8 +4875,11 @@ function lessonFieldHtml(v) {
     const clean = u.replace(/&amp;t=/g, "&t=").replace(/([?&]t=\d+s)(?:&t=\d+s)+/g, "$1");
     const isYt = /youtube\.com|youtu\.be/.test(clean);
     const tm = clean.match(/[?&]t=(\d+)s/);
-    const label = isYt ? "▶ Mở YouTube" + (tm ? " từ " + Math.floor(tm[1] / 60) + ":" + String(tm[1] % 60).padStart(2, "0") : "") : "🔗 Mở link";
-    return '<a class="lesson-link" href="' + clean + '" target="_blank" rel="noopener">' + label + '</a>';
+    let host = "";
+    try { host = new URL(clean.replace(/&amp;/g, "&")).hostname.replace(/^www\./, ""); } catch (e) {}
+    const logo = host ? '<img src="https://www.google.com/s2/favicons?domain=' + host + '&sz=64" alt="" width="22" height="22" style="border-radius:6px;background:#fff;padding:2px">' : "🔗";
+    const label = isYt ? "Mở YouTube" + (tm ? " từ " + Math.floor(tm[1] / 60) + ":" + String(tm[1] % 60).padStart(2, "0") : "") : "Mở " + (host || "link");
+    return '<a class="lesson-link' + (isYt ? "" : " generic") + '" href="' + clean + '" target="_blank" rel="noopener">' + logo + label + '</a>';
   });
   return html;
 }
@@ -9055,7 +9059,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=76").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=77").catch(function () {});
     });
   }
 })();
