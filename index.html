@@ -5904,7 +5904,7 @@ function buildFlashSubjChips() {
   box.querySelectorAll(".fchip").forEach(function (ch) {
     ch.addEventListener("click", function () { flashSubject = ch.getAttribute("data-v"); subjectBurst(ch, flashSubject); buildFlashSubjChips(); renderFlashPreview(); });
   });
-  const hint=document.getElementById('flashDeckHint'); if(hint) hint.textContent='Thẻ sẽ vào bộ LÝ THUYẾT › '+flashSubject;
+  const hint=document.getElementById('flashDeckHint'); if(hint) hint.textContent='Thẻ sẽ vào bộ LÝ THUYẾT › '+flashSubject; if(document.getElementById('flashFront')) renderFlashPreview();
 }
 
 let flashTheoryOpen = true;
@@ -8509,7 +8509,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=16").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=17").catch(function () {});
     });
   }
 })();
