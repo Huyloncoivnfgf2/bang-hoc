@@ -2284,6 +2284,34 @@
   @keyframes previewSubjectPop{0%{transform:scale(.97) rotate(-1deg)}55%{transform:scale(1.025) rotate(.7deg)}100%{transform:scale(1) rotate(.4deg)}}
   .add-card-form{transition:border-color .25s ease,box-shadow .25s ease}
 
+  @media(max-width:768px){
+    .flash-page{padding:14px!important; border-radius:18px}
+    .theon-top{flex-wrap:wrap}.theon-top input{order:3; flex-basis:100%}
+    .theon-today-grid{grid-template-columns:1fr!important; gap:12px}
+    .theon-today,.theon-week{padding:16px}
+    .theon-big{font-size:30px}
+    .theon-deck-tools{overflow-x:auto; flex-wrap:nowrap; padding-bottom:4px}
+    .theon-deck-tools>*{flex:none}
+    .theon-deck-row{grid-template-columns:1fr 74px 42px 76px!important; gap:7px; padding:8px 10px; min-height:56px}
+    .theon-study-btn{opacity:1!important; min-height:44px}
+    .flash-opt-bar{flex-direction:column; align-items:stretch!important; gap:12px}
+    .flash-opt-toggle{width:100%; min-height:48px}
+    .add-card-form{padding:15px!important}
+    .add-card-grid{grid-template-columns:1fr!important; gap:14px}
+    .add-preview-wrap{position:static!important}
+    .add-card-form .ntoolbar{overflow-x:auto; flex-wrap:nowrap}
+    .add-card-form .flash-editor{min-height:110px; font-size:16px}
+    .add-savebar{display:grid!important; grid-template-columns:1fr 1fr; gap:9px}
+    .add-draft{grid-column:1/-1}.add-save{grid-column:1/-1; min-height:52px}
+    .add-cancel,.add-save-next{min-height:50px}
+    .flash-grade{display:grid!important; grid-template-columns:1fr 1fr; gap:9px}
+    .flash-grade button{min-height:56px}
+    .deck-options-body{padding:10px}.deck-option-block{padding:15px}
+    .deck-options select,.deck-options input{width:100%; min-height:48px}
+    .segmented{display:flex; justify-content:space-between; gap:6px}
+    .theon-deck-row:hover,.theon-today:hover,.theon-week:hover{transform:none}
+  }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
