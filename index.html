@@ -5950,8 +5950,23 @@ const DECK_OPTION_DEFAULTS = {
 let deckOptions = Object.assign({}, DECK_OPTION_DEFAULTS);
 try { Object.assign(deckOptions, JSON.parse(localStorage.getItem("sb-deck-options") || "{}")); } catch (e) {}
 let deckOptionsDraft = null;
+let deckPresets = {};
+try { deckPresets = JSON.parse(localStorage.getItem("sb-deck-presets") || "{}"); } catch (e) {}
+const FLASH_PRESETS = {
+  "Mặc định": { learningSteps:[1,10], relearningSteps:[10] },
+  "Ôn nhẹ": { learningSteps:[10], relearningSteps:[10] },
+  "Ôn kỹ": { learningSteps:[1,5,15], relearningSteps:[5] }
+};
+function currentFlashDeckName(){ return flashDeck || "Tất cả"; }
+function presetForDeck(name){ return (deckPresets[name] && deckPresets[name].preset) || "Mặc định"; }
+function presetDeckCount(name){ return ["TOÁN","LÝ","HÓA","SỬ","VĂN","Chung"].filter(function(d){return presetForDeck(d)===name;}).length; }
+function hardStepMinutes(subject){
+  const cfg = FLASH_PRESETS[presetForDeck(subject || currentFlashDeckName())] || FLASH_PRESETS["Mặc định"];
+  const steps = cfg.learningSteps;
+  return steps.length > 1 ? (steps[0] + steps[1]) / 2 : steps[0] * 1.5;
+}
 function openDeckOptions() {
-  deckOptionsDraft = Object.assign({}, deckOptions);
+  deckOptionsDraft = Object.assign({}, deckOptions, { preset: presetForDeck(currentFlashDeckName()) });
   renderDeckOptions();
   document.getElementById("deckOptions").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -6097,7 +6112,7 @@ function renderDeckOptions() {
         '<option' + (deckOptionsDraft.preset === "Mặc định" ? ' selected' : '') + '>Mặc định</option>' +
         '<option' + (deckOptionsDraft.preset === "Ôn nhẹ" ? ' selected' : '') + '>Ôn nhẹ</option>' +
         '<option' + (deckOptionsDraft.preset === "Ôn kỹ" ? ' selected' : '') + '>Ôn kỹ</option></select>' +
-      '<span class="theon-muted">' + esc(deckOptionsDraft.preset) + ' · dùng bởi 11 bộ thẻ</span>' +
+      '<span class="theon-muted">Bộ ' + esc(currentFlashDeckName()) + ' · ' + esc(deckOptionsDraft.preset) + ' · dùng bởi ' + presetDeckCount(deckOptionsDraft.preset) + ' bộ thẻ</span>' +
       '<span style="flex:1"></span>' +
       '<button class="theon-tool" type="button" onclick="deckPresetMenu()">▾</button>' +
       '<button class="deck-options-save' + (dirty ? ' dirty' : '') + '" type="button" onclick="saveDeckOptions()">Lưu</button>' +
@@ -6145,7 +6160,10 @@ function deckPresetMenu() {
 }
 function saveDeckOptions() {
   deckOptions = Object.assign({}, deckOptionsDraft);
-  try { localStorage.setItem("sb-deck-options", JSON.stringify(deckOptions)); } catch (e) {}
+  const deckName = currentFlashDeckName();
+  const old = deckPresets[deckName] || { preset:"Mặc định", version:1 };
+  deckPresets[deckName] = { preset: deckOptions.preset, version: old.preset === deckOptions.preset ? old.version : old.version + 1 };
+  try { localStorage.setItem("sb-deck-options", JSON.stringify(deckOptions)); localStorage.setItem("sb-deck-presets", JSON.stringify(deckPresets)); } catch (e) {}
   renderDeckOptions();
   showToast("Đã lưu tùy chọn bộ thẻ");
 }
@@ -6193,8 +6211,9 @@ function renderFlash() {
       const elapsed = c.last != null ? todaySerialVN() - c.last : 0;
       const res = fsrsReview(FLASH_W, state, g.rating, elapsed);
       const days = flashIntervalDays(g.rating, res.s);
+      const label = (g.rating === 2 && !state) ? hardStepMinutes(c.subject) + ' phút' : days + ' ngày';
       return '<button class="flash-grade" type="button" style="--gc:' + g.color + ';--gs:' + g.soft +
-        '" onclick="gradeFlash(' + g.rating + ')">' + g.emoji + ' ' + g.label + '<small>' + days + ' ngày</small></button>';
+        '" onclick="gradeFlash(' + g.rating + ')">' + g.emoji + ' ' + g.label + '<small>' + label + '</small></button>';
     }).join("");
     study.innerHTML =
       '<div class="mp-sub" style="margin:0 0 8px">Còn <b>' + allDueFlashCount() + '</b> thẻ đến hạn · tổng ' + flashCards.length + ' thẻ' + (flashOptimized ? ' · Optimized: 20 thẻ sắp quên nhất' : '') + ' <button class="flash-del" type="button" title="Xoá thẻ này" onclick="deleteFlash(' + c.row + ')">Xoá thẻ</button></div>' +
