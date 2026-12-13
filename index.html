@@ -7999,9 +7999,9 @@ document.querySelectorAll(".tabbtn").forEach(function (b) {
   b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
 });
 const backTopBtn = document.getElementById("backTop");
-window.addEventListener("scroll", function () {
-  backTopBtn.classList.toggle("show", window.scrollY > 300);
-}, { passive: true });
+function syncBackTop() { backTopBtn.classList.toggle("show", window.scrollY > 300); }
+window.addEventListener("scroll", syncBackTop, { passive: true });
+setInterval(syncBackTop, 400);
 backTopBtn.addEventListener("click", function () {
   backTopBtn.classList.remove("fly");
   void backTopBtn.offsetWidth;
@@ -8909,7 +8909,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=64").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=65").catch(function () {});
     });
   }
 })();
