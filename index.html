@@ -8060,7 +8060,7 @@ async function openCamMulti(target) {
   camCount = 0;
   document.getElementById("camCount").textContent = "0 ảnh";
   try {
-    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 2560 }, height: { ideal: 1440 } }, audio: false });
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 3840 }, height: { ideal: 2160 } }, audio: false });
     document.getElementById("camVideo").srcObject = camStream;
     document.getElementById("camOverlay").classList.add("open");
   } catch (e) {
@@ -8090,7 +8090,7 @@ document.getElementById("camShutter").addEventListener("click", function () {
     if (camTarget === "work") queueAddWorkPhotos([file]); else queueAddPhotos([file]);
     camCount += 1;
     document.getElementById("camCount").textContent = camCount + " ảnh";
-  }, "image/jpeg", 0.92);
+  }, "image/jpeg", 0.97);
 });
 document.getElementById("searchBox").addEventListener("input", renderAll);
 document.getElementById("statusSel").addEventListener("change", renderAll);
@@ -8978,7 +8978,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=69").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=70").catch(function () {});
     });
   }
 })();
