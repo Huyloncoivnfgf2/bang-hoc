@@ -3154,6 +3154,7 @@
       </label>
       <div class="flabel add-field add-notebook" id="fNotebookLabel"><span style="display:flex;align-items:center;gap:6px"><span id="fNotebookLabelText">Nơi viết</span><button class="btn small" id="fMathBtn" type="button" title="Chèn công thức $...$" style="margin-left:auto;padding:3px 10px;font-size:12.5px">∑ Math</button></span>
         <div id="fNotebook" class="notetext rich" contenteditable="true" data-placeholder="Vở, giấy, máy… (không bắt buộc)"></div>
+        <input id="fLink" type="url" placeholder="🔗 Gắn link bất kì (YouTube, Drive, web…) — không bắt buộc" style="margin-top:8px">
       </div>
       <div class="add-zone add-photo" id="fPhotoZone" style="display:none;flex-direction:column;gap:5px">
         <span id="fPhotoLabelText" style="font-size:13.5px;font-weight:600;color:var(--muted)">Ảnh đề bài</span>
@@ -8787,7 +8788,9 @@ document.getElementById("addForm").addEventListener("submit", async function (ev
   const grade = document.getElementById("fGrade").value;
   const dateStr = normDMY(document.getElementById("fDate").value);
   if (!validDMY(dateStr)) { fail("Ngày học nhập theo dạng ngày/tháng/năm, ví dụ 25/11/2026."); return; }
-  const notebook = lessonFieldVal(document.getElementById("fNotebook"));
+  let notebook = lessonFieldVal(document.getElementById("fNotebook"));
+  const linkVal = document.getElementById("fLink") ? document.getElementById("fLink").value.trim() : "";
+  if (linkVal) notebook = (notebook ? notebook + "\n" : "") + linkVal;
   const mistakes = lessonFieldVal(document.getElementById("fMistakes"));
   const answer = lessonFieldVal(document.getElementById("fAnswer"));
 
@@ -9033,7 +9036,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=73").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=74").catch(function () {});
     });
   }
 })();
