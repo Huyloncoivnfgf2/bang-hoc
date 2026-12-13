@@ -8007,6 +8007,7 @@ backTopBtn.addEventListener("click", function () {
   void backTopBtn.offsetWidth;
   backTopBtn.classList.add("fly");
   window.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" });
+  document.querySelectorAll("#allRows,.rows").forEach(function (el) { el.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" }); });
 });
 
 
@@ -8909,7 +8910,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=66").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=67").catch(function () {});
     });
   }
 })();
