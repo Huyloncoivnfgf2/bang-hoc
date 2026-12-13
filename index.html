@@ -5921,7 +5921,6 @@ function renderFlashDecks() {
           '<div class="theon-deck-row" onclick="flashTheoryOpen=!flashTheoryOpen;renderFlashDecks()"><span class="theon-deck-name">' +
             (flashTheoryOpen ? '▾' : '▸') + ' LÝ THUYẾT</span><span></span><span></span><span></span></div>' +
           (flashTheoryOpen ? SUBJECTS.map(function (x) { return flashDeckRow(x, x, 28); }).join("") : '') +
-          flashDeckRow("", "Chung", 0) +
         '</div>');
 }
 function createFlashDeck() {
@@ -5973,7 +5972,7 @@ const FLASH_PRESETS = {
 let deckOptionsDeck = null;
 function currentFlashDeckName(){ return deckOptionsDeck || flashDeck || "HÓA"; }
 function presetForDeck(name){ return (deckPresets[name] && deckPresets[name].preset) || "Mặc định"; }
-function presetDeckCount(name){ return ["TOÁN","LÝ","HÓA","SỬ","VĂN","Chung"].filter(function(d){return presetForDeck(d)===name;}).length; }
+function presetDeckCount(name){ return ["TOÁN","LÝ","HÓA","SỬ","VĂN"].filter(function(d){return presetForDeck(d)===name;}).length; }
 function hardStepMinutes(subject){
   const cfg = FLASH_PRESETS[presetForDeck(subject || currentFlashDeckName())] || FLASH_PRESETS["Mặc định"];
   const steps = cfg.learningSteps;
@@ -6123,7 +6122,7 @@ function renderDeckOptions() {
   box.innerHTML = '<section class="deck-options">' +
     '<div class="deck-options-top">' +
       '<select onchange="deckOptionsDeck=this.value;deckOptionsDraft.preset=presetForDeck(this.value);renderDeckOptions()">' +
-        ["TOÁN","LÝ","HÓA","SỬ","VĂN","Chung"].map(function(d){return '<option value="'+d+'"'+(currentFlashDeckName()===d?' selected':'')+'>Bộ '+d+'</option>';}).join("") + '</select>' +
+        ["TOÁN","LÝ","HÓA","SỬ","VĂN"].map(function(d){return '<option value="'+d+'"'+(currentFlashDeckName()===d?' selected':'')+'>Bộ '+d+'</option>';}).join("") + '</select>' +
       '<select onchange="deckOptSet(\'preset\',this.value)">' +
         '<option' + (deckOptionsDraft.preset === "Mặc định" ? ' selected' : '') + '>Mặc định</option>' +
         '<option' + (deckOptionsDraft.preset === "Ôn nhẹ" ? ' selected' : '') + '>Ôn nhẹ</option>' +
