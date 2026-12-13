@@ -2170,6 +2170,8 @@
   .add-card-form{overflow:hidden}
   .add-savebar{border-radius:14px!important; padding:12px!important}
 
+  .add-card-form.collapsed .add-card-grid,.add-card-form.collapsed .add-savebar{display:none!important}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -2419,7 +2421,7 @@
           <h3>Thêm thẻ mới</h3>
           <span class="add-card-shortcut">Ctrl+Enter để lưu</span>
           
-          <button class="add-close" type="button" aria-label="Đóng" onclick="document.getElementById('flashStudy').scrollIntoView({behavior:'smooth'})">×</button>
+          <button class="theon-tool" type="button" onclick="document.getElementById('quickMemoryForm').classList.toggle('collapsed');this.textContent=document.getElementById('quickMemoryForm').classList.contains('collapsed')?'▸ Hiện':'▾ Ẩn'">▾ Ẩn</button><button class="add-close" type="button" aria-label="Đóng" onclick="document.getElementById('flashStudy').scrollIntoView({behavior:'smooth'})">×</button>
         </div>
         <div class="add-card-grid">
           <div class="add-card-main">
@@ -5709,7 +5711,7 @@ function renderFlashDecks() {
         '<div class="theon-big"><span>' + all.due + '</span> thẻ cần ôn</div>' +
         '<div class="theon-muted">' + all.fresh + ' mới · ' + all.learning + ' đang học · Mục tiêu ghi nhớ 95%</div>' +
         '<button class="theon-learn-now" type="button" ' + (all.due ? '' : 'disabled') +
-          ' onclick="pickFlashDeck(null);document.getElementById(\'flashStudy\').scrollIntoView({behavior:\'smooth\'})">Học ngay</button></section>' +
+          ' onclick="flashStudyOpen=true;pickFlashDeck(null);document.getElementById(\'flashStudy\').scrollIntoView({behavior:\'smooth\'})">Học ngay</button></section>' +
       '<section class="theon-week"><div class="theon-kicker">7 NGÀY QUA</div>' +
         '<div class="theon-bars">' + week.map(function (v, i) {
           return '<div class="theon-bar"><i style="height:' + Math.max(4, v / maxWeek * 64) + 'px"></i>' + (i === 6 ? 'Nay' : '+' + (i - 6)) + '</div>';
