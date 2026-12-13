@@ -2337,8 +2337,6 @@
   .theon-mastery{font-weight:900}
   
   
-  .theon-deck-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.92);border:1px solid #e2e8f0;border-radius:18px;padding:10px 12px;box-shadow:0 10px 26px rgba(15,23,42,.07)}
-  .theon-tool{min-height:44px;border-radius:999px!important;padding:0 16px!important;font-weight:850}
   .theon-tool:last-child{background:#4f46e5!important;color:#fff!important;border-color:#4f46e5!important}
   
   .theon-bars{display:flex;gap:8px;align-items:end;margin:16px 0 10px}
@@ -2347,12 +2345,6 @@
   .flash-manager{display:none}
   .flash-manager.open{display:block;position:fixed;inset:24px;z-index:130;overflow:auto;background:rgba(255,255,255,.98);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:18px}
   
-  body.board-ex #addOverlay .add-photo{grid-column:auto!important}
-  .anki-browser-top,.anki-table thead th{background:#f8fafc!important;color:#172033!important}
-  .anki-browser-top{padding:12px;border-bottom:1px solid #e2e8f0}
-  .anki-browser-top input{background:#fff!important;color:#172033!important;border:1px solid #cbd5e1!important;border-radius:12px;padding:10px 12px;width:min(720px,100%)}
-  .anki-browser{background:#fff!important;color:#172033!important;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden}
-  .anki-browser *{color:#172033!important}
   .anki-sidebar,.anki-table-wrap,.anki-editor{background:#fff!important}
   .anki-side-btn.active{background:#e0e7ff!important;color:#3730a3!important}
   .anki-table tr.active{background:#e0e7ff!important}
@@ -8612,7 +8604,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=35").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=36").catch(function () {});
     });
   }
 })();
