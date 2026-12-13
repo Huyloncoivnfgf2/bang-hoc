@@ -2146,6 +2146,13 @@
   .theon-progress{background:#e8ecf3}.theon-progress i{background:#22a35a}
   .theon-tool{background:#fff!important; color:#172033!important; border-color:#dbe2ef!important}
   .flash-opt-bar,.flash-study,
+  
+  .anki-browser{background:#fff!important;color:#172033!important;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden}
+  .anki-browser *{color:#172033}
+  .anki-sidebar,.anki-table-wrap,.anki-editor{background:#fff!important}
+  .anki-side-btn.active{background:#e0e7ff!important;color:#3730a3!important}
+  .anki-table tr.active{background:#e0e7ff!important}
+  .anki-editor .flash-editor,.anki-editor input,.anki-editor select{background:#fff!important;color:#172033!important;border:1px solid #cbd5e1!important}
   .theon-deck-row{min-height:64px!important;padding:10px 14px!important}
   .theon-study-btn{min-width:76px!important;min-height:44px!important;border-radius:999px!important}
   .theon-progress{max-width:260px}
@@ -2291,6 +2298,13 @@
   @keyframes deckIconPop{40%{transform:scale(1.18) rotate(-7deg)}}
   
   
+  
+  .anki-browser{background:#fff!important;color:#172033!important;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden}
+  .anki-browser *{color:#172033}
+  .anki-sidebar,.anki-table-wrap,.anki-editor{background:#fff!important}
+  .anki-side-btn.active{background:#e0e7ff!important;color:#3730a3!important}
+  .anki-table tr.active{background:#e0e7ff!important}
+  .anki-editor .flash-editor,.anki-editor input,.anki-editor select{background:#fff!important;color:#172033!important;border:1px solid #cbd5e1!important}
   .theon-deck-row{min-height:64px!important;padding:10px 14px!important}
   .theon-study-btn{min-width:76px!important;min-height:44px!important;border-radius:999px!important}
   .theon-progress{max-width:260px}
@@ -8546,7 +8560,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=23").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=24").catch(function () {});
     });
   }
 })();
