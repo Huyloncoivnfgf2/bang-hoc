@@ -2518,6 +2518,18 @@
   .optimize-history>div{display:flex; justify-content:space-between; gap:10px; align-items:center;
     padding:10px 12px; background:#fff; border:1px solid #e3e8f2; border-radius:12px}
 
+
+.u413sel{position:relative;display:inline-block;min-width:150px}
+.u413sel>select{position:absolute;inset:0;opacity:0;pointer-events:none}
+.u413-tr{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:10px 14px;border:1px solid rgba(22,21,27,.17);border-radius:14px;background:#fff;font-weight:650;cursor:pointer}
+.u413-tr svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.u413sel.is-open .u413-tr svg{transform:rotate(180deg)}
+.u413-pn{position:absolute;left:0;top:calc(100% + 8px);z-index:120;width:max(100%,220px);padding:6px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px rgba(22,21,27,.17),0 26px 50px -18px rgba(40,30,80,.3);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.9);transform-origin:50% -10px;transition:opacity .15s,transform .2s,visibility 0s .2s}
+.u413sel.is-open .u413-pn{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .55s cubic-bezier(.25,1.45,.45,1),visibility 0s}
+.u413-it{display:flex;align-items:center;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:transparent;text-align:left;cursor:pointer;opacity:0;transform:translateY(-4px)}
+.u413sel.is-open .u413-it{opacity:1;transform:none;transition:opacity .3s calc(60ms + var(--i)*35ms),transform .5s cubic-bezier(.3,1.4,.5,1) calc(60ms + var(--i)*35ms)}
+.u413-it:hover,.u413-it.is-on{background:#f5f3ef}
+@media (prefers-reduced-motion:reduce){.u413-pn,.u413-it,.u413-tr svg{transition:none!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -8679,6 +8691,57 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   const tok = getToken();
   if (tok) refreshWithToken(tok);
 })();
+
+document.querySelectorAll("select").forEach(function (sel) {
+  if (sel.dataset.u413) return;
+  sel.dataset.u413 = "1";
+  const wrap = document.createElement("span");
+  wrap.className = "u413sel";
+  sel.parentNode.insertBefore(wrap, sel);
+  wrap.appendChild(sel);
+  const tr = document.createElement("button");
+  tr.type = "button";
+  tr.className = "u413-tr";
+  tr.setAttribute("aria-expanded", "false");
+  const label = document.createElement("span");
+  tr.appendChild(label);
+  tr.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.8 6 7.8l3-3"/></svg>');
+  const pn = document.createElement("div");
+  pn.className = "u413-pn";
+  wrap.appendChild(tr);
+  wrap.appendChild(pn);
+  function sync() {
+    const opt = sel.options[sel.selectedIndex];
+    label.textContent = opt ? opt.textContent : "";
+    pn.innerHTML = "";
+    Array.prototype.forEach.call(sel.options, function (o, i) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "u413-it" + (i === sel.selectedIndex ? " is-on" : "");
+      b.style.setProperty("--i", i);
+      b.textContent = o.textContent;
+      b.addEventListener("click", function () {
+        sel.selectedIndex = i;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+        wrap.classList.remove("is-open");
+        tr.setAttribute("aria-expanded", "false");
+        sync();
+      });
+      pn.appendChild(b);
+    });
+  }
+  tr.addEventListener("click", function (e) {
+    e.preventDefault();
+    const open = wrap.classList.toggle("is-open");
+    tr.setAttribute("aria-expanded", String(open));
+    if (open) sync();
+  });
+  document.addEventListener("pointerdown", function (e) {
+    if (!wrap.contains(e.target)) { wrap.classList.remove("is-open"); tr.setAttribute("aria-expanded", "false"); }
+  });
+  sel.addEventListener("change", sync);
+  sync();
+});
 </script>
 
 <script>
@@ -8723,7 +8786,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=51").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=52").catch(function () {});
     });
   }
 })();
