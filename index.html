@@ -2277,7 +2277,7 @@
   @keyframes fxLit{0%{transform:skewX(-8deg)}55%{transform:skewX(5deg)}100%{transform:none}}
 
   .subject-particle{position:fixed; z-index:999; pointer-events:none; font-size:20px; font-weight:900;
-    color:var(--subj-main,#7c5cff); animation:subjectBurst .9s cubic-bezier(.2,.8,.3,1) forwards}
+    color:#7c5cff; text-shadow:0 2px 10px rgba(124,92,255,.45); animation:subjectBurst .9s cubic-bezier(.2,.8,.3,1) forwards}
   @keyframes subjectBurst{0%{opacity:0; transform:translate(-50%,-50%) scale(.4) rotate(0)}
     18%{opacity:1}100%{opacity:0; transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15) rotate(160deg)}}
   .add-preview.subject-pop{animation:previewSubjectPop .55s ease}
@@ -5802,7 +5802,7 @@ function buildFlashSubjChips() {
       '" style="background:' + st.bg + ';color:' + st.fg + '">' + o.label + '</button>';
   }).join("");
   box.querySelectorAll(".fchip").forEach(function (ch) {
-    ch.addEventListener("click", function () { flashSubject = ch.getAttribute("data-v"); buildFlashSubjChips(); renderFlashPreview(); subjectBurst(ch, flashSubject); });
+    ch.addEventListener("click", function () { flashSubject = ch.getAttribute("data-v"); subjectBurst(ch, flashSubject); buildFlashSubjChips(); renderFlashPreview(); });
   });
 }
 
