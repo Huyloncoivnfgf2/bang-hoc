@@ -2172,6 +2172,40 @@
 
   .add-card-form.collapsed .add-card-grid,.add-card-form.collapsed .add-savebar{display:none!important}
 
+  /* Nhớ lẻ vui nhộn cùng theme web */
+  .flash-page{position:relative; overflow:hidden}
+  .flash-page::after{content:"✦  ✧  ★"; position:absolute; right:22px; top:14px; color:#c7d2fe;
+    font-size:18px; letter-spacing:8px; pointer-events:none}
+  .theon-top h3{background:linear-gradient(90deg,#4f46e5,#d6457a); -webkit-background-clip:text; background-clip:text; color:transparent!important}
+  .theon-today,.theon-week{position:relative; overflow:hidden; transition:transform .18s ease,box-shadow .18s ease}
+  .theon-today:hover,.theon-week:hover{transform:translateY(-3px) rotate(-.2deg); box-shadow:0 16px 34px rgba(20,35,70,.14)}
+  .theon-today::after{content:"🧠"; position:absolute; right:16px; top:10px; font-size:34px; transform:rotate(8deg)}
+  .theon-week::after{content:"🔥"; position:absolute; right:16px; top:10px; font-size:30px; transform:rotate(-6deg)}
+  .theon-learn-now{box-shadow:0 10px 22px rgba(79,70,229,.28); transition:transform .15s ease}
+  .theon-learn-now:hover:not(:disabled){transform:translateY(-2px) scale(1.03)}
+  .theon-deck-row{transition:background .15s ease,transform .15s ease}
+  .theon-deck-row:hover{transform:translateX(4px)}
+  .theon-deck-name::before{content:"🃏"; font-size:17px}
+  .theon-study-btn{background:linear-gradient(135deg,#4f46e5,#7c5cff)!important; box-shadow:0 8px 18px rgba(79,70,229,.25)}
+  .theon-study-btn:hover:not(:disabled){transform:scale(1.05) rotate(-1deg)}
+  .theon-tool{transition:transform .15s ease,box-shadow .15s ease}
+  .theon-tool:hover{transform:translateY(-2px); box-shadow:0 8px 18px rgba(20,35,70,.12)}
+  .add-step{transition:transform .18s ease,box-shadow .18s ease}
+  .add-step:hover{transform:translateY(-2px); box-shadow:0 14px 28px rgba(20,35,70,.1)}
+  .add-step-title>span{box-shadow:0 6px 14px var(--subj-ring); transform:rotate(-4deg)}
+  .add-card-form .fchip{transition:transform .15s ease,box-shadow .15s ease}
+  .add-card-form .fchip:hover{transform:translateY(-2px) rotate(-1deg)}
+  .add-card-form .fchip.active{transform:rotate(-1deg) scale(1.04)}
+  .add-preview{transform:rotate(.4deg); transition:transform .2s ease}
+  .add-preview:hover{transform:rotate(0) translateY(-3px)}
+  .add-preview-card{background:linear-gradient(160deg,#fff,var(--subj-soft))!important}
+  .add-flip{box-shadow:0 10px 22px var(--subj-ring)}
+  .add-flip:hover{transform:translateY(-2px) scale(1.02)}
+  .flash-card{border-radius:22px!important; box-shadow:0 18px 40px rgba(20,35,70,.16)!important}
+  .flash-grade button{transition:transform .15s ease,box-shadow .15s ease}
+  .flash-grade button:hover{transform:translateY(-3px) rotate(-1deg)}
+  @media(max-width:768px){.flash-page::after{display:none}.theon-deck-row:hover{transform:none}}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
