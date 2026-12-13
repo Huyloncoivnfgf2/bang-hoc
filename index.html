@@ -5957,7 +5957,8 @@ const FLASH_PRESETS = {
   "Ôn nhẹ": { learningSteps:[10], relearningSteps:[10] },
   "Ôn kỹ": { learningSteps:[1,5,15], relearningSteps:[5] }
 };
-function currentFlashDeckName(){ return flashDeck || "Tất cả"; }
+let deckOptionsDeck = null;
+function currentFlashDeckName(){ return deckOptionsDeck || flashDeck || "HÓA"; }
 function presetForDeck(name){ return (deckPresets[name] && deckPresets[name].preset) || "Mặc định"; }
 function presetDeckCount(name){ return ["TOÁN","LÝ","HÓA","SỬ","VĂN","Chung"].filter(function(d){return presetForDeck(d)===name;}).length; }
 function hardStepMinutes(subject){
@@ -5966,7 +5967,7 @@ function hardStepMinutes(subject){
   return steps.length > 1 ? (steps[0] + steps[1]) / 2 : steps[0] * 1.5;
 }
 function openDeckOptions() {
-  deckOptionsDraft = Object.assign({}, deckOptions, { preset: presetForDeck(currentFlashDeckName()) });
+  deckOptionsDeck = flashDeck || "HÓA"; deckOptionsDraft = Object.assign({}, deckOptions, { preset: presetForDeck(currentFlashDeckName()) });
   renderDeckOptions();
   document.getElementById("deckOptions").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -6108,6 +6109,8 @@ function renderDeckOptions() {
   const dirty = deckOptDirty();
   box.innerHTML = '<section class="deck-options">' +
     '<div class="deck-options-top">' +
+      '<select onchange="deckOptionsDeck=this.value;deckOptionsDraft.preset=presetForDeck(this.value);renderDeckOptions()">' +
+        ["TOÁN","LÝ","HÓA","SỬ","VĂN","Chung"].map(function(d){return '<option value="'+d+'"'+(currentFlashDeckName()===d?' selected':'')+'>Bộ '+d+'</option>';}).join("") + '</select>' +
       '<select onchange="deckOptSet(\'preset\',this.value)">' +
         '<option' + (deckOptionsDraft.preset === "Mặc định" ? ' selected' : '') + '>Mặc định</option>' +
         '<option' + (deckOptionsDraft.preset === "Ôn nhẹ" ? ' selected' : '') + '>Ôn nhẹ</option>' +
