@@ -1949,6 +1949,38 @@
     .theon-learn-now{position:sticky; bottom:12px; width:100%; z-index:5}
   }
 
+  .deck-options{margin-top:18px; background:#2b2b2b; color:#f2f2f2; border:1px solid #444; border-radius:12px; overflow:hidden}
+  .deck-options-top{display:flex; gap:10px; align-items:center; padding:14px; background:#333; border-bottom:1px solid #444; flex-wrap:wrap}
+  .deck-options select,.deck-options input[type="number"],.deck-options input[type="text"]{min-height:40px; padding:8px 11px;
+    border:1px solid #4a4a4a; border-radius:9px; background:#242424; color:#f2f2f2; font:inherit}
+  .deck-options select:focus,.deck-options input:focus{outline:2px solid #2f54d6; outline-offset:1px}
+  .deck-options-save{min-height:44px; padding:9px 24px; border:0; border-radius:999px; background:#3a3a3a; color:#9a9a9a; font:inherit; font-weight:800; cursor:pointer}
+  .deck-options-save.dirty{background:#2f54d6; color:#fff}
+  .deck-options-body{display:grid; gap:14px; padding:14px}
+  .deck-option-block{background:#333; border:1px solid #444; border-radius:12px; padding:18px}
+  .deck-option-block h4{margin:0 0 14px; font-size:24px}
+  .deck-setting{padding:12px 0; border-top:1px solid #3d3d3d}
+  .deck-setting:first-of-type{border-top:0}
+  .deck-setting label{display:block; font-weight:700; margin-bottom:4px}
+  .deck-setting small{display:block; color:#9a9a9a; font-size:13px; line-height:1.45; margin-top:5px}
+  .segmented{display:inline-flex; gap:18px; margin:8px 0}
+  .segmented button{min-height:40px; padding:7px 2px; border:0; border-bottom:2px solid transparent; background:transparent; color:#9a9a9a; font:inherit; cursor:pointer}
+  .segmented button.active{color:#f2f2f2; border-bottom-color:#2f54d6; font-weight:750}
+  .segmented button:hover{color:#fff}
+  .deck-number-row{display:flex; gap:8px; align-items:center}
+  .deck-reset{width:40px; height:40px; border:1px solid #4a4a4a; border-radius:9px; background:#3a3a3a; color:#f2f2f2; cursor:pointer}
+  .deck-switch{display:flex; align-items:center; gap:12px; cursor:pointer}
+  .deck-switch input{width:48px; height:26px; accent-color:#2f54d6}
+  .deck-options-bottom{position:sticky; bottom:0; display:flex; gap:10px; align-items:center; padding:13px 14px;
+    background:#333; border-top:1px solid #444}
+  .deck-dirty{color:#ffb020; font-size:14px}
+  @media(max-width:768px){
+    .deck-options-body{padding:10px}.deck-option-block{padding:15px}
+    .deck-options select,.deck-options input{width:100%}
+    .segmented{display:flex; justify-content:space-between; gap:8px}
+    .deck-options-bottom{position:sticky; bottom:0}
+  }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -2201,6 +2233,7 @@
         <button class="btn" type="button" onclick="insertCloze()">Chèn ô trống [...]</button>
         <button class="btn primary" id="quickMemorySave" type="submit">Thêm thẻ</button>
       </form>
+      <div id="deckOptions"></div>
       <div class="flash-manager"><div id="flashManagerApp"></div></div>
       
     </div>
@@ -5438,7 +5471,8 @@ function renderFlashDecks() {
     '<div class="theon-deck-tools"><h4>BỘ THẺ</h4><span class="spacer"></span>' +
       '<button class="theon-tool" type="button" onclick="createFlashDeck()">+ Tạo</button>' +
       '<label class="theon-tool">⇩ Nhập<input hidden type="file" accept=".csv,.txt" onchange="importFlashFile(this.files[0])"></label>' +
-      '<button class="theon-tool" type="button" onclick="shareFlashDeck()">⇪ Chia sẻ</button></div>' +
+      '<button class="theon-tool" type="button" onclick="shareFlashDeck()">⇪ Chia sẻ</button>' +
+      '<button class="theon-tool" type="button" onclick="openDeckOptions()">⚙ Tùy chọn</button></div>' +
     (flashCards.length === 0
       ? '<div class="theon-empty"><b>Bắt đầu với bộ thẻ đầu tiên</b><p class="theon-muted">1. Tạo thẻ đầu tiên ở form bên dưới · 2. Hoặc nhập file .csv/.txt · 3. Chia sẻ bộ thẻ khi đã có nội dung.</p></div>'
       : '<div class="theon-tree">' +
@@ -5475,6 +5509,124 @@ async function shareFlashDeck() {
   const link = location.href;
   try { await navigator.clipboard.writeText(link); showToast("Đã sao chép link bộ thẻ"); }
   catch (e) { prompt("Sao chép link bộ thẻ", link); }
+}
+
+const DECK_OPTION_DEFAULTS = {
+  preset: "Mặc định", newPerDay: 7, newScope: "Nhóm trước", reviewPerDay: 9999, reviewScope: "Nhóm trước",
+  newIgnoreReview: false, learningStep: "10m", insertion: "Tuần tự (thẻ cũ nhất trước)",
+  relearningStep: "10m", leechThreshold: 5, leechAction: "Chỉ gắn nhãn",
+  newGroupPriority: "Ưu tiên bộ đang chọn", newSort: "Thẻ cũ nhất trước",
+  newVsReview: "Ôn tập trước thẻ mới", intradayPriority: "Học trong ngày trước",
+  reviewOrder: "Ngày đến hạn tăng dần"
+};
+let deckOptions = Object.assign({}, DECK_OPTION_DEFAULTS);
+try { Object.assign(deckOptions, JSON.parse(localStorage.getItem("sb-deck-options") || "{}")); } catch (e) {}
+let deckOptionsDraft = null;
+function openDeckOptions() {
+  deckOptionsDraft = Object.assign({}, deckOptions);
+  renderDeckOptions();
+  document.getElementById("deckOptions").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function closeDeckOptions() {
+  deckOptionsDraft = null;
+  document.getElementById("deckOptions").innerHTML = "";
+}
+function deckOptSet(key, value) {
+  deckOptionsDraft[key] = value;
+  renderDeckOptions();
+}
+function deckOptDirty() {
+  return JSON.stringify(deckOptionsDraft) !== JSON.stringify(deckOptions);
+}
+function segmented(key, options) {
+  return '<div class="segmented">' + options.map(function (o) {
+    return '<button type="button" class="' + (deckOptionsDraft[key] === o ? 'active' : '') +
+      '" onclick="deckOptSet(\'' + key + '\',\'' + o + '\')">' + o + '</button>';
+  }).join("") + '</div>';
+}
+function numberSetting(key, label, desc, hint) {
+  const changed = deckOptionsDraft[key] !== DECK_OPTION_DEFAULTS[key];
+  return '<div class="deck-setting"><label>' + label + '</label>' +
+    '<div class="deck-number-row"><input type="number" value="' + deckOptionsDraft[key] +
+      '" onchange="deckOptSet(\'' + key + '\',Number(this.value))">' +
+      (changed ? '<button class="deck-reset" type="button" title="Khôi phục" onclick="deckOptSet(\'' + key + '\',' + DECK_OPTION_DEFAULTS[key] + ')">↺</button>' : '') +
+      (hint ? '<span class="theon-muted">' + hint + '</span>' : '') + '</div>' +
+    '<small>' + desc + '</small></div>';
+}
+function textSetting(key, label, desc) {
+  const changed = deckOptionsDraft[key] !== DECK_OPTION_DEFAULTS[key];
+  return '<div class="deck-setting"><label>' + label + '</label>' +
+    '<div class="deck-number-row"><input type="text" value="' + esc(deckOptionsDraft[key]) +
+      '" onchange="deckOptSet(\'' + key + '\',this.value)">' +
+      (changed ? '<button class="deck-reset" type="button" title="Khôi phục" onclick="deckOptSet(\'' + key + '\',\'' + DECK_OPTION_DEFAULTS[key] + '\')">↺</button>' : '') +
+    '</div><small>' + desc + '</small></div>';
+}
+function selectSetting(key, label, desc, options) {
+  return '<div class="deck-setting"><label>' + label + '</label>' +
+    '<select onchange="deckOptSet(\'' + key + '\',this.value)">' + options.map(function (o) {
+      return '<option' + (deckOptionsDraft[key] === o ? ' selected' : '') + '>' + o + '</option>';
+    }).join("") + '</select><small>' + desc + '</small></div>';
+}
+function renderDeckOptions() {
+  const box = document.getElementById("deckOptions");
+  if (!box || !deckOptionsDraft) return;
+  const dirty = deckOptDirty();
+  box.innerHTML = '<section class="deck-options">' +
+    '<div class="deck-options-top">' +
+      '<select onchange="deckOptSet(\'preset\',this.value)">' +
+        '<option' + (deckOptionsDraft.preset === "Mặc định" ? ' selected' : '') + '>Mặc định</option>' +
+        '<option' + (deckOptionsDraft.preset === "Ôn nhẹ" ? ' selected' : '') + '>Ôn nhẹ</option>' +
+        '<option' + (deckOptionsDraft.preset === "Ôn kỹ" ? ' selected' : '') + '>Ôn kỹ</option></select>' +
+      '<span class="theon-muted">' + esc(deckOptionsDraft.preset) + ' · dùng bởi 11 bộ thẻ</span>' +
+      '<span style="flex:1"></span>' +
+      '<button class="theon-tool" type="button" onclick="deckPresetMenu()">▾</button>' +
+      '<button class="deck-options-save' + (dirty ? ' dirty' : '') + '" type="button" onclick="saveDeckOptions()">Lưu</button>' +
+      '<button class="theon-tool" type="button" onclick="closeDeckOptions()">Đóng</button></div>' +
+    '<div class="deck-options-body">' +
+      '<section class="deck-option-block"><h4>Giới hạn hàng ngày</h4>' +
+        '<div class="deck-setting"><label>Thẻ mới mỗi ngày</label>' + segmented("newScope", ["Nhóm trước","Bộ này","Chỉ hôm nay"]) + '</div>' +
+        numberSetting("newPerDay", "Số thẻ mới", "Giới hạn số thẻ chưa học được đưa vào mỗi ngày.", "≈ 15 phút/ngày") +
+        '<div class="deck-setting"><label>Ôn tập tối đa mỗi ngày</label>' + segmented("reviewScope", ["Nhóm trước","Bộ này","Chỉ hôm nay"]) + '</div>' +
+        numberSetting("reviewPerDay", "Số thẻ ôn tối đa", "Giới hạn tổng số thẻ ôn trong một ngày.", "") +
+        '<div class="deck-setting"><label class="deck-switch"><input type="checkbox" ' + (deckOptionsDraft.newIgnoreReview ? 'checked' : '') +
+          ' onchange="deckOptSet(\'newIgnoreReview\',this.checked)"> Thẻ mới bỏ qua giới hạn ôn tập</label>' +
+          '<small>Áp dụng cho bộ con. Thẻ mới vẫn xuất hiện dù đã chạm giới hạn ôn tập.</small></div>' +
+      '</section>' +
+      '<section class="deck-option-block"><h4>Thẻ mới</h4>' +
+        textSetting("learningStep", "Bước học", "Thời gian chờ trước khi thẻ mới được hỏi lại. Hỗ trợ 10m, 1h.") +
+        selectSetting("insertion", "Lệnh chèn", "Quyết định thẻ mới nào xuất hiện trước.", ["Tuần tự (thẻ cũ nhất trước)","Ngẫu nhiên"]) +
+      '</section>' +
+      '<section class="deck-option-block"><h4>Thẻ hỏng</h4>' +
+        textSetting("relearningStep", "Bước học lại", "Thời gian chờ khi quên một thẻ đã học. Hỗ trợ 10m, 1h.") +
+        numberSetting("leechThreshold", "Ngưỡng thành thẻ bám", "Số lần lỗi trước khi thẻ bị đánh dấu là thẻ bám.", "lần lỗi") +
+        selectSetting("leechAction", "Hành động", "Việc cần làm khi thẻ chạm ngưỡng thẻ bám.", ["Chỉ gắn nhãn","Tạm dừng thẻ","Gắn nhãn và tạm dừng"]) +
+      '</section>' +
+      '<section class="deck-option-block"><h4>Thứ tự hiển thị</h4>' +
+        selectSetting("newGroupPriority", "Ưu tiên nhóm thẻ mới", "Nhóm bộ thẻ nào được lấy thẻ mới trước.", ["Ưu tiên bộ đang chọn","Ưu tiên bộ cha","Chia đều các bộ"]) +
+        selectSetting("newSort", "Thứ tự sắp xếp thẻ mới", "Cách xếp thẻ mới trong hàng đợi.", ["Thẻ cũ nhất trước","Thẻ mới nhất trước","Ngẫu nhiên"]) +
+        selectSetting("newVsReview", "Ưu tiên thẻ mới hay ôn tập", "Loại thẻ nào xuất hiện trước trong phiên học.", ["Ôn tập trước thẻ mới","Thẻ mới trước ôn tập","Trộn lẫn"]) +
+        selectSetting("intradayPriority", "Ưu tiên học trong ngày", "Thẻ đang học dở trong ngày có được ưu tiên không.", ["Học trong ngày trước","Theo thứ tự đến hạn"]) +
+        selectSetting("reviewOrder", "Thứ tự xem lại", "Cách xếp các thẻ ôn tập đã đến hạn.", ["Ngày đến hạn tăng dần","Thẻ yếu nhất trước","Ngẫu nhiên"]) +
+      '</section>' +
+    '</div>' +
+    '<div class="deck-options-bottom">' +
+      (dirty ? '<span class="deck-dirty">Có thay đổi chưa lưu</span>' : '<span class="theon-muted">Đã lưu</span>') +
+      '<span style="flex:1"></span>' +
+      '<button class="theon-tool" type="button" onclick="deckOptionsDraft=Object.assign({},DECK_OPTION_DEFAULTS);renderDeckOptions()">Khôi phục mặc định</button>' +
+      '<button class="deck-options-save' + (dirty ? ' dirty' : '') + '" type="button" onclick="saveDeckOptions()">Lưu</button>' +
+    '</div></section>';
+}
+function deckPresetMenu() {
+  const action = prompt("Preset\nNhập: doi-ten / tao-moi / xoa");
+  if (action === "doi-ten") { const name = prompt("Tên preset", deckOptionsDraft.preset); if (name) deckOptSet("preset", name); }
+  if (action === "tao-moi") { const name = prompt("Tên preset mới"); if (name) deckOptSet("preset", name); }
+  if (action === "xoa" && confirm("Xóa preset này?")) deckOptSet("preset", "Mặc định");
+}
+function saveDeckOptions() {
+  deckOptions = Object.assign({}, deckOptionsDraft);
+  try { localStorage.setItem("sb-deck-options", JSON.stringify(deckOptions)); } catch (e) {}
+  renderDeckOptions();
+  showToast("Đã lưu tùy chọn bộ thẻ");
 }
 function pickFlashDeck(v) {
   flashDeck = v;
