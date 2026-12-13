@@ -2173,6 +2173,13 @@
   
   
   
+  
+  #fPhotoDrop,#fWorkDrop,#fFileDrop{transition:transform .5s cubic-bezier(.3,1.5,.5,1),background-color .25s,border-color .25s!important}
+  #fPhotoDrop:hover,#fWorkDrop:hover,#fFileDrop:hover{transform:scale(1.015)}
+  #fPhotoDrop>span:first-child,#fWorkDrop>span:first-child,#fFileDrop>span:first-child{animation:u432-bob 2.6s ease-in-out infinite}
+  @keyframes u432-bob{50%{transform:translateY(-5px) rotate(-3deg)}}
+  #fPhotoDrop.paste-hot,#fWorkDrop.paste-hot,#fFileDrop.paste-hot{transform:scale(1.03);border-style:solid!important;border-color:#6a57f2!important;background:rgba(106,87,242,.12)!important}
+  @media (prefers-reduced-motion:reduce){#fPhotoDrop>span:first-child,#fWorkDrop>span:first-child,#fFileDrop>span:first-child{animation:none}}
   .u436-wrap{position:fixed;inset:0;z-index:300;display:none;place-items:center;background:rgba(15,23,42,.45);backdrop-filter:blur(6px)}
   .u436-wrap.open{display:grid}
   .u436{width:min(340px,calc(100vw - 32px));display:grid;place-items:center}
@@ -8668,7 +8675,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=44").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=45").catch(function () {});
     });
   }
 })();
