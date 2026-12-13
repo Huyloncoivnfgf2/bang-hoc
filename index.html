@@ -6280,9 +6280,6 @@ document.getElementById("theonSearch").addEventListener("keydown", function (e) 
   });
 });
 document.getElementById("flashImage").addEventListener("input", renderFlashPreview);
-document.getElementById("flashDarkToggle").addEventListener("change", function (e) {
-  document.querySelector(".flash-page").classList.toggle("flash-dark", e.target.checked);
-});
 document.getElementById("flashTagInput").addEventListener("keydown", function (e) {
   if (e.key !== "Enter") return;
   e.preventDefault();
