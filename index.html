@@ -2588,13 +2588,6 @@
 @keyframes taskPill{35%{transform:scale(1.25,.85)}}
 .taskstar.on{animation:u012-drop .9s ease!important}
 @media (prefers-reduced-motion:reduce){.dp-grid button,.taskpager button[aria-current]{animation:none}}
-
-.u413-pn,.u413sel.is-open .u413-pn,.u413-it,.u413sel.is-open .u413-it{transition:opacity .15s ease,visibility 0s!important;transform:none!important}
-.dp-grid button{animation:none!important}
-#tasksList.page-in .taskrow{animation:none!important}
-.taskpager button[aria-current]{animation:none!important}
-.taskstar.on{animation:none!important}
-.taskstar.burst::after{animation:none!important;opacity:0!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -8880,7 +8873,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=59").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=58").catch(function () {});
     });
   }
 })();
