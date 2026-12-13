@@ -2113,6 +2113,21 @@
     .add-card-grid{grid-template-columns:1fr; gap:14px}
   }
 
+  /* Sửa độ đọc: modal kính sáng, không để ảnh nền nuốt chữ */
+  .flash-page .add-card-form{background:rgba(255,255,255,.96)!important; color:#1d1b2e!important}
+  .flash-page.flash-dark .add-card-form{background:rgba(29,27,46,.97)!important; color:#f2f2f2!important}
+  .add-card-form::before{inset:-18px; opacity:.9}
+  .add-card-head h3,.add-step-title h4,.add-card-form .flash-field-label{color:inherit!important}
+  .add-step{background:rgba(255,255,255,.94)!important; color:#1d1b2e!important}
+  .flash-page.flash-dark .add-step{background:#2a2740!important; color:#f2f2f2!important}
+  .add-dark-toggle{display:inline-flex; align-items:center; gap:8px; color:inherit}
+  .add-dark-toggle input{width:44px!important; height:24px!important; min-height:0!important; accent-color:#7c5cff; cursor:pointer}
+  .add-savebar{background:rgba(255,255,255,.96)!important; border-radius:0 0 18px 18px; padding-inline:6px}
+  .flash-page.flash-dark .add-savebar{background:rgba(29,27,46,.97)!important}
+  .add-mode button{color:#6b6880!important}
+  .add-mode button.active{color:#fff!important}
+  .add-error{position:relative; z-index:2}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
