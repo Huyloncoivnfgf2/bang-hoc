@@ -2172,26 +2172,6 @@
   body.board-ex #addOverlay .add-photo{grid-column:auto!important}
   
   
-  
-  .u436-wrap{position:fixed;inset:0;z-index:300;display:none;place-items:center;background:rgba(15,23,42,.45);backdrop-filter:blur(6px)}
-  .u436-wrap.open{display:grid}
-  .u436{width:min(340px,calc(100vw - 32px));display:grid;place-items:center}
-  .u436-d{width:100%;padding:22px;border-radius:20px;background:#fff;color:#16151b;box-shadow:0 28px 56px rgba(0,0,0,.3);transition:transform .55s cubic-bezier(.3,1.45,.5,1),opacity .3s}
-  .u436.is-gone .u436-d{transform:translateY(10px) scale(.92);opacity:0}
-  .u436-ic{width:60px;height:60px;margin-bottom:16px;border-radius:18px;display:grid;place-items:center;background:rgba(217,58,85,.12);color:#d93a55}
-  .u436-ic svg{width:38px;height:38px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-  .u436-ic .lid{transform-box:view-box;transform-origin:6px 9.5px}.u436-ic .bd{transform-box:view-box;transform-origin:16px 27px}.u436-ic .doc{opacity:0}
-  .u436.is-del .lid{animation:u436-lid 1.25s cubic-bezier(.3,1.3,.5,1)}
-  .u436.is-del .doc{animation:u436-doc 1.25s cubic-bezier(.5,0,.6,1)}
-  .u436.is-del .bd{animation:u436-bd 1.25s ease-out}
-  @keyframes u436-lid{0%{transform:none}22%,58%{transform:rotate(-38deg)}74%{transform:rotate(7deg)}86%,100%{transform:none}}
-  @keyframes u436-doc{0%,14%{opacity:0;transform:translateY(-14px) rotate(-8deg)}26%{opacity:1;transform:translateY(-12px) rotate(-4deg)}52%{opacity:1;transform:translateY(9px)}60%,100%{opacity:1;transform:translateY(14px)}}
-  @keyframes u436-bd{0%,72%{transform:none}80%{transform:scale(1.07,.9)}90%{transform:scale(.97,1.04)}100%{transform:none}}
-  .u436-d h3{margin:0;font-size:17px}.u436-d p{margin:6px 0 20px;font-size:13px;line-height:1.55;color:#57535f;white-space:pre-line}
-  .u436-bs{display:flex;gap:8px}.u436-bs button{flex:1;height:42px;border:0;border-radius:12px;font-size:14px;font-weight:650;cursor:pointer}
-  .u436-no{background:transparent;box-shadow:inset 0 0 0 1px rgba(22,21,27,.17);color:#16151b}
-  .u436-ok{background:#d9304a;color:#fff}
-  @media (prefers-reduced-motion:reduce){.u436 *{animation-duration:.001ms!important;transition-duration:.001ms!important}}
   .theon-deck-tools{flex-wrap:wrap!important;overflow:visible!important}
   .theon-deck-tools h4{flex:none}
   .theon-bars{justify-content:space-between!important}
@@ -3040,7 +3020,6 @@
   <div class="pf-bar"><div class="pf-barfill" id="pomoFloatBar"></div></div>
 </div>
 
-<div class="u436-wrap" id="deleteConfirm"><div class="ux u436" id="deleteConfirmBox"><div class="u436-d" role="alertdialog" aria-labelledby="deleteConfirmTitle" aria-describedby="deleteConfirmText" tabindex="-1"><div class="u436-ic" id="deleteConfirmIcon" aria-hidden="true"></div><h3 id="deleteConfirmTitle">Xoá mục này?</h3><p id="deleteConfirmText"></p><div class="u436-bs"><button type="button" class="u436-no" id="deleteConfirmNo">Huỷ</button><button type="button" class="u436-ok" id="deleteConfirmOk">Xoá</button></div></div></div></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -4278,41 +4257,10 @@ function openDetail(row) {
   typesetWhenReady(document.getElementById("detailBody"));
   document.getElementById("detailOverlay").classList.add("open");
 }
-
-function confirmDelete(msg) {
-  return new Promise(function (resolve) {
-    const wrap = document.getElementById("deleteConfirm");
-    const box = document.getElementById("deleteConfirmBox");
-    const ok = document.getElementById("deleteConfirmOk");
-    const no = document.getElementById("deleteConfirmNo");
-    document.getElementById("deleteConfirmText").textContent = msg;
-    document.getElementById("deleteConfirmIcon").innerHTML = '<svg viewBox="0 0 32 32"><defs><clipPath id="u436c"><rect x="-10" y="-30" width="52" height="40.5"/></clipPath></defs><g clip-path="url(#u436c)"><g class="doc"><path d="M12.5 -1.5h5l3 3v8h-8z" fill="#fff"/><path d="M14.5 3.5h3.5M14.5 6h3.5" stroke-width="1.2"/></g></g><g class="lid"><path d="M5.5 9.5h21"/><path d="M12.5 9V7a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 19.5 7v2"/></g><g class="bd"><path d="M8 10.5l1.3 14.6a2.4 2.4 0 0 0 2.4 2.2h8.6a2.4 2.4 0 0 0 2.4-2.2L24 10.5"/><path d="M13.5 15v7.5M18.5 15v7.5"/></g></svg>';
-    box.classList.remove("is-del", "is-gone");
-    wrap.classList.add("open");
-    no.focus();
-    function done(v, delay) {
-      ok.onclick = no.onclick = wrap.onclick = null;
-      document.removeEventListener("keydown", onKey, true);
-      setTimeout(function () { wrap.classList.remove("open"); box.classList.remove("is-del", "is-gone"); resolve(v); }, delay);
-    }
-    function onKey(e) {
-      if (e.key === "Escape") { e.preventDefault(); box.classList.add("is-gone"); done(false, 300); }
-    }
-    document.addEventListener("keydown", onKey, true);
-    no.onclick = function () { box.classList.add("is-gone"); done(false, 300); };
-    wrap.onclick = function (e) { if (e.target === wrap) { box.classList.add("is-gone"); done(false, 300); } };
-    ok.onclick = function () {
-      box.classList.add("is-del");
-      const rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      setTimeout(function () { box.classList.add("is-gone"); }, rm ? 100 : 1350);
-      done(true, rm ? 200 : 1650);
-    };
-  });
-}
 async function deleteLesson(row) {
   const L = lessons.find(function (x) { return x.row === row; });
   if (!L) return;
-  if (!(await confirmDelete("Bạn muốn xoá bài \"" + L.topic + "\" chứ? Bài sẽ bị xoá khỏi bảng và không khôi phục được."))) return;
+  if (!confirm("Bạn muốn xoá bài \"" + L.topic + "\" chứ? Bài sẽ bị xoá khỏi bảng và không khôi phục được.")) return;
   let tok = await tokenOrSilent();
   if (!tok) {
     try { tok = await signIn(); } catch (e) { showToast("Cần đăng nhập Google trước khi xoá bài."); return; }
@@ -5142,7 +5090,7 @@ async function downloadFile(f) {
 async function deleteFile(L, idx) {
   const f = L.files[idx];
   if (!f) return;
-  if (!(await confirmDelete("Xoá file “" + f.n + "” khỏi bài? File cũng sẽ bị xoá khỏi Google Drive."))) return;
+  if (!confirm("Xoá file “" + f.n + "” khỏi bài? File cũng sẽ bị xoá khỏi Google Drive.")) return;
   try { await tokenOrSignIn(); } catch (e) { showToast("Cần đăng nhập Google để xoá file."); return; }
   const old = L.files.slice();
   L.files.splice(idx, 1);
@@ -5724,7 +5672,7 @@ function wireImgZoom() {
     zoomToTarget(imgZoom.ts * (e.deltaY < 0 ? 1.12 : 0.89), o[0], o[1]);
   }, { passive: false });
   let mDown = false, mX = 0, mY = 0, mTx = 0, mTy = 0, mMoved = false, mTarget = null;
-  wrap.addEventListener("mousedown", function (e) { stopImgTween(true); if (e.target && e.target.closest && e.target.closest("button"))) return; mDown = true; mMoved = false; mTarget = e.target; mX = e.clientX; mY = e.clientY; mTx = imgZoom.tx; mTy = imgZoom.ty; });
+  wrap.addEventListener("mousedown", function (e) { stopImgTween(true); if (e.target && e.target.closest && e.target.closest("button")) return; mDown = true; mMoved = false; mTarget = e.target; mX = e.clientX; mY = e.clientY; mTx = imgZoom.tx; mTy = imgZoom.ty; });
   wrap.addEventListener("mousemove", function (e) { if (!mDown) return; if (Math.abs(e.clientX - mX) + Math.abs(e.clientY - mY) > 5) mMoved = true; if (!mMoved || imgZoom.s <= 1) return; imgZoom.tx = mTx + (e.clientX - mX); imgZoom.ty = mTy + (e.clientY - mY); imgZoom.ttx = imgZoom.tx; imgZoom.tty = imgZoom.ty; clampImgZoom(); applyImgZoom(); });
   wrap.addEventListener("mouseup", function (e) {
     const wasDown = mDown; mDown = false;
@@ -5751,7 +5699,7 @@ function wireImgZoom() {
   if (!window.__imgEscWired) {
     window.__imgEscWired = true;
     document.addEventListener("keydown", function (e) {
-      if (!document.getElementById("imgOverlay").classList.contains("open"))) return;
+      if (!document.getElementById("imgOverlay").classList.contains("open")) return;
       if (e.key === "Escape") closeImg();
       else if (e.key === "ArrowRight") navImg(1);
       else if (e.key === "ArrowLeft") navImg(-1);
@@ -5847,7 +5795,7 @@ function closeImg() {
 }
 async function deleteCurrentImg() {
   if (!currentImg) return;
-  if (!(await confirmDelete("Xoá ảnh này khỏi bài? Ảnh cũng sẽ bị xoá khỏi Google Drive."))) return;
+  if (!confirm("Xoá ảnh này khỏi bài? Ảnh cũng sẽ bị xoá khỏi Google Drive.")) return;
   try { await tokenOrSignIn(); } catch (e) { showToast("Cần đăng nhập Google để xoá ảnh."); return; }
   const L = currentImg.lesson, id = currentImg.id;
   const isWork = currentImg.kind === "work";
@@ -5940,7 +5888,7 @@ async function saveNoteEdit(row) {
   } catch (e) { alert("Chưa sửa được: " + (e.message || e)); }
 }
 async function deleteNote(row) {
-  if (!(await confirmDelete("Xoá ghi chú này?"))) return;
+  if (!confirm("Xoá ghi chú này?")) return;
   const tok = await notesToken();
   if (!tok) { alert("Cần đăng nhập Google để xoá ghi chú."); return; }
   try {
@@ -6373,7 +6321,7 @@ function deckPresetMenu() {
   const action = prompt("Preset\nNhập: doi-ten / tao-moi / xoa");
   if (action === "doi-ten") { const name = prompt("Tên preset", deckOptionsDraft.preset); if (name) deckOptSet("preset", name); }
   if (action === "tao-moi") { const name = prompt("Tên preset mới"); if (name) deckOptSet("preset", name); }
-  if (action === "xoa") { confirmDelete("Xóa preset này?").then(function (v) { if (v) deckOptSet("preset", "Mặc định"); }); }
+  if (action === "xoa" && confirm("Xóa preset này?")) deckOptSet("preset", "Mặc định");
 }
 function saveDeckOptions() {
   deckOptions = Object.assign({}, deckOptionsDraft);
@@ -6459,7 +6407,7 @@ function renderFlash() {
 async function deleteFlash(row) {
   const c = flashCards.find(function (x) { return x.row === row; });
   const name = c ? String(c.front || "").replace(/<[^>]+>/g, "").trim() : "";
-  if (!(await confirmDelete("Xoá thẻ nhớ lẻ này?" + (name ? "\n“" + name + "”" : "")))) return;
+  if (!confirm("Xoá thẻ nhớ lẻ này?" + (name ? "\n“" + name + "”" : ""))) return;
   try {
     const tok = await notesToken();
     if (!tok) throw new Error("Cần đăng nhập Google để xoá thẻ.");
@@ -7038,7 +6986,7 @@ async function deleteTask(id) {
   const t = taskById(id); if (!t) return;
   const subs = subtasksOf(id);
   const msg = subs.length ? 'Xoá việc "' + t.title + '" và ' + subs.length + ' việc phụ của nó?' : 'Xoá việc "' + t.title + '"?';
-  if (!(await confirmDelete(msg))) return;
+  if (!confirm(msg)) return;
   const tok = await tasksToken(); if (!tok) { showNotice("Cần đăng nhập Google trước."); return; }
   const all = [t].concat(subs);
   const data = all.map(function (x) { return { range: TASKS_TAB + "!A" + x.row + ":J" + x.row, values: [["", "", "", "", "", "", "", "", "", ""]] }; });
@@ -7086,7 +7034,7 @@ async function renameTaskList(oldName) {
 }
 async function deleteTaskList(name) {
   const inList = tasks.filter(function (t) { return t.list === name; });
-  if (!(await confirmDelete('Xoá danh sách "' + name + '"' + (inList.length ? " và " + inList.length + " việc trong đó" : "") + "?"))) return;
+  if (!confirm('Xoá danh sách "' + name + '"' + (inList.length ? " và " + inList.length + " việc trong đó" : "") + "?")) return;
   const tok = await tasksToken(); if (!tok) { showNotice("Cần đăng nhập Google trước."); return; }
   const data = inList.map(function (x) { return { range: TASKS_TAB + "!A" + x.row + ":J" + x.row, values: [["", "", "", "", "", "", "", "", "", ""]] }; });
   tasks = tasks.filter(function (t) { return t.list !== name; });
@@ -7099,7 +7047,7 @@ async function deleteTaskList(name) {
 async function clearDoneTasks() {
   const doneTops = tasks.filter(function (t) { return !t.parent && t.done; });
   if (!doneTops.length) return;
-  if (!(await confirmDelete("Xoá hết " + doneTops.length + " việc đã hoàn thành (kèm việc phụ)?"))) return;
+  if (!confirm("Xoá hết " + doneTops.length + " việc đã hoàn thành (kèm việc phụ)?")) return;
   const tok = await tasksToken(); if (!tok) { showNotice("Cần đăng nhập Google trước."); return; }
   const drop = {}; const data = [];
   doneTops.forEach(function (t) { drop[t.id] = 1; subtasksOf(t.id).forEach(function (s) { drop[s.id] = 1; }); });
@@ -7694,7 +7642,7 @@ function wirePomoUI() {
   document.addEventListener("keydown", function (e) {
     if (e.code !== "Space") return;
     const pane = document.getElementById("pane-pomo");
-    if (!pane || !pane.classList.contains("active"))) return;
+    if (!pane || !pane.classList.contains("active")) return;
     const t = e.target;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
     e.preventDefault();
@@ -8310,7 +8258,7 @@ document.addEventListener("paste", function (e) {
   const ov = document.getElementById("detailOverlay");
   if (!ov || !ov.classList.contains("open") || !detailLesson) return;
   const io = document.getElementById("imgOverlay");
-  if (io && io.classList.contains("open"))) return;
+  if (io && io.classList.contains("open")) return;
   const t = e.target;
   if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
   const items = (e.clipboardData && e.clipboardData.items) || [];
@@ -8322,7 +8270,7 @@ document.addEventListener("paste", function (e) {
   else uploadPhotos(detailLesson, imgs);
 });
 addOverlay.addEventListener("paste", function (e) {
-  if (!addOverlay.classList.contains("open"))) return;
+  if (!addOverlay.classList.contains("open")) return;
   const items = (e.clipboardData && e.clipboardData.items) || [];
   const imgs = [];
   for (let i = 0; i < items.length; i++) { if (items[i].type && items[i].type.indexOf("image/") === 0) { const f = items[i].getAsFile(); if (f) imgs.push(f); } }
@@ -8668,7 +8616,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=42").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=43").catch(function () {});
     });
   }
 })();
