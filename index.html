@@ -6054,7 +6054,7 @@ function selectSetting(key, label, desc, options) {
 }
 
 // Bước 1 giả lập: số lượt giả, chưa tính FSRS thật, chưa gọi Supabase.
-let devReviewCount = 120;
+let devReviewCount = 0; function realReviewCount(){ return flashCards.reduce(function(a,c){return a+(c.reps||0);},0); }
 let optimizeBusy = false;
 function canOptimize(reviewCount, minReviews) {
   minReviews = minReviews || 400;
@@ -6063,7 +6063,7 @@ function canOptimize(reviewCount, minReviews) {
   return { allowed: true, message: "" };
 }
 function optimizeFsrsBlock() {
-  const state = canOptimize(devReviewCount);
+  devReviewCount = realReviewCount(); const state = canOptimize(devReviewCount);
   const pct = Math.min(100, devReviewCount / 1000 * 100);
   return '<section class="deck-option-block optimize-fsrs"><h4>Tối ưu FSRS</h4>' +
     '<div class="deck-setting"><label>Số lượt ôn</label>' +
@@ -6517,12 +6517,14 @@ async function gradeFlash(rating) {
     const elapsed = c.last != null ? today - c.last : 0;
     const res = fsrsReview(FLASH_W, state, rating, elapsed);
     const days = flashIntervalDays(rating, res.s);
+    const stepMinutes = (!state && rating === 2) ? hardStepMinutes(c.subject) : (!state && rating === 1 ? (FLASH_PRESETS[presetForDeck(c.subject)]||FLASH_PRESETS['Mặc định']).learningSteps[0] : null);
+    const dueSerial = stepMinutes != null ? today + (Date.now() % 86400000) / 86400000 + stepMinutes / 1440 : today + days;
     const entry = todayDMYVN() + ": " + grade.label + " → S " + (Math.round(res.s * 100) / 100);
     await writeNoteCells(tok, [{ range: FLASH_TAB + "!C" + c.row + ":H" + c.row, values: [[
-      today + days, Math.round(res.s * 10000) / 10000, Math.round(res.d * 10000) / 10000,
+      dueSerial, Math.round(res.s * 10000) / 10000, Math.round(res.d * 10000) / 10000,
       today, c.reps + 1, c.history ? c.history + "\n" + entry : entry
     ]] }]);
-    showToast("Đã chấm " + grade.label + " · hẹn " + days + " ngày nữa 🃏");
+    showToast("Đã chấm " + grade.label + " · hẹn " + (stepMinutes != null ? stepMinutes + " phút" : days + " ngày") + " nữa 🃏");
     flashCurrent = null; flashFlipped = false;
     await loadFlashCards(true);
   } catch (e) { alert("Chưa chấm được: " + (e.message || e)); }
