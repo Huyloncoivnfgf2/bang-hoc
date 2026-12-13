@@ -2162,6 +2162,10 @@
   .theon-deck-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.92);border:1px solid #e2e8f0;border-radius:18px;padding:10px 12px;box-shadow:0 10px 26px rgba(15,23,42,.07)}
   .theon-tool{min-height:44px;border-radius:999px!important;padding:0 16px!important;font-weight:850}
   .theon-tool:last-child{background:#4f46e5!important;color:#fff!important;border-color:#4f46e5!important}
+  
+  .theon-bars{display:flex;gap:8px;align-items:end;margin:16px 0 10px}
+  .theon-heat{display:grid;gap:6px;justify-items:center;color:#64748b;font-size:12px;font-weight:750}
+  .theon-heat i{width:34px;height:34px;border-radius:9px;background:#22c55e;display:block}
   .flash-manager{display:none}
   .flash-manager.open{display:block;position:fixed;inset:24px;z-index:130;overflow:auto;background:rgba(255,255,255,.98);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:18px}
   .anki-browser{background:#fff!important;color:#172033!important;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden}
@@ -2331,6 +2335,10 @@
   .theon-deck-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.92);border:1px solid #e2e8f0;border-radius:18px;padding:10px 12px;box-shadow:0 10px 26px rgba(15,23,42,.07)}
   .theon-tool{min-height:44px;border-radius:999px!important;padding:0 16px!important;font-weight:850}
   .theon-tool:last-child{background:#4f46e5!important;color:#fff!important;border-color:#4f46e5!important}
+  
+  .theon-bars{display:flex;gap:8px;align-items:end;margin:16px 0 10px}
+  .theon-heat{display:grid;gap:6px;justify-items:center;color:#64748b;font-size:12px;font-weight:750}
+  .theon-heat i{width:34px;height:34px;border-radius:9px;background:#22c55e;display:block}
   .flash-manager{display:none}
   .flash-manager.open{display:block;position:fixed;inset:24px;z-index:130;overflow:auto;background:rgba(255,255,255,.98);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:18px}
   .anki-browser{background:#fff!important;color:#172033!important;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden}
@@ -6035,14 +6043,14 @@ function renderFlashDecks() {
           ' onclick="pickFlashDeck(null,true);document.getElementById(\'flashStudy\').scrollIntoView({behavior:\'smooth\'})">Học</button></section>' +
       '<section class="theon-week"><div class="theon-kicker">7 NGÀY QUA</div>' +
         '<div class="theon-bars">' + week.map(function (v, i) {
-          return '<div class="theon-bar"><i style="height:' + Math.max(4, v / maxWeek * 64) + 'px"></i>' + (i === 6 ? 'Nay' : '+' + (i - 6)) + '</div>';
+          return '<div class="theon-heat"><i style="opacity:' + (v ? (0.25 + 0.75 * v / maxWeek) : 0.12) + '" title="' + v + ' lượt ôn"></i><span>' + (i === 6 ? 'Nay' : (i - 6)) + '</span></div>';
         }).join("") + '</div><div class="theon-muted">Chuỗi học được tính từ lịch sử ôn thật của thẻ.</div></section>' +
     '</div>' +
     '<div class="theon-deck-tools"><h4>BỘ THẺ</h4><button class="theon-tool" type="button" onclick="flashDecksOpen=!flashDecksOpen;renderFlashDecks()">' + (flashDecksOpen ? '▾ Ẩn' : '▸ Hiện') + '</button><span class="spacer"></span>' +
       '<button class="theon-tool" type="button" onclick="createFlashDeck()">+ Tạo</button>' +
       '<label class="theon-tool">⇩ Nhập<input hidden type="file" accept=".csv,.txt" onchange="importFlashFile(this.files[0])"></label>' +
       '<button class="theon-tool" type="button" onclick="shareFlashDeck()">⇪ Chia sẻ</button>' +
-      '<button class="theon-tool" type="button" onclick="openDeckOptions()">⚙ Tùy chọn</button><button class="theon-tool" type="button" onclick="renderFlashManager();document.querySelector(\'.flash-manager\').classList.add(\'open\')">🗂 Duyệt thẻ</button></div>' +
+      '<button class="theon-tool" type="button" onclick="openDeckOptions()">⚙ Tùy chọn</button><button class="theon-tool" type="button" onclick="renderFlashManager();document.querySelector(\'.flash-manager\').classList.add(\'open\')">Duyệt thẻ</button></div>' +
     (!flashDecksOpen ? '' : flashCards.length === 0
       ? '<div class="theon-empty"><b>Bắt đầu với bộ thẻ đầu tiên</b><p class="theon-muted">1. Tạo thẻ đầu tiên ở form bên dưới · 2. Hoặc nhập file .csv/.txt · 3. Chia sẻ bộ thẻ khi đã có nội dung.</p></div>'
       : '<div class="theon-tree">' +
@@ -8594,7 +8602,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=30").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=31").catch(function () {});
     });
   }
 })();
