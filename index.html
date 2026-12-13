@@ -2640,6 +2640,21 @@
 #subjChips .fchip{flex:none;min-height:44px}
 .taskpager button{min-width:44px;min-height:44px}
 }
+
+.u413sel[data-sel="fGrade"] .u413-it:nth-child(1){background:#eef2ff;color:#3730a3}
+.u413sel[data-sel="fGrade"] .u413-it:nth-child(2){background:#fff7ed;color:#c2410c}
+.u413sel[data-sel="fGrade"] .u413-it:nth-child(3){background:#fef2f2;color:#b91c1c}
+.u413sel[data-sel="fGrade"] .u413-it:nth-child(4){background:#fffbeb;color:#b45309}
+.u413sel[data-sel="fGrade"] .u413-it:nth-child(5){background:#f0fdf4;color:#15803d}
+.u413sel[data-sel="fGrade"] .u413-it:nth-child(6){background:#ecfdf5;color:#047857}
+.u413sel[data-sel="fSubject"] .u413-it:nth-child(1),.u413sel[data-sel="eSubject"] .u413-it:nth-child(1){background:#dbeafe;color:#1d4ed8}
+.u413sel[data-sel="fSubject"] .u413-it:nth-child(2),.u413sel[data-sel="eSubject"] .u413-it:nth-child(2){background:#ede9fe;color:#6d28d9}
+.u413sel[data-sel="fSubject"] .u413-it:nth-child(3),.u413sel[data-sel="eSubject"] .u413-it:nth-child(3){background:#dcfce7;color:#15803d}
+.u413sel[data-sel="fSubject"] .u413-it:nth-child(4),.u413sel[data-sel="eSubject"] .u413-it:nth-child(4){background:#fef3c7;color:#b45309}
+.u413sel[data-sel="fSubject"] .u413-it:nth-child(5),.u413sel[data-sel="eSubject"] .u413-it:nth-child(5){background:#fce7f3;color:#be185d}
+.u413-it{font-weight:700;margin:2px 0;transition:transform .35s cubic-bezier(.34,1.45,.64,1),filter .2s}
+.u413-it:hover{transform:translateX(5px) scale(1.02);filter:brightness(.97)}
+.u413-it:active{transform:scale(.96)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -3108,7 +3123,7 @@
       </label>
       <label class="add-field add-grade">Mức độ nhớ
         <select id="fGrade">
-          <option selected>Mới học</option><option>Rất khó</option><option>Khó</option><option>Bình thường</option><option>Dễ</option>
+          <option selected>Mới học</option><option>Chưa học xong</option><option>Rất khó</option><option>Khó</option><option>Bình thường</option><option>Dễ</option>
         </select>
         <span style="display:block; font-weight:400; color:var(--muted); font-size:12.5px; margin-top:3px">Vừa học xong thì để “Mới học” như trong Sheet.</span>
       </label>
@@ -8889,7 +8904,7 @@ function u413Enhance(sel) {
   if (!sel || sel.dataset.u413 || !sel.parentNode) return;
   sel.dataset.u413 = "1";
   const wrap = document.createElement("span");
-  wrap.className = "u413sel";
+  wrap.className = "u413sel"; wrap.dataset.sel = sel.id || "";
   sel.parentNode.insertBefore(wrap, sel);
   wrap.appendChild(sel);
   const tr = document.createElement("button");
@@ -8989,7 +9004,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=71").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=72").catch(function () {});
     });
   }
 })();
