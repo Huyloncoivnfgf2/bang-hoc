@@ -6289,6 +6289,7 @@ function renderFlash() {
       '</div>' + (flashFlipped ? '<div class="flash-grades">' + grades + '</div>' : '');
   }
   typesetEl(study);
+  if (!list) { renderFlashManager(); return; }
   list.innerHTML = flashCards.slice(-6).reverse().map(function (c) {
     return '<div class="quick-memory-item"><span>🃏</span><span style="flex:1;min-width:0">' + (c.subject ? '<span class="subj" style="background:' + subjStyle(c.subject).bg + ';color:' + subjStyle(c.subject).fg + '">' + esc(c.subject) + '</span> ' : '') + '<b>' + sanitizeNoteHtml(c.front) + '</b> → ' + sanitizeNoteHtml(c.back) + '</span><button class="flash-del" type="button" title="Xoá thẻ" onclick="deleteFlash(' + c.row + ')">🗑</button></div>';
   }).join("");
@@ -8508,7 +8509,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=14").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=15").catch(function () {});
     });
   }
 })();
