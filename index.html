@@ -2163,6 +2163,13 @@
   .deck-options select,.deck-options input{background:#fff!important; color:#172033!important; border-color:#dbe2ef!important}
   .deck-setting{border-top-color:#edf0f6}.deck-setting small{color:#667085}
 
+  .add-expand{background:#fff!important; color:#4f46e5!important; border:1.5px solid #c7d2fe!important; box-shadow:none!important}
+  .add-save{background:#4f46e5!important; color:#fff!important; border:0!important; box-shadow:0 8px 20px rgba(79,70,229,.25)!important}
+  .add-save-next{background:#eef2ff!important; color:#4f46e5!important; border:1.5px solid #c7d2fe!important; box-shadow:none!important}
+  .add-cancel{border-color:#dbe2ef!important}
+  .add-card-form{overflow:hidden}
+  .add-savebar{border-radius:14px!important; padding:12px!important}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -2411,7 +2418,7 @@
         <div class="add-card-head">
           <h3>Thêm thẻ mới</h3>
           <span class="add-card-shortcut">Ctrl+Enter để lưu</span>
-          <label class="add-dark-toggle"><input id="flashDarkToggle" type="checkbox"> Chế độ tối</label>
+          
           <button class="add-close" type="button" aria-label="Đóng" onclick="document.getElementById('flashStudy').scrollIntoView({behavior:'smooth'})">×</button>
         </div>
         <div class="add-card-grid">
@@ -8130,7 +8137,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=4").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=5").catch(function () {});
     });
   }
 })();
