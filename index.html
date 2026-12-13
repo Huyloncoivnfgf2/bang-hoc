@@ -4264,7 +4264,16 @@ async function submitEdit(row) {
   const rawDate = document.getElementById("eDate").value.trim();
   if (rawDate && !validDMY(rawDate)) { fail("Ngày học nhập theo dạng ngày/tháng/năm, ví dụ 25/11/2026."); return; }
   const dateStr = normDMY(rawDate);
-  const notebook = lessonFieldVal(document.getElementById("eNotebook"));
+  let notebook = lessonFieldVal(document.getElementById("eNotebook"));
+  let eLinkVal = document.getElementById("eLink") ? document.getElementById("eLink").value.trim() : "";
+  const eLinkTime = document.getElementById("eLinkTime") ? document.getElementById("eLinkTime").value.trim() : "";
+  if (eLinkVal && eLinkTime && /youtube\.com|youtu\.be/.test(eLinkVal)) {
+    const parts = eLinkTime.split(":").map(function (x) { return parseInt(x, 10) || 0; });
+    const secs = parts.length === 3 ? parts[0] * 3600 + parts[1] * 60 + parts[2] : parts.length === 2 ? parts[0] * 60 + parts[1] : parts[0];
+    eLinkVal = eLinkVal.replace(/([?&])t=[^&]*/g, "$1").replace(/[?&]$/, "");
+    eLinkVal += (eLinkVal.indexOf("?") >= 0 ? "&" : "?") + "t=" + secs + "s";
+  }
+  if (eLinkVal) notebook = (notebook ? notebook + "\n" : "") + eLinkVal;
   const mistakes = lessonFieldVal(document.getElementById("eMistakes"));
   const answer = lessonFieldVal(document.getElementById("eAnswer"));
   const btn = document.getElementById("eSave");
@@ -4396,6 +4405,7 @@ function openDetail(row) {
       '<label>Mức độ nhớ<select id="eGrade">' + ["Mới học","Chưa học xong","Rất khó","Khó","Bình thường","Dễ"].map(function (x) { return '<option' + (x === L.lastGrade ? ' selected' : '') + '>' + x + '</option>'; }).join("") + '</select></label>' +
       '<label>Ngày học<span style="display:flex;gap:8px"><input id="eDate" type="text" inputmode="numeric" placeholder="25/11/2026" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="eDateCal" type="button" aria-label="Chọn ngày">📅</button></span></label>' +
       '<div class="flabel"><span style="display:flex;align-items:center;gap:6px">' + (board === "ex" ? "Đề bài" : "Nơi viết / Câu hỏi gợi nhớ") + '<button class="btn small" id="eMathBtn" type="button" title="Chèn công thức $...$" style="margin-left:auto;padding:3px 10px;font-size:12.5px">∑ Math</button></span><div id="eNotebook" class="notetext rich" contenteditable="true"></div></div>' +
+      '<label>Link đính kèm<span style="display:flex;gap:8px"><input id="eLink" type="url" placeholder="🔗 Dán link YouTube, Drive, web…" style="flex:1;min-width:0"><input id="eLinkTime" type="text" inputmode="numeric" placeholder="30:30" title="YouTube bắt đầu từ phút:giây" style="width:92px;flex:none"></span></label>' +
       '<div class="flabel">Ghi chú lỗi sai<div class="ntoolbar" data-for="eMistakes">' + noteToolbarHTML() + '</div><div id="eMistakes" class="notetext rich" contenteditable="true"></div></div>' +
       '<div class="flabel">Đáp án / Gợi ý<div class="ntoolbar" data-for="eAnswer">' + noteToolbarHTML() + '</div><div id="eAnswer" class="notetext rich" contenteditable="true"></div></div>' +
       '<div class="formerr" id="eError"></div>' +
@@ -4467,7 +4477,12 @@ function openDetail(row) {
     document.getElementById("eDate").value = L.learnedDate || "";
     wireDateInput(document.getElementById("eDate"));
     document.getElementById("eDateCal").addEventListener("click", function () { openDatePicker(document.getElementById("eDate")); });
-    setLessonField(document.getElementById("eNotebook"), L.notebook);
+    const linkMatch = String(L.notebook || "").match(/https?:\/\/[^\s<]+/);
+    const rawLink = linkMatch ? linkMatch[0].replace(/([?&]t=\d+s)(?:&t=\d+s)+/g, "$1") : "";
+    document.getElementById("eLink").value = rawLink;
+    const tm = rawLink.match(/[?&]t=(\d+)s/);
+    document.getElementById("eLinkTime").value = tm ? Math.floor(tm[1] / 60) + ":" + String(tm[1] % 60).padStart(2, "0") : "";
+    setLessonField(document.getElementById("eNotebook"), String(L.notebook || "").replace(/https?:\/\/[^\s<]+/g, "").trim());
     setLessonField(document.getElementById("eMistakes"), L.mistakes);
     setLessonField(document.getElementById("eAnswer"), L.answer);
     const epv = document.getElementById("ePreview");
@@ -9059,7 +9074,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=77").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=78").catch(function () {});
     });
   }
 })();
