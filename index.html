@@ -5803,7 +5803,7 @@ let flashSubject = "";
 let flashDeck = null;
 const FLASH_RETENTION = 0.95;
 function flashIntervalDays(rating, sVal) {
-  if (rating <= 2) return 1;
+  // compat FSRS-6: khoảng Review tính trực tiếp từ stability, không ép Good/Easy, không ép Khó/Rất khó 1 ngày
   const fd = fsrsFactorDecay(FLASH_W);
   const days = Math.round(sVal / fd.factor * (Math.pow(FLASH_RETENTION, 1 / fd.decay) - 1));
   return Math.max(1, Math.min(90, days || 1));
@@ -8507,7 +8507,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=10").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=11").catch(function () {});
     });
   }
 })();
