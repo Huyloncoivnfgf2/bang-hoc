@@ -2206,6 +2206,39 @@
   .flash-grade button:hover{transform:translateY(-3px) rotate(-1deg)}
   @media(max-width:768px){.flash-page::after{display:none}.theon-deck-row:hover{transform:none}}
 
+  /* Nhớ lẻ theo kiểu chi tiết bài: hero chấm bi + chip pastel */
+  .flash-page{background:
+    radial-gradient(circle at 85% 0,rgba(214,69,122,.14),transparent 34%),
+    radial-gradient(circle at 0 0,rgba(79,70,229,.12),transparent 30%),
+    rgba(255,255,255,.96)!important}
+  .flash-page::before{content:""; position:absolute; inset:0; pointer-events:none; opacity:.55;
+    background-image:radial-gradient(#cbd5e1 1.2px,transparent 1.3px); background-size:26px 26px;
+    mask-image:linear-gradient(#000,transparent 42%)}
+  .theon-top,.flash-page .mp-sub,.theon-today-grid,.theon-deck-tools,.theon-tree,
+  .flash-opt-bar,.flash-study,.add-card-form,.deck-options,.flash-manager{position:relative; z-index:1}
+  .theon-today{background:linear-gradient(135deg,#fff,#eef2ff)!important; border-radius:20px}
+  .theon-week{background:linear-gradient(135deg,#fff,#ecfdf5)!important; border-radius:20px}
+  .theon-big{letter-spacing:-.03em}
+  .theon-tree{border-radius:20px; overflow:hidden}
+  .theon-deck-row:nth-child(even){background:#fbfcff}
+  .flash-opt-bar{border-radius:18px!important; border-left:6px solid #f59e0b!important;
+    background:linear-gradient(135deg,#fff,#fffbeb)!important; box-shadow:0 10px 26px rgba(20,35,70,.08)}
+  .flash-opt-copy b{color:#92400e}
+  .flash-opt-toggle{background:linear-gradient(135deg,#4f46e5,#7c5cff)!important; color:#fff!important; border:0!important;
+    border-radius:999px!important; box-shadow:0 10px 22px rgba(79,70,229,.25)}
+  .add-card-form{border-radius:22px!important; background:
+    radial-gradient(circle at 92% 0,var(--subj-soft),transparent 36%),#fff!important}
+  .add-step{border-radius:20px!important; background:linear-gradient(160deg,#fff,var(--subj-soft))!important}
+  .add-preview{border-radius:20px!important}
+  .flash-study{border-radius:20px!important; padding:18px!important; box-shadow:0 14px 34px rgba(20,35,70,.1)}
+  .flash-card{background:linear-gradient(160deg,#fff,#f5f3ff)!important; color:#172033!important;
+    border:1px solid #e3e8f2!important; border-top:6px solid #7c5cff!important}
+  .flash-card .cloze-blank{background:#ddd3ff!important; color:#4c1d95!important}
+  .flash-card .cloze-answer{background:#ffd23f!important; color:#1d1b2e!important}
+  .flash-grade button{border-radius:16px!important; box-shadow:0 8px 20px rgba(20,35,70,.1)}
+  .add-savebar{background:rgba(255,255,255,.94)!important; backdrop-filter:blur(10px);
+    border:1px solid #e3e8f2!important; box-shadow:0 12px 30px rgba(20,35,70,.12)}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
