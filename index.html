@@ -2239,6 +2239,27 @@
   .add-savebar{background:rgba(255,255,255,.94)!important; backdrop-filter:blur(10px);
     border:1px solid #e3e8f2!important; box-shadow:0 12px 30px rgba(20,35,70,.12)}
 
+  .flash-pin{display:flex; gap:9px; align-items:center; margin:4px 0 12px; padding:11px 13px;
+    background:#fffbeb; border:1.5px solid #fcd34d; border-radius:14px; color:#92400e; font-weight:850; cursor:pointer}
+  .flash-pin input{width:22px; height:22px; accent-color:#f59e0b}
+  .flash-pin small{color:#b45309; font-weight:650}
+  .flash-opt-bar{color:#172033!important}
+  .flash-opt-copy{color:#475569!important}
+  .flash-opt-copy b{color:#92400e!important; font-size:17px}
+  .deck-options .segmented button{color:#667085!important}
+  .deck-options .segmented button.active{color:#172033!important; border-bottom-color:#4f46e5!important}
+  .deck-options-save{background:#e8ecf3!important; color:#667085!important}
+  .deck-options-save.dirty{background:linear-gradient(135deg,#4f46e5,#7c5cff)!important; color:#fff!important}
+  .deck-option-block{border-top:5px solid #4f46e5!important; border-radius:20px!important;
+    background:linear-gradient(160deg,#fff,#f5f3ff)!important; box-shadow:0 10px 26px rgba(20,35,70,.07)}
+  .deck-option-block h4{color:#172033}
+  .deck-setting label{color:#172033}
+  .add-step-title>span{animation:flashBadgePop 2.2s ease-in-out infinite}
+  @keyframes flashBadgePop{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(3deg) scale(1.08)}}
+  .add-card-form .fchip.active{animation:flashChipPop .45s ease}
+  @keyframes flashChipPop{0%{transform:scale(.92)}55%{transform:scale(1.1) rotate(-2deg)}100%{transform:scale(1.04) rotate(-1deg)}}
+  @media(prefers-reduced-motion:reduce){.add-step-title>span,.add-card-form .fchip.active{animation:none}}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -2483,12 +2504,12 @@
       <div id="flashDecks"></div>
       <div id="flashOptimizedBar"></div>
       <div id="flashStudy" class="flash-study"></div>
-      <form id="quickMemoryForm" class="flash-form add-card-form">
+      <form id="quickMemoryForm" class="flash-form add-card-form collapsed">
         <div class="add-card-head">
           <h3>Thêm thẻ mới</h3>
           <span class="add-card-shortcut">Ctrl+Enter để lưu</span>
           
-          <button class="theon-tool" type="button" onclick="document.getElementById('quickMemoryForm').classList.toggle('collapsed');this.textContent=document.getElementById('quickMemoryForm').classList.contains('collapsed')?'▸ Hiện':'▾ Ẩn'">▾ Ẩn</button><button class="add-close" type="button" aria-label="Đóng" onclick="document.getElementById('flashStudy').scrollIntoView({behavior:'smooth'})">×</button>
+          <button class="theon-tool" type="button" onclick="document.getElementById('quickMemoryForm').classList.toggle('collapsed');this.textContent=document.getElementById('quickMemoryForm').classList.contains('collapsed')?'▸ Hiện':'▾ Ẩn'">▸ Hiện</button><button class="add-close" type="button" aria-label="Đóng" onclick="document.getElementById('flashStudy').scrollIntoView({behavior:'smooth'})">×</button>
         </div>
         <div class="add-card-grid">
           <div class="add-card-main">
@@ -2503,7 +2524,7 @@
                 <button type="button" id="flashModeBasic" class="active" onclick="setFlashAddMode('basic')">Hỏi – đáp</button>
                 <button type="button" id="flashModeCloze" onclick="setFlashAddMode('cloze')">Điền khuyết</button>
               </div>
-              <label class="flash-field-label">Mặt trước</label>
+              <label class="flash-pin"><input id="flashPin" type="checkbox"> 📌 Ghim câu hỏi <small>Nếu câu hỏi giống thẻ đã có sẽ báo trùng và không cho thêm</small></label><label class="flash-field-label">Mặt trước</label>
               <div class="ntoolbar" data-for="flashFront"></div>
               <div class="add-editor-wrap"><div id="flashFront" class="notetext rich flash-editor" contenteditable="true" data-placeholder="Thủ đô của Việt Nam là gì?"></div><span id="flashFrontCount" class="add-count">0 ký tự</span></div>
               <div id="flashFrontError" class="add-error"></div>
@@ -6344,6 +6365,20 @@ document.getElementById("quickMemoryForm").addEventListener("submit", async func
   const backEl = document.getElementById("flashBack");
   const front = sanitizeNoteHtml(frontEl.innerHTML), back = sanitizeNoteHtml(backEl.innerHTML);
   if (!frontEl.textContent.trim() || !backEl.textContent.trim()) { (frontEl.textContent.trim() ? backEl : frontEl).focus(); return; }
+  if (document.getElementById("flashPin").checked) {
+    const norm = function (t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\{\{c\d+::|\}\}/g, " ").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim(); };
+    const mine = norm(frontEl.textContent);
+    const myWords = new Set(mine.split(" ").filter(Boolean));
+    const dup = flashCards.find(function (c) {
+      const other = norm(String(c.front || "").replace(/<[^>]+>/g, " "));
+      if (other === mine) return true;
+      const words = new Set(other.split(" ").filter(Boolean));
+      const common = [...myWords].filter(function (w) { return words.has(w); }).length;
+      const union = new Set([...myWords, ...words]).size;
+      return union > 0 && common / union >= 0.85;
+    });
+    if (dup) { alert("📌 Câu hỏi này trùng với thẻ đã có nên không thêm nữa."); frontEl.focus(); return; }
+  }
   const btn = document.getElementById("quickMemorySave");
   btn.disabled = true; btn.textContent = "Đang thêm…";
   try {
