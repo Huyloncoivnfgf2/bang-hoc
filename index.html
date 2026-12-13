@@ -2170,6 +2170,13 @@
   .flash-manager.open{display:block;position:fixed;inset:24px;z-index:130;overflow:auto;background:rgba(255,255,255,.98);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:18px}
   
   body.board-ex #addOverlay .add-photo{grid-column:auto!important}
+  
+  .flash-card{background:#fff!important;color:#1f2937!important;border:1px solid #e5e7eb!important;border-radius:14px!important;box-shadow:0 8px 24px rgba(15,23,42,.08)!important;text-align:left!important}
+  .flash-card .flash-side{color:#6b7280!important;font-size:13px!important;letter-spacing:0!important;text-transform:none!important}
+  .flash-card .flash-text{color:#111827!important;font-size:26px!important;font-weight:700!important;line-height:1.45!important}
+  .flash-note{background:#f0fdf4!important;border:1px solid #bbf7d0!important;color:#14532d!important;border-radius:12px!important;text-align:left!important}
+  .flash-note::before{content:"Giải thích"!important;background:none!important;color:#166534!important;position:static!important;padding:0!important;display:block;margin-bottom:6px;font-size:13px;font-weight:700;letter-spacing:0}
+  .flash-hint{color:#6b7280!important}
   .anki-browser-top,.anki-table thead th{background:#f8fafc!important;color:#172033!important}
   .anki-browser-top{padding:12px;border-bottom:1px solid #e2e8f0}
   .anki-browser-top input{background:#fff!important;color:#172033!important;border:1px solid #cbd5e1!important;border-radius:12px;padding:10px 12px;width:min(720px,100%)}
@@ -8604,7 +8611,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=36").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=37").catch(function () {});
     });
   }
 })();
