@@ -7330,7 +7330,7 @@ function renderTasks() {
       const v = b.getAttribute("data-page");
       taskPage = v === "prev" ? taskPage - 1 : v === "next" ? taskPage + 1 : +v;
       renderTasks();
-      box.classList.remove("page-in"); void box.offsetWidth; box.classList.add("page-in");
+      box.classList.remove("page-in"); void box.offsetWidth; box.classList.add("page-in"); setTimeout(function () { box.classList.remove("page-in"); }, 900);
     });
   });
   if (dbox) {
