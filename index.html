@@ -2260,6 +2260,11 @@
   @keyframes flashChipPop{0%{transform:scale(.92)}55%{transform:scale(1.1) rotate(-2deg)}100%{transform:scale(1.04) rotate(-1deg)}}
   @media(prefers-reduced-motion:reduce){.add-step-title>span,.add-card-form .fchip.active{animation:none}}
 
+  .editor-pin{position:absolute; right:10px; top:10px; z-index:3; width:40px; height:40px; border:1.5px solid #e3e8f2;
+    border-radius:50%; background:#fff; cursor:pointer; filter:grayscale(1); opacity:.55; transition:all .15s ease}
+  .editor-pin:hover{transform:rotate(-8deg) scale(1.08); opacity:1}
+  .editor-pin.on{background:#fffbeb; border-color:#f59e0b; filter:none; opacity:1; box-shadow:0 8px 18px rgba(245,158,11,.25)}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -2524,13 +2529,13 @@
                 <button type="button" id="flashModeBasic" class="active" onclick="setFlashAddMode('basic')">Hỏi – đáp</button>
                 <button type="button" id="flashModeCloze" onclick="setFlashAddMode('cloze')">Điền khuyết</button>
               </div>
-              <label class="flash-pin"><input id="flashPin" type="checkbox"> 📌 Ghim câu hỏi <small>Nếu câu hỏi giống thẻ đã có sẽ báo trùng và không cho thêm</small></label><label class="flash-field-label">Mặt trước</label>
+              <label class="flash-field-label">Mặt trước</label>
               <div class="ntoolbar" data-for="flashFront"></div>
-              <div class="add-editor-wrap"><div id="flashFront" class="notetext rich flash-editor" contenteditable="true" data-placeholder="Thủ đô của Việt Nam là gì?"></div><span id="flashFrontCount" class="add-count">0 ký tự</span></div>
+              <div class="add-editor-wrap"><button class="editor-pin" id="flashPinFront" type="button" title="Ghim câu hỏi chống trùng" onclick="this.classList.toggle('on')">📌</button><div id="flashFront" class="notetext rich flash-editor" contenteditable="true" data-placeholder="Thủ đô của Việt Nam là gì?"></div><span id="flashFrontCount" class="add-count">0 ký tự</span></div>
               <div id="flashFrontError" class="add-error"></div>
               <label class="flash-field-label">Mặt sau</label>
               <div class="ntoolbar" data-for="flashBack"></div>
-              <div class="add-editor-wrap"><div id="flashBack" class="notetext rich flash-editor" contenteditable="true" data-placeholder="Hà Nội, từ năm 1010 là kinh đô."></div><span id="flashBackCount" class="add-count">0 ký tự</span></div>
+              <div class="add-editor-wrap"><button class="editor-pin" id="flashPinBack" type="button" title="Ghim đáp án, trùng vẫn cho lưu" onclick="this.classList.toggle('on')">📌</button><div id="flashBack" class="notetext rich flash-editor" contenteditable="true" data-placeholder="Hà Nội, từ năm 1010 là kinh đô."></div><span id="flashBackCount" class="add-count">0 ký tự</span></div>
             </section>
             <section class="add-step">
               <div class="add-step-title"><span>3</span><h4>Hình và nhãn</h4>
@@ -6365,7 +6370,7 @@ document.getElementById("quickMemoryForm").addEventListener("submit", async func
   const backEl = document.getElementById("flashBack");
   const front = sanitizeNoteHtml(frontEl.innerHTML), back = sanitizeNoteHtml(backEl.innerHTML);
   if (!frontEl.textContent.trim() || !backEl.textContent.trim()) { (frontEl.textContent.trim() ? backEl : frontEl).focus(); return; }
-  if (document.getElementById("flashPin").checked) {
+  if (document.getElementById("flashPinFront").classList.contains("on")) {
     const norm = function (t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\{\{c\d+::|\}\}/g, " ").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim(); };
     const mine = norm(frontEl.textContent);
     const myWords = new Set(mine.split(" ").filter(Boolean));
