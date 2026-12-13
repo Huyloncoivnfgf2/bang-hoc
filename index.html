@@ -5671,6 +5671,7 @@ function buildFlashSubjChips() {
 }
 
 let flashTheoryOpen = true;
+let flashDecksOpen = true;
 function flashDeckStats(v) {
   const today = todaySerialVN();
   const cards = flashCards.filter(function (c) { return v === null || (c.subject || "") === v; });
@@ -5713,12 +5714,12 @@ function renderFlashDecks() {
           return '<div class="theon-bar"><i style="height:' + Math.max(4, v / maxWeek * 64) + 'px"></i>' + (i === 6 ? 'Nay' : '+' + (i - 6)) + '</div>';
         }).join("") + '</div><div class="theon-muted">Chuỗi học được tính từ lịch sử ôn thật của thẻ.</div></section>' +
     '</div>' +
-    '<div class="theon-deck-tools"><h4>BỘ THẺ</h4><span class="spacer"></span>' +
+    '<div class="theon-deck-tools"><h4>BỘ THẺ</h4><button class="theon-tool" type="button" onclick="flashDecksOpen=!flashDecksOpen;renderFlashDecks()">' + (flashDecksOpen ? '▾ Ẩn' : '▸ Hiện') + '</button><span class="spacer"></span>' +
       '<button class="theon-tool" type="button" onclick="createFlashDeck()">+ Tạo</button>' +
       '<label class="theon-tool">⇩ Nhập<input hidden type="file" accept=".csv,.txt" onchange="importFlashFile(this.files[0])"></label>' +
       '<button class="theon-tool" type="button" onclick="shareFlashDeck()">⇪ Chia sẻ</button>' +
       '<button class="theon-tool" type="button" onclick="openDeckOptions()">⚙ Tùy chọn</button></div>' +
-    (flashCards.length === 0
+    (!flashDecksOpen ? '' : flashCards.length === 0
       ? '<div class="theon-empty"><b>Bắt đầu với bộ thẻ đầu tiên</b><p class="theon-muted">1. Tạo thẻ đầu tiên ở form bên dưới · 2. Hoặc nhập file .csv/.txt · 3. Chia sẻ bộ thẻ khi đã có nội dung.</p></div>'
       : '<div class="theon-tree">' +
           flashDeckRow(null, "▸ Tất cả", 0) +
