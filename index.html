@@ -1908,6 +1908,47 @@
     .flash-page button.flash-deck-row{font-size:15px}
   }
 
+  .flash-page{background:#1f1f1f}
+  .theon-top h3{color:#fff; font-size:26px; letter-spacing:-.02em}
+  .theon-today-grid{display:grid; grid-template-columns:1.25fr 1fr; gap:14px; margin-top:16px}
+  .theon-today,.theon-week{background:#333; border:1px solid #444; border-radius:12px; padding:18px}
+  .theon-kicker{color:#9a9a9a; font-size:12px; font-weight:800; letter-spacing:.12em}
+  .theon-big{font-size:34px; font-weight:800; margin:8px 0 4px}
+  .theon-big span{color:#6aa9ff}
+  .theon-muted{color:#9a9a9a; font-size:14px}
+  .theon-learn-now{margin-top:16px; min-height:48px; padding:11px 28px; border:0; border-radius:999px;
+    background:#2f54d6; color:#fff; font:inherit; font-weight:800; cursor:pointer}
+  .theon-learn-now:disabled{background:#3a3a3a; color:#777; cursor:not-allowed}
+  .theon-bars{display:flex; align-items:flex-end; gap:8px; height:92px; margin-top:14px}
+  .theon-bar{flex:1; text-align:center; color:#9a9a9a; font-size:12px}
+  .theon-bar i{display:block; margin:0 auto 6px; width:70%; min-height:4px; border-radius:6px 6px 0 0; background:#3ddc84}
+  .theon-deck-tools{display:flex; align-items:center; gap:8px; margin:20px 0 10px}
+  .theon-deck-tools h4{margin:0; font-size:14px; letter-spacing:.1em; color:#9a9a9a}
+  .theon-deck-tools .spacer{flex:1}
+  .theon-tool{min-height:44px; padding:8px 13px; border:1px solid #4a4a4a; border-radius:10px;
+    background:#3a3a3a; color:#f2f2f2; font:inherit; font-weight:650; cursor:pointer}
+  .theon-tree{background:#333; border:1px solid #444; border-radius:12px; overflow:hidden}
+  .theon-deck-row{display:grid; grid-template-columns:1fr 190px 54px 86px; gap:14px; align-items:center;
+    min-height:48px; padding:7px 14px; border-top:1px solid #3d3d3d; cursor:pointer}
+  .theon-deck-row:first-child{border-top:0}
+  .theon-deck-row:hover,.theon-deck-row.active{background:#2d2d2d}
+  .theon-deck-name{font-weight:700; display:flex; gap:8px; align-items:center}
+  .theon-progress{height:8px; border-radius:99px; background:#242424; overflow:hidden}
+  .theon-progress i{display:block; height:100%; background:#3ddc84; border-radius:99px}
+  .theon-mastery{color:#9a9a9a; font-size:13px; text-align:right}
+  .theon-study-btn{min-height:40px; border:0; border-radius:999px; background:#2f54d6; color:#fff;
+    font:inherit; font-weight:750; cursor:pointer; opacity:0; transition:opacity .15s ease}
+  .theon-deck-row:hover .theon-study-btn,.theon-deck-row.active .theon-study-btn{opacity:1}
+  .theon-study-btn:disabled{background:#3a3a3a; color:#666; opacity:1; cursor:not-allowed}
+  .theon-zero{color:#5c5c5c}
+  .theon-empty{padding:22px; background:#333; border:1px dashed #555; border-radius:12px; text-align:center}
+  @media(max-width:760px){
+    .theon-today-grid{grid-template-columns:1fr}
+    .theon-deck-row{grid-template-columns:1fr 92px 44px 72px; gap:8px; padding:7px 10px}
+    .theon-study-btn{opacity:1}
+    .theon-learn-now{position:sticky; bottom:12px; width:100%; z-index:5}
+  }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -2148,7 +2189,7 @@
   <section class="tabpane" id="pane-flash">
     <div class="card flash-page">
       <div class="theon-top"><h3>ThẻÔn</h3><input id="theonSearch" type="search" placeholder="Tìm bộ thẻ, thẻ, nhãn…"><div class="theon-avatar">T</div></div>
-      <div class="mp-sub">Bộ thẻ · Flashcard FSRS riêng từng thẻ · mục tiêu nhớ 95%</div>
+      <div class="mp-sub">Mục tiêu ghi nhớ 95%</div>
       <div id="flashDecks"></div>
       <div id="flashOptimizedBar"></div>
       <div id="flashStudy" class="flash-study"></div>
@@ -5351,26 +5392,89 @@ function buildFlashSubjChips() {
   });
 }
 
+let flashTheoryOpen = true;
+function flashDeckStats(v) {
+  const today = todaySerialVN();
+  const cards = flashCards.filter(function (c) { return v === null || (c.subject || "") === v; });
+  const fresh = cards.filter(function (c) { return !c.reps; }).length;
+  const learning = cards.filter(function (c) { return c.reps > 0 && c.due != null && c.due <= today; }).length;
+  const due = cards.filter(function (c) { return c.due == null || c.due <= today; }).length;
+  const mastery = cards.length ? Math.round(cards.filter(function (c) { return c.reps > 0; }).length / cards.length * 100) : 0;
+  return { cards: cards, fresh: fresh, learning: learning, due: due, mastery: mastery };
+}
+function flashDeckRow(v, label, indent) {
+  const st = flashDeckStats(v);
+  const key = v === null ? "null" : "'" + v + "'";
+  return '<div class="theon-deck-row' + (flashDeck === v ? ' active' : '') + '" onclick="pickFlashDeck(' + key + ')">' +
+    '<span class="theon-deck-name" style="padding-left:' + indent + 'px">' + label + '</span>' +
+    '<span class="theon-progress"><i style="width:' + st.mastery + '%"></i></span>' +
+    '<span class="theon-mastery">' + st.mastery + '%</span>' +
+    '<button class="theon-study-btn" type="button" ' + (st.due ? '' : 'disabled') +
+      ' onclick="event.stopPropagation();pickFlashDeck(' + key + ');document.getElementById(\'flashStudy\').scrollIntoView({behavior:\'smooth\'})">' +
+      (st.due ? '▶ Học ' + st.due : '0') + '</button></div>';
+}
 function renderFlashDecks() {
   const box = document.getElementById("flashDecks");
   if (!box) return;
-  const today = todaySerialVN();
-  const decks = [{ v: null, label: "Tất cả bộ thẻ" }, { v: "", label: "Chung" }]
-    .concat(SUBJECTS.map(function (x) { return { v: x, label: x }; }));
-  box.innerHTML = '<div class="flash-decks"><div class="flash-deck-head"><span>Bộ thẻ</span><span>Mới</span><span>Học</span><span>Đến hạn</span></div>' +
-    decks.map(function (d) {
-      const cards = flashCards.filter(function (c) { return d.v === null || (c.subject || "") === d.v; });
-      const fresh = cards.filter(function (c) { return !c.reps; }).length;
-      const learning = cards.filter(function (c) { return c.reps > 0 && c.due != null && c.due <= today; }).length;
-      const due = cards.filter(function (c) { return c.due == null || c.due <= today; }).length;
-      const st = subjStyle(d.v || "");
-      return '<button class="flash-deck-row' + (flashDeck === d.v ? ' active' : '') + '" type="button" onclick="pickFlashDeck(' +
-        (d.v === null ? 'null' : "'" + d.v + "'") + ')">' +
-        '<span class="flash-deck-name">' + (d.v === null ? 'Tất cả bộ thẻ' : d.label) + '</span>' +
-        '<span class="flash-deck-new">' + fresh + '</span>' +
-        '<span class="flash-deck-learn">' + learning + '</span>' +
-        '<span class="flash-deck-due">' + due + '</span></button>';
-    }).join("") + '</div>';
+  const all = flashDeckStats(null);
+  const week = [0,0,0,0,0,0,0];
+  flashCards.forEach(function (c) {
+    const m = String(c.history || "").match(/(\d{2})\/(\d{2})\/(\d{4})/g);
+    if (m) week[6] += m.length;
+  });
+  const maxWeek = Math.max(1, Math.max.apply(null, week));
+  box.innerHTML =
+    '<div class="theon-today-grid">' +
+      '<section class="theon-today"><div class="theon-kicker">HÔM NAY</div>' +
+        '<div class="theon-big"><span>' + all.due + '</span> thẻ cần ôn</div>' +
+        '<div class="theon-muted">' + all.fresh + ' mới · ' + all.learning + ' đang học · Mục tiêu ghi nhớ 95%</div>' +
+        '<button class="theon-learn-now" type="button" ' + (all.due ? '' : 'disabled') +
+          ' onclick="pickFlashDeck(null);document.getElementById(\'flashStudy\').scrollIntoView({behavior:\'smooth\'})">Học ngay</button></section>' +
+      '<section class="theon-week"><div class="theon-kicker">7 NGÀY QUA</div>' +
+        '<div class="theon-bars">' + week.map(function (v, i) {
+          return '<div class="theon-bar"><i style="height:' + Math.max(4, v / maxWeek * 64) + 'px"></i>' + (i === 6 ? 'Nay' : '+' + (i - 6)) + '</div>';
+        }).join("") + '</div><div class="theon-muted">Chuỗi học được tính từ lịch sử ôn thật của thẻ.</div></section>' +
+    '</div>' +
+    '<div class="theon-deck-tools"><h4>BỘ THẺ</h4><span class="spacer"></span>' +
+      '<button class="theon-tool" type="button" onclick="createFlashDeck()">+ Tạo</button>' +
+      '<label class="theon-tool">⇩ Nhập<input hidden type="file" accept=".csv,.txt" onchange="importFlashFile(this.files[0])"></label>' +
+      '<button class="theon-tool" type="button" onclick="shareFlashDeck()">⇪ Chia sẻ</button></div>' +
+    (flashCards.length === 0
+      ? '<div class="theon-empty"><b>Bắt đầu với bộ thẻ đầu tiên</b><p class="theon-muted">1. Tạo thẻ đầu tiên ở form bên dưới · 2. Hoặc nhập file .csv/.txt · 3. Chia sẻ bộ thẻ khi đã có nội dung.</p></div>'
+      : '<div class="theon-tree">' +
+          flashDeckRow(null, "▸ Tất cả", 0) +
+          '<div class="theon-deck-row" onclick="flashTheoryOpen=!flashTheoryOpen;renderFlashDecks()"><span class="theon-deck-name">' +
+            (flashTheoryOpen ? '▾' : '▸') + ' LÝ THUYẾT</span><span></span><span></span><span></span></div>' +
+          (flashTheoryOpen ? SUBJECTS.map(function (x) { return flashDeckRow(x, x, 28); }).join("") : '') +
+          flashDeckRow("", "Chung", 0) +
+        '</div>');
+}
+function createFlashDeck() {
+  document.getElementById("quickMemoryForm").scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("flashFront").focus();
+}
+async function importFlashFile(file) {
+  if (!file) return;
+  const text = await file.text();
+  const lines = text.split(/\r?\n/).filter(Boolean);
+  try {
+    const tok = await notesToken();
+    if (!tok) throw new Error("Cần đăng nhập Google để nhập thẻ.");
+    await ensureFlashTab(tok);
+    const start = flashCards.length ? Math.max.apply(null, flashCards.map(function (c) { return c.row; })) + 1 : 2;
+    const values = lines.map(function (line) {
+      const cols = line.split("\t");
+      return [cols[0] || "", cols[1] || "", todaySerialVN(), "", "", "", 0, "", flashSubject, "", "", cols[2] || ""];
+    });
+    await writeNoteCells(tok, [{ range: FLASH_TAB + "!A" + start + ":L" + (start + values.length - 1), values: values }]);
+    showToast("Đã nhập " + values.length + " thẻ");
+    await loadFlashCards(true);
+  } catch (e) { alert("Chưa nhập được: " + (e.message || e)); }
+}
+async function shareFlashDeck() {
+  const link = location.href;
+  try { await navigator.clipboard.writeText(link); showToast("Đã sao chép link bộ thẻ"); }
+  catch (e) { prompt("Sao chép link bộ thẻ", link); }
 }
 function pickFlashDeck(v) {
   flashDeck = v;
@@ -5383,7 +5487,7 @@ function renderFlash() {
   renderFlashDecks();
   const study = document.getElementById("flashStudy");
   const list = document.getElementById("quickMemoryList");
-  if (!study || !list) return;
+  if (!study) return;
   const optBar = document.getElementById("flashOptimizedBar");
   if (optBar) {
     const dueCount = allDueFlashCount();
