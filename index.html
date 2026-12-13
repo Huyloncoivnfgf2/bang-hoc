@@ -2285,6 +2285,14 @@
   .theon-deck-row:hover{transform:translateY(-2px) rotate(-.15deg);box-shadow:0 14px 30px rgba(15,23,42,.12)}
   .theon-deck-row:hover .theon-deck-name::before{animation:deckIconPop .45s cubic-bezier(.34,1.8,.64,1)}
   @keyframes deckIconPop{40%{transform:scale(1.18) rotate(-7deg)}}
+  @keyframes flashStepIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  .add-step{animation:flashStepIn .45s cubic-bezier(.22,1,.36,1) both}
+  .add-step:nth-child(2){animation-delay:.06s}.add-step:nth-child(3){animation-delay:.12s}
+  .add-card-form .fchip:active{transform:scale(.94) rotate(-1deg)}
+  .add-preview-mobile:active,.add-savebar button:active{transform:scale(.98)}
+  .theon-deck-row:active{transform:scale(.985)}
+  @media(prefers-reduced-motion:reduce){.add-step{animation:none}}
+
   .theon-deck-row[data-deck="TOÁN"] .theon-study-btn:not(:disabled){background:linear-gradient(135deg,#2563eb,#38bdf8)!important}
   .theon-deck-row[data-deck="LÝ"] .theon-study-btn:not(:disabled){background:linear-gradient(135deg,#7c3aed,#c084fc)!important}
   .theon-deck-row[data-deck="HÓA"] .theon-study-btn:not(:disabled){background:linear-gradient(135deg,#059669,#34d399)!important}
@@ -8526,7 +8534,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=19").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=20").catch(function () {});
     });
   }
 })();
