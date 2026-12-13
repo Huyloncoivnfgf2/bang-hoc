@@ -2277,6 +2277,9 @@
   .theon-mastery{font-weight:900;color:#475569}
   .theon-study-btn{min-width:82px;min-height:44px;font-weight:900}
   .theon-study-btn:disabled{background:#e5e7eb!important;color:#94a3b8!important;box-shadow:none!important;opacity:1!important}
+  .flash-card .flash-text{color:#172033!important}
+  .flash-card .flash-side{color:#6d28d9!important}
+  .flash-card .flash-hint{color:#64748b!important}
   @media(max-width:640px){.theon-deck-row{min-height:58px;padding:8px 10px!important}.theon-deck-name::before{width:34px;height:34px;border-radius:11px}.theon-study-btn{min-width:68px}}
 
   .deck-option-block{border-top:5px solid #4f46e5!important; border-radius:20px!important;
@@ -5901,7 +5904,7 @@ function flashDeckRow(v, label, indent) {
     '<span class="theon-progress"><i style="width:' + st.mastery + '%"></i></span>' +
     '<span class="theon-mastery">' + st.mastery + '%</span>' +
     '<button class="theon-study-btn" type="button" ' + (st.due ? '' : 'disabled') +
-      ' onclick="event.stopPropagation();flashStudyOpen=true;pickFlashDeck(' + key + ');document.getElementById(\'flashStudy\').scrollIntoView({behavior:\'smooth\'})">' +
+      ' onclick="event.stopPropagation();pickFlashDeck(' + key + ',true);document.getElementById(\'flashStudy\').scrollIntoView({behavior:\'smooth\'})">' +
       (st.due ? '▶ Học ' + st.due : '0') + '</button></div>';
 }
 function renderFlashDecks() {
@@ -5920,7 +5923,7 @@ function renderFlashDecks() {
         '<div class="theon-big"><span>' + all.due + '</span> thẻ cần ôn</div>' +
         '<div class="theon-muted">' + all.fresh + ' mới · ' + all.learning + ' đang học · Mục tiêu ghi nhớ 95%</div>' +
         '<button class="theon-learn-now" type="button" ' + (all.due ? '' : 'disabled') +
-          ' onclick="flashStudyOpen=true;pickFlashDeck(null);document.getElementById(\'flashStudy\').scrollIntoView({behavior:\'smooth\'})">Học ngay</button></section>' +
+          ' onclick="pickFlashDeck(null,true);document.getElementById(\'flashStudy\').scrollIntoView({behavior:\'smooth\'})">Học ngay</button></section>' +
       '<section class="theon-week"><div class="theon-kicker">7 NGÀY QUA</div>' +
         '<div class="theon-bars">' + week.map(function (v, i) {
           return '<div class="theon-bar"><i style="height:' + Math.max(4, v / maxWeek * 64) + 'px"></i>' + (i === 6 ? 'Nay' : '+' + (i - 6)) + '</div>';
@@ -6199,7 +6202,8 @@ function saveDeckOptions() {
   renderDeckOptions();
   showToast("Đã lưu tùy chọn bộ thẻ");
 }
-function pickFlashDeck(v) {
+function pickFlashDeck(v, openStudy) {
+  flashStudyOpen = !!openStudy;
   flashDeck = v;
   if (v !== null) flashSubject = v;
   flashCurrent = null; flashFlipped = false;
