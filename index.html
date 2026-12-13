@@ -5802,11 +5802,12 @@ let flashOptimized = localStorage.getItem("sb-flash-optimized") === "1";
 let flashSubject = "";
 let flashDeck = null;
 const FLASH_RETENTION = 0.95;
-function flashIntervalDays(rating, sVal) {
+function flashIntervalDays(rating, sVal, subject) {
   // compat FSRS-6: khoảng Review tính trực tiếp từ stability, không ép Good/Easy, không ép Khó/Rất khó 1 ngày
   const fd = fsrsFactorDecay(FLASH_W);
-  const days = Math.round(sVal / fd.factor * (Math.pow(FLASH_RETENTION, 1 / fd.decay) - 1));
-  return Math.max(1, Math.min(90, days || 1));
+  const cfg = (typeof FLASH_PRESETS !== "undefined" && FLASH_PRESETS[presetForDeck(subject)]) || { retention: FLASH_RETENTION, maxInterval: 90 };
+  const days = Math.round(sVal / fd.factor * (Math.pow(cfg.retention, 1 / fd.decay) - 1));
+  return Math.max(1, Math.min(cfg.maxInterval, days || 1));
 }
 function flashRecall(c) {
   if (c.s == null || c.last == null) return 0;
@@ -6007,9 +6008,9 @@ let deckOptionsDraft = null;
 let deckPresets = {};
 try { deckPresets = JSON.parse(localStorage.getItem("sb-deck-presets") || "{}"); } catch (e) {}
 const FLASH_PRESETS = {
-  "Mặc định": { learningSteps:[1,10], relearningSteps:[10] },
-  "Ôn nhẹ": { learningSteps:[10], relearningSteps:[10] },
-  "Ôn kỹ": { learningSteps:[1,5,15], relearningSteps:[5] }
+  "Mặc định": { learningSteps:[1,10], relearningSteps:[10], retention:0.90, maxInterval:36500 },
+  "Ôn nhẹ": { learningSteps:[10], relearningSteps:[10], retention:0.85, maxInterval:365 },
+  "Ôn kỹ": { learningSteps:[1,5,15], relearningSteps:[5], retention:0.95, maxInterval:36500 }
 };
 let deckOptionsDeck = null;
 function currentFlashDeckName(){ return deckOptionsDeck || flashDeck || "HÓA"; }
@@ -6269,7 +6270,7 @@ function renderFlash() {
       const state = (c.s != null && c.d != null) ? { s: c.s, d: c.d } : null;
       const elapsed = c.last != null ? todaySerialVN() - c.last : 0;
       const res = fsrsReview(FLASH_W, state, g.rating, elapsed);
-      const days = flashIntervalDays(g.rating, res.s);
+      const days = flashIntervalDays(g.rating, res.s, c.subject);
       const label = (g.rating === 2 && !state) ? hardStepMinutes(c.subject) + ' phút' : days + ' ngày';
       return '<button class="flash-grade" type="button" style="--gc:' + g.color + ';--gs:' + g.soft +
         '" onclick="gradeFlash(' + g.rating + ')">' + g.emoji + ' ' + g.label + '<small>' + label + '</small></button>';
@@ -6572,7 +6573,7 @@ async function gradeFlash(rating) {
     const state = (c.s != null && c.d != null) ? { s: c.s, d: c.d } : null;
     const elapsed = c.last != null ? today - c.last : 0;
     const res = fsrsReview(FLASH_W, state, rating, elapsed);
-    const days = flashIntervalDays(rating, res.s);
+    const days = flashIntervalDays(rating, res.s, c.subject);
     const stepMinutes = (!state && rating === 2) ? hardStepMinutes(c.subject) : (!state && rating === 1 ? (FLASH_PRESETS[presetForDeck(c.subject)]||FLASH_PRESETS['Mặc định']).learningSteps[0] : null);
     const dueSerial = stepMinutes != null ? today + (Date.now() % 86400000) / 86400000 + stepMinutes / 1440 : today + days;
     const entry = todayDMYVN() + ": " + grade.label + " → S " + (Math.round(res.s * 100) / 100);
@@ -8507,7 +8508,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=11").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=12").catch(function () {});
     });
   }
 })();
