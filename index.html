@@ -2305,6 +2305,12 @@
     .add-card-form .flash-editor{max-width:100%;box-sizing:border-box}
     .add-preview-mobile{background:#fff!important;border:1.5px solid var(--subj-main)!important;color:var(--subj-main)!important;box-shadow:none!important;border-radius:16px!important}
     .add-step-title>span{width:34px;height:34px}
+    .flash-page{overflow-x:hidden}
+    .add-card-form,.add-card-grid,.add-step,.add-preview-wrap{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+    .add-savebar{display:flex!important;flex-wrap:wrap;gap:10px}
+    .add-savebar button{flex:1 1 100%;width:100%;justify-content:center;text-align:center}
+    .add-preview-mobile{text-align:center}
+
   }
 
   #flashStudy.flash-modal .flash-grade{min-height:72px;border:2px solid var(--gc)!important;border-radius:18px;background:var(--gs)!important;color:var(--gc)!important;font-size:17px;font-weight:900;box-shadow:0 12px 28px rgba(0,0,0,.18);transition:transform .16s ease,box-shadow .16s ease}
@@ -8520,7 +8526,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=18").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=19").catch(function () {});
     });
   }
 })();
