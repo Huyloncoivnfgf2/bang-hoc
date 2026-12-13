@@ -2380,7 +2380,7 @@
     .add-preview-wrap{position:static!important}
     .add-card-form .ntoolbar{overflow-x:auto; flex-wrap:nowrap}
     .add-card-form .flash-editor{min-height:110px; font-size:16px}
-    .add-savebar{display:grid!important; grid-template-columns:1fr 1fr; gap:9px}
+    .add-savebar{display:grid!important; grid-template-columns:1fr!important; gap:10px}.add-savebar button{width:100%!important;min-height:52px;justify-content:center;text-align:center}.add-step-title h4{white-space:nowrap}
     .add-draft{grid-column:1/-1}.add-save{grid-column:1/-1; min-height:52px}
     .add-cancel,.add-save-next{min-height:50px}
     .flash-grade{display:grid!important; grid-template-columns:1fr 1fr; gap:9px}
@@ -8534,7 +8534,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=20").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=21").catch(function () {});
     });
   }
 })();
