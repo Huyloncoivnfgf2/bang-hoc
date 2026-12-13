@@ -2530,6 +2530,18 @@
 .u413sel.is-open .u413-it{opacity:1;transform:none;transition:opacity .3s calc(60ms + var(--i)*35ms),transform .5s cubic-bezier(.3,1.4,.5,1) calc(60ms + var(--i)*35ms)}
 .u413-it:hover,.u413-it.is-on{background:#f5f3ef}
 @media (prefers-reduced-motion:reduce){.u413-pn,.u413-it,.u413-tr svg{transition:none!important}}
+
+.dp-grid.is-l{animation:u431-l .42s cubic-bezier(.25,1,.4,1)}
+.dp-grid.is-r{animation:u431-r .42s cubic-bezier(.25,1,.4,1)}
+@keyframes u431-l{from{opacity:0;transform:translateX(44px)}}
+@keyframes u431-r{from{opacity:0;transform:translateX(-44px)}}
+.dp-grid button{border-radius:50%;transition:transform .45s cubic-bezier(.34,1.45,.64,1),background-color .15s,color .2s}
+.dp-grid button:hover{transform:scale(1.12)}
+.dp-grid button:active{transform:scale(.86)}
+.dp-grid button.sel{box-shadow:0 6px 14px -6px var(--accent)}
+.dp-head button{transition:transform .4s cubic-bezier(.34,1.7,.5,1)}
+.dp-head button:active{transform:scale(.86)}
+@media (prefers-reduced-motion:reduce){.dp-grid.is-l,.dp-grid.is-r{animation:none}.dp-grid button,.dp-head button{transition:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -8486,7 +8498,7 @@ function dpParse(v) {
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(v || "").trim());
   return m ? { d: +m[1], m: +m[2] - 1, y: +m[3] } : null;
 }
-function dpRender() {
+function dpRender(dir) {
   const grid = document.getElementById("dpGrid");
   document.getElementById("dpTitle").textContent = "Tháng " + (dpView.m + 1) + " · " + dpView.y;
   const first = new Date(dpView.y, dpView.m, 1);
@@ -8503,6 +8515,8 @@ function dpRender() {
     html += '<button type="button" data-d="' + d + '"' + (cls.length ? ' class="' + cls.join(" ") + '"' : "") + '>' + d + '</button>';
   }
   grid.innerHTML = html;
+  grid.classList.remove("is-l", "is-r");
+  if (dir) { void grid.offsetWidth; grid.classList.add(dir > 0 ? "is-l" : "is-r"); }
   grid.querySelectorAll("button[data-d]").forEach(function (b) {
     b.addEventListener("click", function () {
       const d = +b.getAttribute("data-d");
@@ -8520,8 +8534,8 @@ function openDatePicker(target) {
   dpOverlay.classList.add("open");
 }
 function closeDatePicker() { dpOverlay.classList.remove("open"); dpTarget = null; }
-document.getElementById("dpPrev").addEventListener("click", function () { dpView.m--; if (dpView.m < 0) { dpView.m = 11; dpView.y--; } dpRender(); });
-document.getElementById("dpNext").addEventListener("click", function () { dpView.m++; if (dpView.m > 11) { dpView.m = 0; dpView.y++; } dpRender(); });
+document.getElementById("dpPrev").addEventListener("click", function () { dpView.m--; if (dpView.m < 0) { dpView.m = 11; dpView.y--; } dpRender(-1); });
+document.getElementById("dpNext").addEventListener("click", function () { dpView.m++; if (dpView.m > 11) { dpView.m = 0; dpView.y++; } dpRender(1); });
 document.getElementById("dpToday").addEventListener("click", function () {
   const now = new Date();
   if (dpTarget) dpTarget.value = String(now.getDate()).padStart(2, "0") + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + now.getFullYear();
@@ -8786,7 +8800,7 @@ document.querySelectorAll("select").forEach(function (sel) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=52").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=53").catch(function () {});
     });
   }
 })();
