@@ -2157,6 +2157,9 @@
   .theon-deck-row[data-deck="VĂN"]{background:linear-gradient(90deg,#fdf2f8,#fff 55%)!important}
   .theon-deck-name{font-size:18px;font-weight:900}
   .theon-mastery{font-weight:900}
+  
+  .flash-manager{display:none}
+  .flash-manager.open{display:block;position:fixed;inset:24px;z-index:130;overflow:auto;background:rgba(255,255,255,.98);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:18px}
   .anki-browser{background:#fff!important;color:#172033!important;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden}
   .anki-browser *{color:#172033}
   .anki-sidebar,.anki-table-wrap,.anki-editor{background:#fff!important}
@@ -2319,6 +2322,9 @@
   .theon-deck-row[data-deck="VĂN"]{background:linear-gradient(90deg,#fdf2f8,#fff 55%)!important}
   .theon-deck-name{font-size:18px;font-weight:900}
   .theon-mastery{font-weight:900}
+  
+  .flash-manager{display:none}
+  .flash-manager.open{display:block;position:fixed;inset:24px;z-index:130;overflow:auto;background:rgba(255,255,255,.98);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:18px}
   .anki-browser{background:#fff!important;color:#172033!important;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden}
   .anki-browser *{color:#172033}
   .anki-sidebar,.anki-table-wrap,.anki-editor{background:#fff!important}
@@ -2764,7 +2770,7 @@
         <div id="flashStar" class="add-star" aria-hidden="true">★</div>
       </form>
       <div id="deckOptions"></div>
-      <div class="flash-manager"><div id="flashManagerApp"></div></div>
+      <div class="flash-manager"><button class="flash-modal-close" type="button" onclick="document.querySelector('.flash-manager').classList.remove('open')">×</button><div id="flashManagerApp"></div></div>
       
     </div>
 
@@ -6028,7 +6034,7 @@ function renderFlashDecks() {
       '<button class="theon-tool" type="button" onclick="createFlashDeck()">+ Tạo</button>' +
       '<label class="theon-tool">⇩ Nhập<input hidden type="file" accept=".csv,.txt" onchange="importFlashFile(this.files[0])"></label>' +
       '<button class="theon-tool" type="button" onclick="shareFlashDeck()">⇪ Chia sẻ</button>' +
-      '<button class="theon-tool" type="button" onclick="openDeckOptions()">⚙ Tùy chọn</button></div>' +
+      '<button class="theon-tool" type="button" onclick="openDeckOptions()">⚙ Tùy chọn</button><button class="theon-tool" type="button" onclick="document.querySelector(\'.flash-manager\').classList.add(\'open\')">🗂 Duyệt thẻ</button></div>' +
     (!flashDecksOpen ? '' : flashCards.length === 0
       ? '<div class="theon-empty"><b>Bắt đầu với bộ thẻ đầu tiên</b><p class="theon-muted">1. Tạo thẻ đầu tiên ở form bên dưới · 2. Hoặc nhập file .csv/.txt · 3. Chia sẻ bộ thẻ khi đã có nội dung.</p></div>'
       : '<div class="theon-tree">' +
@@ -8580,7 +8586,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=26").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=27").catch(function () {});
     });
   }
 })();
