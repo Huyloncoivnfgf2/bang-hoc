@@ -2316,6 +2316,19 @@
     border-radius:999px; background:#fffbeb; border:1px solid #fcd34d; color:#92400e; font-size:13px; font-weight:800}
   .override-badge button{border:0; background:transparent; color:#b45309; font:inherit; font-weight:900; cursor:pointer}
 
+  .optimize-fsrs{border-top:4px solid #7c5cff!important}
+  .optimize-progress{height:10px; border-radius:99px; background:#e8ecf3; overflow:hidden; margin:10px 0 6px}
+  .optimize-progress i{display:block; height:100%; background:linear-gradient(90deg,#4f46e5,#7c5cff); transition:width .3s ease}
+  .optimize-demo{display:flex; gap:8px; flex-wrap:wrap; margin:12px 0}
+  .optimize-btn{min-height:48px; padding:10px 22px; border:0; border-radius:999px;
+    background:linear-gradient(135deg,#4f46e5,#7c5cff); color:#fff; font:inherit; font-weight:900; cursor:pointer}
+  .optimize-btn:disabled{opacity:.45; cursor:not-allowed}
+  .optimize-dialog{margin-top:14px; padding:16px; border:1px solid #ddd3ff; border-radius:16px; background:#f5f3ff; color:#172033}
+  .optimize-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+  .optimize-history{display:grid; gap:8px; margin-top:12px}
+  .optimize-history>div{display:flex; justify-content:space-between; gap:10px; align-items:center;
+    padding:10px 12px; background:#fff; border:1px solid #e3e8f2; border-radius:12px}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -6023,6 +6036,57 @@ function selectSetting(key, label, desc, options) {
       return '<option' + (deckOptionsDraft[key] === o ? ' selected' : '') + '>' + o + '</option>';
     }).join("") + '</select><small>' + desc + '</small></div>';
 }
+
+// Bước 1 giả lập: số lượt giả, chưa tính FSRS thật, chưa gọi Supabase.
+let devReviewCount = 120;
+let optimizeBusy = false;
+function canOptimize(reviewCount, minReviews) {
+  minReviews = minReviews || 400;
+  if (reviewCount < minReviews) return { allowed: false, message: "Cần ít nhất " + minReviews + " lượt ôn, hiện có " + reviewCount };
+  if (reviewCount < 1000) return { allowed: true, message: "Kết quả chưa ổn định, nên có ít nhất 1000 lượt" };
+  return { allowed: true, message: "" };
+}
+function optimizeFsrsBlock() {
+  const state = canOptimize(devReviewCount);
+  const pct = Math.min(100, devReviewCount / 1000 * 100);
+  return '<section class="deck-option-block optimize-fsrs"><h4>Tối ưu FSRS</h4>' +
+    '<div class="deck-setting"><label>Số lượt ôn</label>' +
+    '<div class="optimize-progress"><i style="width:' + pct + '%"></i></div>' +
+    '<small>' + devReviewCount + ' / 1000 lượt</small>' +
+    (state.message ? '<small>' + state.message + '</small>' : '') +
+    '<div class="optimize-demo">' +
+      [120, 400, 1000].map(function (n) {
+        return '<button type="button" class="theon-tool" onclick="devReviewCount=' + n + ';renderDeckOptions()">Demo ' + n + '</button>';
+      }).join("") + '</div>' +
+    '<button type="button" class="optimize-btn" ' + (!state.allowed || optimizeBusy ? 'disabled' : '') +
+      ' onclick="runOptimizeFsrs()">' + (optimizeBusy ? 'Đang tối ưu…' : 'Tối ưu tham số') + '</button>' +
+    '<div id="optimizeResult"></div></div></section>';
+}
+function runOptimizeFsrs() {
+  optimizeBusy = true; renderDeckOptions();
+  setTimeout(function () {
+    optimizeBusy = false; renderDeckOptions();
+    document.getElementById("optimizeResult").innerHTML =
+      '<div class="optimize-dialog"><b>Kết quả tối ưu (giả lập)</b>' +
+      '<p>Sai số: 0.31 → 0.27</p><small>Thấp hơn là tốt hơn</small>' +
+      '<div class="optimize-actions">' +
+      '<button type="button" class="theon-tool" onclick="closeOptimizeResult(\'Đã áp dụng tham số mới\')">Áp dụng</button>' +
+      '<button type="button" class="theon-tool" onclick="closeOptimizeResult(\'Đã giữ bản cũ\')">Giữ bản cũ</button>' +
+      '<button type="button" class="theon-tool" onclick="showOptimizeHistory()">Xem lịch sử</button>' +
+      '</div><div id="optimizeHistory"></div></div>';
+  }, 1500);
+}
+function closeOptimizeResult(message) {
+  document.getElementById("optimizeResult").innerHTML = "";
+  showToast(message);
+}
+function showOptimizeHistory() {
+  document.getElementById("optimizeHistory").innerHTML =
+    '<div class="optimize-history">' +
+    '<div>Phiên bản 2 · sai số 0.27 <button type="button" class="theon-tool" onclick="showToast(\'Đã khôi phục phiên bản 2 (giả lập)\')">Khôi phục</button></div>' +
+    '<div>Phiên bản 1 · sai số 0.31 <button type="button" class="theon-tool" onclick="showToast(\'Đã khôi phục phiên bản 1 (giả lập)\')">Khôi phục</button></div>' +
+    '</div>';
+}
 function renderDeckOptions() {
   const box = document.getElementById("deckOptions");
   if (!box || !deckOptionsDraft) return;
@@ -6064,6 +6128,7 @@ function renderDeckOptions() {
         selectSetting("intradayPriority", "Ưu tiên học trong ngày", "Thẻ đang học dở trong ngày có được ưu tiên không.", ["Học trong ngày trước","Theo thứ tự đến hạn"]) +
         selectSetting("reviewOrder", "Thứ tự xem lại", "Cách xếp các thẻ ôn tập đã đến hạn.", ["Ngày đến hạn tăng dần","Thẻ yếu nhất trước","Ngẫu nhiên"]) +
       '</section>' +
+      optimizeFsrsBlock() +
     '</div>' +
     '<div class="deck-options-bottom">' +
       (dirty ? '<span class="deck-dirty">Có thay đổi chưa lưu</span>' : '<span class="theon-muted">Đã lưu</span>') +
