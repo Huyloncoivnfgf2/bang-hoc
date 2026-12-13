@@ -6271,7 +6271,7 @@ function renderFlash() {
       const elapsed = c.last != null ? todaySerialVN() - c.last : 0;
       const res = fsrsReview(FLASH_W, state, g.rating, elapsed);
       const days = flashIntervalDays(g.rating, res.s, c.subject);
-      const label = (!state && g.rating === 1) ? ((FLASH_PRESETS[presetForDeck(c.subject)]||FLASH_PRESETS['Mặc định']).learningSteps[0] + ' phút') : (!state && g.rating === 2) ? hardStepMinutes(c.subject) + ' phút' : days + ' ngày';
+      const label = (g.rating === 1 && c.reps < 2) ? ((FLASH_PRESETS[presetForDeck(c.subject)]||FLASH_PRESETS['Mặc định']).learningSteps[0] + ' phút') : (!state && g.rating === 2) ? hardStepMinutes(c.subject) + ' phút' : days + ' ngày';
       return '<button class="flash-grade" type="button" style="--gc:' + g.color + ';--gs:' + g.soft +
         '" onclick="gradeFlash(' + g.rating + ')">' + g.emoji + ' ' + g.label + '<small>' + label + '</small></button>';
     }).join("");
@@ -6574,7 +6574,7 @@ async function gradeFlash(rating) {
     const elapsed = c.last != null ? today - c.last : 0;
     const res = fsrsReview(FLASH_W, state, rating, elapsed);
     const days = flashIntervalDays(rating, res.s, c.subject);
-    const stepMinutes = (!state && rating === 2) ? hardStepMinutes(c.subject) : (!state && rating === 1 ? (FLASH_PRESETS[presetForDeck(c.subject)]||FLASH_PRESETS['Mặc định']).learningSteps[0] : null);
+    const stepMinutes = (!state && rating === 2) ? hardStepMinutes(c.subject) : (rating === 1 && c.reps < 2 ? (FLASH_PRESETS[presetForDeck(c.subject)]||FLASH_PRESETS['Mặc định']).learningSteps[0] : null);
     const dueSerial = stepMinutes != null ? today + (Date.now() % 86400000) / 86400000 + stepMinutes / 1440 : today + days;
     const entry = todayDMYVN() + ": " + grade.label + " → S " + (Math.round(res.s * 100) / 100);
     await writeNoteCells(tok, [{ range: FLASH_TAB + "!C" + c.row + ":H" + c.row, values: [[
@@ -8508,7 +8508,7 @@ document.querySelectorAll(".ntoolbar[data-for]").forEach(function (b) { if (!b.i
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=13").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=14").catch(function () {});
     });
   }
 })();
