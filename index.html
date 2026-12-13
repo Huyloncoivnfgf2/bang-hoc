@@ -2312,6 +2312,10 @@
     .theon-deck-row:hover,.theon-today:hover,.theon-week:hover{transform:none}
   }
 
+  .override-badge{display:inline-flex; gap:8px; align-items:center; margin-top:8px; padding:6px 10px;
+    border-radius:999px; background:#fffbeb; border:1px solid #fcd34d; color:#92400e; font-size:13px; font-weight:800}
+  .override-badge button{border:0; background:transparent; color:#b45309; font:inherit; font-weight:900; cursor:pointer}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -5949,6 +5953,47 @@ function deckOptSet(key, value) {
 function deckOptDirty() {
   return JSON.stringify(deckOptionsDraft) !== JSON.stringify(deckOptions);
 }
+
+let deckOverrides = [];
+try { deckOverrides = JSON.parse(localStorage.getItem("sb-deck-overrides") || "[]"); } catch (e) {}
+function todayVN() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+function scopeSegmented(key, field) {
+  const options = [
+    ["parent", "Nhóm trước", "Lấy giới hạn của bộ cha"],
+    ["thisDeck", "Bộ thẻ này", "Chỉ áp dụng cho bộ thẻ này"],
+    ["today", "Hôm nay thôi", "Ghi đè tạm, không sửa preset"]
+  ];
+  const current = deckOptionsDraft[key] === "Nhóm trước" ? "parent"
+    : deckOptionsDraft[key] === "Bộ này" ? "thisDeck"
+    : deckOptionsDraft[key] === "Chỉ hôm nay" ? "today" : deckOptionsDraft[key];
+  const override = deckOverrides.find(function (o) { return o.field === field && o.date === todayVN(); });
+  return '<div class="segmented">' + options.map(function (o) {
+      return '<button type="button" class="' + (current === o[0] ? 'active' : '') +
+        '" title="' + o[2] + '" onclick="setDeckScope(\'' + key + '\',\'' + field + '\',\'' + o[0] + '\')">' + o[1] + '</button>';
+    }).join("") + '</div>' +
+    '<small>' + (options.find(function (o) { return o[0] === current; }) || options[0])[2] + '</small>' +
+    (current === "today"
+      ? '<small>Chỉ áp dụng hôm nay, tự trở về giá trị preset lúc 00:00 ngày mai.</small>' +
+        (override ? '<div class="override-badge">Đang ghi đè hôm nay <button type="button" onclick="removeDeckOverride(\'' + field + '\')">Bỏ ghi đè</button></div>' : '')
+      : '');
+}
+function setDeckScope(key, field, scope) {
+  deckOptionsDraft[key] = scope;
+  if (scope === "today") {
+    const value = field === "newPerDay" ? deckOptionsDraft.newPerDay : deckOptionsDraft.reviewPerDay;
+    deckOverrides = deckOverrides.filter(function (o) { return !(o.field === field && o.date === todayVN()); });
+    deckOverrides.push({ deckId: flashDeck || "all", field: field, value: value, date: todayVN(), version: 1 });
+    try { localStorage.setItem("sb-deck-overrides", JSON.stringify(deckOverrides)); } catch (e) {}
+  }
+  renderDeckOptions();
+}
+function removeDeckOverride(field) {
+  deckOverrides = deckOverrides.filter(function (o) { return !(o.field === field && o.date === todayVN()); });
+  try { localStorage.setItem("sb-deck-overrides", JSON.stringify(deckOverrides)); } catch (e) {}
+  renderDeckOptions();
+}
 function segmented(key, options) {
   return '<div class="segmented">' + options.map(function (o) {
     return '<button type="button" class="' + (deckOptionsDraft[key] === o ? 'active' : '') +
@@ -5995,9 +6040,9 @@ function renderDeckOptions() {
       '<button class="theon-tool" type="button" onclick="closeDeckOptions()">Đóng</button></div>' +
     '<div class="deck-options-body">' +
       '<section class="deck-option-block"><h4>Giới hạn hàng ngày</h4>' +
-        '<div class="deck-setting"><label>Thẻ mới mỗi ngày</label>' + segmented("newScope", ["Nhóm trước","Bộ này","Chỉ hôm nay"]) + '</div>' +
+        '<div class="deck-setting"><label>Thẻ mới mỗi ngày</label>' + scopeSegmented("newScope","newPerDay") + '</div>' +
         numberSetting("newPerDay", "Số thẻ mới", "Giới hạn số thẻ chưa học được đưa vào mỗi ngày.", "≈ 15 phút/ngày") +
-        '<div class="deck-setting"><label>Ôn tập tối đa mỗi ngày</label>' + segmented("reviewScope", ["Nhóm trước","Bộ này","Chỉ hôm nay"]) + '</div>' +
+        '<div class="deck-setting"><label>Ôn tập tối đa mỗi ngày</label>' + scopeSegmented("reviewScope","reviewsPerDay") + '</div>' +
         numberSetting("reviewPerDay", "Số thẻ ôn tối đa", "Giới hạn tổng số thẻ ôn trong một ngày.", "") +
         '<div class="deck-setting"><label class="deck-switch"><input type="checkbox" ' + (deckOptionsDraft.newIgnoreReview ? 'checked' : '') +
           ' onchange="deckOptSet(\'newIgnoreReview\',this.checked)"> Thẻ mới bỏ qua giới hạn ôn tập</label>' +
