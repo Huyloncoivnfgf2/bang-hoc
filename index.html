@@ -2655,6 +2655,28 @@
 .u413-it{font-weight:700;margin:2px 0;transition:transform .35s cubic-bezier(.34,1.45,.64,1),filter .2s}
 .u413-it:hover{transform:translateX(5px) scale(1.02);filter:brightness(.97)}
 .u413-it:active{transform:scale(.96)}
+
+.u413-pn{padding:8px;border-radius:20px;background:linear-gradient(180deg,#fff,#faf9ff)}
+.u413-it{min-height:50px;border-radius:14px;padding:10px 14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+.u413-it.is-on{box-shadow:inset 0 0 0 2px currentColor,0 8px 18px -12px currentColor}
+.u413-it.is-on::after{content:"✓";margin-left:auto;font-weight:900}
+.u413sel[data-sel="fGrade"] .u413-it:nth-child(1)::before{content:"🌱 "}
+.u413sel[data-sel="fGrade"] .u413-it:nth-child(2)::before{content:"⏳ "}
+.u413sel[data-sel="fGrade"] .u413-it:nth-child(3)::before{content:"😵 "}
+.u413sel[data-sel="fGrade"] .u413-it:nth-child(4)::before{content:"🥵 "}
+.u413sel[data-sel="fGrade"] .u413-it:nth-child(5)::before{content:"😌 "}
+.u413sel[data-sel="fGrade"] .u413-it:nth-child(6)::before{content:"🚀 "}
+.u413sel[data-sel="fSubject"] .u413-it:nth-child(1)::before,.u413sel[data-sel="eSubject"] .u413-it:nth-child(1)::before{content:"∑ "}
+.u413sel[data-sel="fSubject"] .u413-it:nth-child(2)::before,.u413sel[data-sel="eSubject"] .u413-it:nth-child(2)::before{content:"⚡ "}
+.u413sel[data-sel="fSubject"] .u413-it:nth-child(3)::before,.u413sel[data-sel="eSubject"] .u413-it:nth-child(3)::before{content:"🧪 "}
+.u413sel[data-sel="fSubject"] .u413-it:nth-child(4)::before,.u413sel[data-sel="eSubject"] .u413-it:nth-child(4)::before{content:"🏺 "}
+.u413sel[data-sel="fSubject"] .u413-it:nth-child(5)::before,.u413sel[data-sel="eSubject"] .u413-it:nth-child(5)::before{content:"✎ "}
+.u413sel[data-sel="eGrade"] .u413-it:nth-child(1){background:#eef2ff;color:#3730a3}
+.u413sel[data-sel="eGrade"] .u413-it:nth-child(2){background:#fff7ed;color:#c2410c}
+.u413sel[data-sel="eGrade"] .u413-it:nth-child(3){background:#fef2f2;color:#b91c1c}
+.u413sel[data-sel="eGrade"] .u413-it:nth-child(4){background:#fffbeb;color:#b45309}
+.u413sel[data-sel="eGrade"] .u413-it:nth-child(5){background:#f0fdf4;color:#15803d}
+.u413sel[data-sel="eGrade"] .u413-it:nth-child(6){background:#ecfdf5;color:#047857}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -4230,6 +4252,8 @@ async function submitEdit(row) {
   if (!topic && board === "ex") { const cur = lessons.filter(function (x) { return x.row === row; })[0]; topic = cur ? cur.topic : "Câu sai"; }
   if (!topic) { fail("Chưa nhập Chủ đề."); return; }
   const subject = document.getElementById("eSubject").value;
+  const gradeVal = document.getElementById("eGrade") ? document.getElementById("eGrade").value : "";
+  const curLesson = lessons.filter(function (x) { return x.row === row; })[0];
   const rawDate = document.getElementById("eDate").value.trim();
   if (rawDate && !validDMY(rawDate)) { fail("Ngày học nhập theo dạng ngày/tháng/năm, ví dụ 25/11/2026."); return; }
   const dateStr = normDMY(rawDate);
@@ -4250,7 +4274,11 @@ async function submitEdit(row) {
       { range: SR_TAB + "!K" + row, values: [[mistakes]] },
       { range: SR_TAB + "!L" + row, values: [[answer]] }
     ];
-    if (dateStr) data.push({ range: SR_TAB + "!D" + row, values: [[dateStr]] });
+    if (gradeVal) data.push({ range: SR_TAB + "!C" + row, values: [[gradeVal]] });
+    if (gradeVal === "Mới học" && curLesson && curLesson.lastGrade === "Chưa học xong") {
+      const nowD = new Date();
+      data.push({ range: SR_TAB + "!D" + row, values: [[String(nowD.getDate()).padStart(2, "0") + "/" + String(nowD.getMonth() + 1).padStart(2, "0") + "/" + nowD.getFullYear()]] });
+    } else if (dateStr) data.push({ range: SR_TAB + "!D" + row, values: [[dateStr]] });
     const r2 = await fetch("https://sheets.googleapis.com/v4/spreadsheets/" + SR_SHEET_ID + "/values:batchUpdate", {
       method: "POST", headers: hdr,
       body: JSON.stringify({ valueInputOption: "USER_ENTERED", data: data })
@@ -4358,6 +4386,7 @@ function openDetail(row) {
     '<div id="editBox" style="display:none;margin-top:14px"><form class="addform" id="editForm">' +
       '<label>' + (board === "ex" ? "Chủ đề (không bắt buộc)" : "Chủ đề *") + '<input id="eTopic" type="text"' + (board === "ex" ? "" : " required") + '></label>' +
       '<label>Môn<select id="eSubject">' + (SUBJECTS.indexOf(L.subject) >= 0 ? SUBJECTS : SUBJECTS.concat([L.subject])).map(function (x) { return '<option value="' + esc(x) + '"' + (x === L.subject ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join("") + '</select></label>' +
+      '<label>Mức độ nhớ<select id="eGrade">' + ["Mới học","Chưa học xong","Rất khó","Khó","Bình thường","Dễ"].map(function (x) { return '<option' + (x === L.lastGrade ? ' selected' : '') + '>' + x + '</option>'; }).join("") + '</select></label>' +
       '<label>Ngày học<span style="display:flex;gap:8px"><input id="eDate" type="text" inputmode="numeric" placeholder="25/11/2026" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="eDateCal" type="button" aria-label="Chọn ngày">📅</button></span></label>' +
       '<div class="flabel"><span style="display:flex;align-items:center;gap:6px">' + (board === "ex" ? "Đề bài" : "Nơi viết / Câu hỏi gợi nhớ") + '<button class="btn small" id="eMathBtn" type="button" title="Chèn công thức $...$" style="margin-left:auto;padding:3px 10px;font-size:12.5px">∑ Math</button></span><div id="eNotebook" class="notetext rich" contenteditable="true"></div></div>' +
       '<div class="flabel">Ghi chú lỗi sai<div class="ntoolbar" data-for="eMistakes">' + noteToolbarHTML() + '</div><div id="eMistakes" class="notetext rich" contenteditable="true"></div></div>' +
@@ -8337,7 +8366,7 @@ async function createUserSheet(tok) {
   ["Bảng ôn tập", "Bảng bài tập"].forEach(function (tab) {
     const sid = sheetIds[tab];
     requests.push({ setDataValidation: { range: { sheetId: sid, startRowIndex: 1, endRowIndex: 200, startColumnIndex: 1, endColumnIndex: 2 }, rule: { condition: { type: "ONE_OF_LIST", values: SUBJECTS.map(function (x) { return { userEnteredValue: x }; }) }, strict: true, showCustomUi: true } } });
-    requests.push({ setDataValidation: { range: { sheetId: sid, startRowIndex: 1, endRowIndex: 200, startColumnIndex: 2, endColumnIndex: 3 }, rule: { condition: { type: "ONE_OF_LIST", values: ["Mới học", "Rất khó", "Khó", "Bình thường", "Dễ"].map(function (x) { return { userEnteredValue: x }; }) }, strict: true, showCustomUi: true } } });
+    requests.push({ setDataValidation: { range: { sheetId: sid, startRowIndex: 1, endRowIndex: 200, startColumnIndex: 2, endColumnIndex: 3 }, rule: { condition: { type: "ONE_OF_LIST", values: ["Mới học", "Chưa học xong", "Rất khó", "Khó", "Bình thường", "Dễ"].map(function (x) { return { userEnteredValue: x }; }) }, strict: true, showCustomUi: true } } });
     requests.push({ setDataValidation: { range: { sheetId: sid, startRowIndex: 1, endRowIndex: 200, startColumnIndex: 8, endColumnIndex: 9 }, rule: { condition: { type: "BOOLEAN" } } } });
     requests.push({ repeatCell: { range: { sheetId: sid, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 21 }, cell: { userEnteredFormat: { textFormat: { bold: true } } }, fields: "userEnteredFormat.textFormat.bold" } });
     [[3, "DATE", "dd/mm/yyyy"], [4, "DATE", "dd/mm/yyyy"], [6, "DATE", "dd/mm/yyyy"], [12, "NUMBER", "0.00"], [13, "NUMBER", "0.00"], [14, "PERCENT", "0%"], [16, "NUMBER", "0"]].forEach(function (f) {
@@ -9004,7 +9033,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=72").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=73").catch(function () {});
     });
   }
 })();
