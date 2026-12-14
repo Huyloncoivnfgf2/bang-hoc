@@ -2705,6 +2705,10 @@
 #fileOverlay .pdfnav{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;background:rgba(15,23,42,.88);backdrop-filter:blur(14px);padding:8px 10px;border-radius:999px;color:#fff;box-shadow:0 18px 40px -18px rgba(0,0,0,.8);max-width:96vw;flex-wrap:nowrap;overflow-x:auto}
 #fileOverlay .pdfnav .btn{min-height:44px;white-space:nowrap}
 @media (max-width:640px){#fileOverlay .modal{padding:10px 6px calc(66px + env(safe-area-inset-bottom))}#fileOverlay #fileSub{display:none}.pdfcanvas{border-radius:4px}}
+
+#taskAddStar{min-width:52px;min-height:52px;font-size:26px}
+#taskAddLink{min-height:52px}
+@media (max-width:640px){#taskAddInput{flex-basis:100%}#taskAddLink{flex:1}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -2926,7 +2930,7 @@
       <div class="chips" id="taskListChips" style="margin-bottom:10px"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <input class="taskin" id="taskAddInput" style="flex:1;min-width:200px" placeholder="Thêm việc cần làm… rồi Enter" autocomplete="off">
-        <button class="btn primary small" id="taskAddBtn" type="button">+ Thêm việc</button>
+        <button class="btn small" id="taskAddStar" type="button" title="Gắn sao ngay">☆</button><input class="taskin" id="taskAddLink" style="flex:.7;min-width:170px" placeholder="🔗 Chèn link (không bắt buộc)" autocomplete="off"><button class="btn primary small" id="taskAddBtn" type="button">+ Thêm việc</button>
         <select id="taskSortSel" aria-label="Sắp xếp việc" class="taskin" style="width:auto">
           <option value="order">Thứ tự của tôi</option>
           <option value="date">Ngày</option>
@@ -7241,13 +7245,13 @@ async function firstEmptyTaskRow(token) {
   throw new Error("Tab Việc cần làm đã đầy 500 dòng.");
 }
 function maxTaskOrder() { let m = 0; tasks.forEach(function (t) { if ((t.order || 0) > m) m = t.order; }); return m; }
-async function addTask(title, listName, parentId) {
+async function addTask(title, listName, parentId, opts) {
   title = (title || "").trim(); if (!title) return;
   const tok = await tasksToken();
   if (!tok) { showNotice("Cần đăng nhập Google trước khi thêm việc."); return; }
   try {
     const row = await firstEmptyTaskRow(tok);
-    const t = { row: row, id: newTaskId(), list: listName || DEFAULT_TASK_LIST, title: title, desc: "", date: "", star: false, done: false, parent: parentId || "", order: maxTaskOrder() + 1, created: todayDMYVN() };
+    const t = { row: row, id: newTaskId(), list: listName || DEFAULT_TASK_LIST, title: title, desc: (opts && opts.desc) || "", date: "", star: !!(opts && opts.star), done: false, parent: parentId || "", order: maxTaskOrder() + 1, created: todayDMYVN() };
     await writeNoteCells(tok, [{ range: TASKS_TAB + "!A" + row + ":J" + row, values: taskRowValues(t) }]);
     tasks.push(t);
     saveTasksCache(); renderTasks();
@@ -7261,13 +7265,18 @@ function harvestTaskDetails(t) {
   const da = document.getElementById("tdDate-" + t.id);
   const nt = ti.value.trim(); if (nt) t.title = nt;
   t.desc = de ? de.value : t.desc;
+  const li = document.getElementById("tdList-" + t.id);
+  const newList = li ? li.value : t.list;
+  const moved = newList !== t.list;
+  if (moved) t.list = newList;
   const nd = da ? normDMY(da.value) : "";
   t.date = validDMY(nd) ? nd : "";
   return [
     { range: TASKS_TAB + "!C" + t.row, values: [[t.title]] },
     { range: TASKS_TAB + "!D" + t.row, values: [[t.desc]] },
-    { range: TASKS_TAB + "!E" + t.row, values: [[t.date]] }
-  ];
+    { range: TASKS_TAB + "!E" + t.row, values: [[t.date]] },
+    { range: TASKS_TAB + "!B" + t.row, values: [[t.list]] }
+  ].concat(moved ? subtasksOf(t.id).map(function (x) { x.list = t.list; return { range: TASKS_TAB + "!B" + x.row, values: [[t.list]] }; }) : []);
 }
 async function toggleTaskDone(id) {
   const t = taskById(id); if (!t) return;
@@ -7402,6 +7411,7 @@ function taskDetailHTML(t, isSub) {
     '<div class="taskdaterow">📅 <input class="taskin taskdatein" id="tdDate-' + t.id + '" value="' + esc(t.date || "") + '" placeholder="dd/mm/yyyy">' +
       '<button class="btn small" type="button" data-act="datepick">Chọn ngày</button>' +
       (t.date ? '<button class="btn small" type="button" data-act="dateclear">Xoá ngày</button>' : "") + '</div>' +
+    '<label style="display:flex;gap:8px;align-items:center;font-weight:700">📁 Chuyển sang danh sách <select class="taskin" id="tdList-' + t.id + '" style="flex:1">' + allTaskLists().map(function (ln) { return '<option' + (ln === t.list ? ' selected' : '') + '>' + esc(ln) + '</option>'; }).join("") + '</select></label>' +
     '<div class="taskbtns">' +
       '<button class="btn primary small" type="button" data-act="save">Lưu chi tiết</button>' +
       (isSub ? "" : '<button class="btn small" type="button" data-act="sub">+ Việc phụ</button>') +
@@ -7507,8 +7517,12 @@ function renderTasks() {
 function submitAddTask() {
   const inp = document.getElementById("taskAddInput"); if (!inp) return;
   const v = inp.value.trim(); if (!v) { inp.focus(); return; }
-  inp.value = "";
-  addTask(v, addTargetList(), "");
+  const linkIn = document.getElementById("taskAddLink");
+  const starBtn = document.getElementById("taskAddStar");
+  const opts = { desc: linkIn ? linkIn.value.trim() : "", star: !!(starBtn && starBtn.classList.contains("on")) };
+  inp.value = ""; if (linkIn) linkIn.value = "";
+  if (starBtn) { starBtn.classList.remove("on"); starBtn.textContent = "☆"; }
+  addTask(v, addTargetList(), "", opts);
 }
 function submitSubtask(parentId) {
   const inp = document.getElementById("subIn-" + parentId); if (!inp) return;
@@ -7537,6 +7551,8 @@ function wireTasksUI() {
   const addBtn = document.getElementById("taskAddBtn");
   const addIn = document.getElementById("taskAddInput");
   if (addBtn) addBtn.addEventListener("click", submitAddTask);
+  const starBtn = document.getElementById("taskAddStar");
+  if (starBtn) starBtn.addEventListener("click", function () { starBtn.classList.toggle("on"); starBtn.textContent = starBtn.classList.contains("on") ? "★" : "☆"; starBtn.style.color = starBtn.classList.contains("on") ? "#f59e0b" : ""; });
   if (addIn) addIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submitAddTask(); } });
   const sel = document.getElementById("taskSortSel");
   if (sel) { sel.value = taskSort; sel.addEventListener("change", function () { taskSort = sel.value; try { localStorage.setItem("sb-task-sort", taskSort); } catch (e) {} renderTasks(); }); }
@@ -9098,7 +9114,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=82").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=83").catch(function () {});
     });
   }
 })();
