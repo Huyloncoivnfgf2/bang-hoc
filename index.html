@@ -5095,7 +5095,7 @@ const imgBlobCache = {};
 async function fetchImgObjectUrl(id) {
   if (imgBlobCache[id]) return imgBlobCache[id];
   let tok = await tokenOrSilent();
-  if (!tok) throw new Error("no-token");
+  if (!tok) { imgBlobCache[id] = thumbUrl(id, 1600); return imgBlobCache[id]; }
   let r = await fetch(DRIVE_API + "/" + id + "?alt=media", { headers: { Authorization: "Bearer " + tok } });
   if (r.status === 401 || r.status === 403) clearToken();
   if (!r.ok) throw new Error("img-" + r.status);
@@ -5486,7 +5486,7 @@ const fileBlobCache = {};
 async function fetchFileBlob(id) {
   if (fileBlobCache[id]) return fileBlobCache[id];
   let tok = await tokenOrSilent();
-  if (!tok) throw new Error("no-token");
+  if (!tok) { imgBlobCache[id] = thumbUrl(id, 1600); return imgBlobCache[id]; }
   let r = await fetch(DRIVE_API + "/" + id + "?alt=media", { headers: { Authorization: "Bearer " + tok } });
   if (r.status === 401 || r.status === 403) clearToken();
   if (!r.ok) throw new Error("file-" + r.status);
@@ -8310,6 +8310,14 @@ document.getElementById("shareChip").addEventListener("click", function () {
 document.getElementById("shareCreate").addEventListener("click", async function () {
   shareCode = Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
   try {
+    const tok = await tokenOrSilent();
+    if (tok) {
+      const ids = new Set();
+      [shareBoardData("study"), shareBoardData("ex")].forEach(function (arr) { (arr || []).forEach(function (L) { ["images", "workImages", "files"].forEach(function (k) { (L[k] || []).forEach(function (x) { ids.add(x.id || x); }); }); }); });
+      await Promise.all(Array.from(ids).map(function (id) {
+        return fetch("https://www.googleapis.com/drive/v3/files/" + id + "/permissions", { method: "POST", headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ role: "reader", type: "anyone" }) }).catch(function () {});
+      }));
+    }
     await shareSave();
     try { localStorage.setItem("sb-share-code", shareCode); } catch (e) {}
     document.getElementById("shareCodeOut").textContent = shareCode;
@@ -9235,7 +9243,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=104").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=105").catch(function () {});
     });
   }
 })();
