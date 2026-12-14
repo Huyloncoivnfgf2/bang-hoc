@@ -4017,17 +4017,7 @@ function renderToday() {
   /* Gấp nhất hôm nay */
   const todayList = lessons.filter(isTodayLesson);
   const urgentBox = document.getElementById("urgentBox");
-  if (todayList.length) {
-    const sorted = todayList.slice().sort(function (a, b) {
-      return ((recallNum(a) == null ? 999 : recallNum(a)) - (recallNum(b) == null ? 999 : recallNum(b))) || (overdueDays(b) - overdueDays(a));
-    });
-    const u = sorted[0];
-    const s = subjStyle(u.subject);
-    urgentBox.innerHTML = '<div class="card urgent" style="margin-bottom:6px;cursor:pointer" onclick="openDetail(' + u.row + ')">' +
-      '<span class="utag">⚠ GẤP NHẤT HÔM NAY</span>' +
-      '<div style="font-weight:700;font-size:17px;line-height:1.35">' + esc(u.topic) + '</div>' +
-      '<div class="row-sub"><span class="subj" style="background:' + s.bg + ';color:' + s.fg + '">' + esc(u.subject) + '</span>' +
-      badgeHTML(u) + '<span class="duetxt">' + dueText(u) + ' · Nhớ ' + esc(u.recall || "-") + '</span></div></div>';
+  if (false) {
   } else {
     if (!lessons.length) {
       if (currentEmail) {
@@ -9305,7 +9295,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=112").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=113").catch(function () {});
     });
   }
 })();
