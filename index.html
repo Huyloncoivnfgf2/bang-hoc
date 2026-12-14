@@ -3291,6 +3291,7 @@ window.signInGoogle = async function () {
       throw e;
     }
     const tok = res.credential && res.credential.accessToken;
+    if (res.user && res.user.email) document.getElementById("btnAuth").textContent = "✓ " + res.user.email;
     if (tok) { saveToken(tok); refreshWithToken(tok); }
   } catch (e) {
     if (notice) { notice.textContent = "Đăng nhập không thành công: " + (e.message || e); notice.classList.add("show"); }
@@ -9147,7 +9148,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=94").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=95").catch(function () {});
     });
   }
 })();
