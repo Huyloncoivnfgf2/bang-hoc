@@ -8291,7 +8291,11 @@ let shareGuest = false;
 const SHARE_API = "https://firestore.googleapis.com/v1/projects/giupaedonv1/databases/(default)/documents/banghocShares/";
 function shareBoardData(which) {
   if (board === which) return lessons;
-  try { return JSON.parse(localStorage.getItem(userKey(which === "ex" ? "sb-cache-ex-v1" : "sb-cache-v1")) || localStorage.getItem(which === "ex" ? "sb-cache-ex-v1" : "sb-cache-v1") || "[]"); } catch (e) { return []; }
+  try {
+    const raw = JSON.parse(localStorage.getItem(userKey(which === "ex" ? "sb-cache-ex-v1" : "sb-cache-v1")) || localStorage.getItem(which === "ex" ? "sb-cache-ex-v1" : "sb-cache-v1") || "[]");
+    if (Array.isArray(raw)) return raw;
+    return raw.lessons || raw.items || raw.data || [];
+  } catch (e) { return []; }
 }
 function sharePayload() {
   return JSON.stringify({ study: shareBoardData("study"), ex: shareBoardData("ex"), lessons: lessons, notes: notes, tasks: tasks, flashCards: (typeof flashCards !== "undefined" ? flashCards : []), board: board });
@@ -9266,7 +9270,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=108").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=109").catch(function () {});
     });
   }
 })();
