@@ -8258,6 +8258,7 @@ document.getElementById("statusSel").addEventListener("change", renderAll);
 document.getElementById("recallSel").addEventListener("change", renderAll);
 
 /* ===== Firebase Auth (mỗi người một Sheet riêng) ===== */
+let sheetResolvedFor = "";
 let fbReady = false;
 try {
   if (typeof firebase !== "undefined") {
@@ -8372,7 +8373,6 @@ document.getElementById("btnAuth").addEventListener("click", async function () {
 });
 
 /* ===== Sheet riêng của từng người: tìm trong Drive của họ, chưa có thì tạo mới đúng cấu trúc ===== */
-let sheetResolvedFor = "";
 let sheetJustCreated = false;
 let sheetResolvePromise = null;
 function ensureSheetId(tok) {
@@ -9147,7 +9147,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=89").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=90").catch(function () {});
     });
   }
 })();
