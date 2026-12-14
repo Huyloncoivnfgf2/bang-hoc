@@ -2712,6 +2712,11 @@
 
 .tabpane.active{animation:none!important}
 .tabbtn{transition:transform .18s ease,background .18s ease,color .18s ease}
+
+@keyframes paneSlide{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.tabpane.active{animation:paneSlide .32s cubic-bezier(.22,1,.36,1)!important}
+.tabbtn.active{transform:translateY(-1px) scale(1.03)}
+@media (prefers-reduced-motion:reduce){.tabpane.active{animation:none!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -9119,7 +9124,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=84").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=85").catch(function () {});
     });
   }
 })();
