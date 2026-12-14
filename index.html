@@ -4939,7 +4939,42 @@ document.addEventListener("selectionchange", scheduleSelBar);
 document.addEventListener("scroll", scheduleSelBar, true);
 window.addEventListener("resize", hideSelBar);
 document.addEventListener("keydown", function (e) { if (e.key === "Escape") hideSelBar(); });
+
+function latexDocumentHtml(raw) {
+  const tmp = document.createElement("div");
+  tmp.innerHTML = String(raw || "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li)>/gi, "\n").replace(/<(p|div|li)[^>]*>/gi, "");
+  let t = tmp.textContent;
+  if (!/\\documentclass|\\begin\{document\}/.test(t)) return null;
+  const title = (t.match(/\\title\{([\s\S]*?)\}\s*(?:\\date|\\begin\{document\})/) || [])[1] || "";
+  const body = (t.match(/\\begin\{document\}([\s\S]*?)(?:\\end\{document\}|$)/) || [])[1] || t;
+  t = body.replace(/\\maketitle/g, title ? "\\section*{" + title.replace(/\\textbf\{([^}]*)\}/g, "$1") + "}" : "");
+  t = t.replace(/\\begin\{tabular\}\{[^}]*\}([\s\S]*?)\\end\{tabular\}/g, function (_, inner) {
+    const rows = inner.replace(/\\(toprule|midrule|bottomrule|hline)/g, "").split(/\\\\/).map(function (r) { return r.trim(); }).filter(Boolean);
+    return "\n<table><tbody>" + rows.map(function (r) {
+      return "<tr>" + r.split("&").map(function (c) {
+        c = c.trim().replace(/\\textbf\{([^}]*)\}/g, "<b>$1</b>");
+        if (!c.includes("$") && /\\(sin|cos|tan|cot|frac|pi)/.test(c)) c = "$" + c + "$";
+        return "<td>" + c + "</td>";
+      }).join("") + "</tr>";
+    }).join("") + "</tbody></table>\n";
+  });
+  t = t.replace(/\\begin\{(align\*?|equation\*?|gather\*?)\}([\s\S]*?)\\end\{\1\}/g, function (_, env, inner) {
+    return "\n$$\\begin{aligned}" + inner.replace(/&=/g, "&=").trim() + "\\end{aligned}$$\n";
+  });
+  t = t.replace(/\\section\*?\{([^}]*)\}/g, "\n<h3>$1</h3>\n");
+  t = t.replace(/\\subsection\*?\{([^}]*)\}/g, "\n<h4>$1</h4>\n");
+  t = t.replace(/\\begin\{itemize\}/g, "\n<ul>").replace(/\\end\{itemize\}/g, "</ul>\n");
+  t = t.replace(/\\begin\{enumerate\}/g, "\n<ol>").replace(/\\end\{enumerate\}/g, "</ol>\n");
+  t = t.replace(/\\item\s*/g, "<li>");
+  t = t.replace(/\\begin\{center\}|\\end\{center\}/g, "");
+  t = t.replace(/\\textbf\{([^}]*)\}/g, "<b>$1</b>").replace(/\\textit\{([^}]*)\}/g, "<i>$1</i>");
+  t = t.replace(/\\(documentclass|usepackage|date|author)(\[[^\]]*\])?\{[^}]*\}/g, "");
+  t = t.replace(/\n{3,}/g, "\n\n").replace(/\n/g, "<br>");
+  return sanitizeNoteHtml(t);
+}
 function noteDisplayHtml(raw) {
+  const latex = latexDocumentHtml(raw);
+  if (latex) return latex.replace(/<table/g, '<div class="tablewrap"><table').replace(/<\/table>/g, '</table></div>');
   let h = sanitizeNoteHtml(raw);
   h = h.replace(/<table/g, '<div class="tablewrap"><table').replace(/<\/table>/g, '</table></div>');
   return h;
@@ -9270,7 +9305,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=110").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=111").catch(function () {});
     });
   }
 })();
