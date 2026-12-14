@@ -8360,8 +8360,8 @@ document.getElementById("shareJoin").addEventListener("click", async function ()
     }
     const data = JSON.parse(payload);
     try {
-      localStorage.setItem("sb-cache-v1", JSON.stringify(data.study || []));
-      localStorage.setItem("sb-cache-ex-v1", JSON.stringify(data.ex || []));
+      localStorage.setItem("sb-cache-v1", JSON.stringify({ at: Date.now(), lessons: data.study || [] }));
+      localStorage.setItem("sb-cache-ex-v1", JSON.stringify({ at: Date.now(), lessons: data.ex || [] }));
     } catch (e) {}
     lessons = data.study || data.lessons || []; notes = data.notes || []; tasks = data.tasks || [];
     if (typeof flashCards !== "undefined") { flashCards = data.flashCards || []; flashLoaded = true; }
@@ -9270,7 +9270,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=109").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=110").catch(function () {});
     });
   }
 })();
