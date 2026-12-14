@@ -3270,6 +3270,7 @@
 var sheetResolvedFor = "";
 var sheetResolvePromise = null;
 var sheetJustCreated = false;
+window.addEventListener("error", function (e) { var n = document.getElementById("notice"); if (n && e.message) { n.textContent = "Lỗi trang: " + e.message; n.classList.add("show"); } });
 "use strict";
 window.signInGoogle = async function () {
   document.getElementById("btnAuth").textContent = "Đang đăng nhập…";
@@ -3291,7 +3292,7 @@ window.signInGoogle = async function () {
       throw e;
     }
     const tok = res.credential && res.credential.accessToken;
-    if (res.user && res.user.email) document.getElementById("btnAuth").textContent = "✓ " + res.user.email;
+    if (res.user && res.user.email) { document.getElementById("btnAuth").textContent = "✓ " + res.user.email; try { localStorage.setItem("sb-last-email", res.user.email.toLowerCase()); } catch (e) {} }
     if (tok) { saveToken(tok); refreshWithToken(tok); }
   } catch (e) {
     if (notice) { notice.textContent = "Đăng nhập không thành công: " + (e.message || e); notice.classList.add("show"); }
@@ -9148,7 +9149,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=95").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=96").catch(function () {});
     });
   }
 })();
