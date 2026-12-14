@@ -2722,6 +2722,13 @@
 .tasklink:hover{transform:translateY(-1px) scale(1.04)}
 .tasklink:active{transform:scale(.96)}
 @media (max-width:640px){.tasklink{min-height:44px;padding:8px 16px}}
+
+.tasksubj{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-weight:850;font-size:12.5px;color:#fff;box-shadow:0 8px 18px -10px rgba(0,0,0,.55)}
+.tasksubj-TOÁN{background:linear-gradient(135deg,#2563eb,#06b6d4)}
+.tasksubj-LÝ{background:linear-gradient(135deg,#7c3aed,#d946ef)}
+.tasksubj-HÓA{background:linear-gradient(135deg,#059669,#84cc16)}
+.tasksubj-SỬ{background:linear-gradient(135deg,#d97706,#facc15);color:#422006}
+.tasksubj-VĂN{background:linear-gradient(135deg,#db2777,#fb7185)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -7448,7 +7455,7 @@ function taskRowHTML(t, isSub, num) {
     '<div class="taskmain">' +
       '<div class="tasktitle" data-act="expand">' + esc(t.title) + '</div>' +
       '<div class="taskmeta">' +
-        (t.subject ? '<span class="tasklistchip" style="background:' + subjStyle(t.subject).bg + ';color:' + subjStyle(t.subject).fg + '">' + esc(t.subject) + '</span>' : "") + (taskView === "__ALL__" || taskView === "__STAR__" ? '<span class="tasklistchip">' + esc(t.list) + '</span>' : "") +
+        (t.subject ? '<span class="tasksubj tasksubj-' + esc(t.subject) + '">' + ({TOÁN:'∑',LÝ:'⚡',HÓA:'🧪',SỬ:'🏺',VĂN:'✎'}[t.subject] || '✦') + ' ' + esc(t.subject) + '</span>' : "") + (taskView === "__ALL__" || taskView === "__STAR__" ? '<span class="tasklistchip">' + esc(t.list) + '</span>' : "") +
         (di ? '<span class="taskdate ' + di.cls + '">📅 ' + esc(di.text) + '</span>' : "") +
         (t.desc ? (/^https?:\/\//.test(t.desc.trim()) ? '<a class="tasklink" href="' + esc(t.desc.trim()) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()"><img src="https://www.google.com/s2/favicons?domain=' + esc((t.desc.match(/https?:\/\/([^\/]+)/) || [])[1] || "") + '&sz=64" alt="" width="18" height="18">Mở link</a>' : '<span class="taskdescprev">' + esc(t.desc.length > 60 ? t.desc.slice(0, 60) + "…" : t.desc) + '</span>') : "") +
         (subs.length ? '<span class="tasksubcnt">' + (subs.length - openSubs) + "/" + subs.length + ' việc phụ</span>' : "") +
@@ -9132,7 +9139,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=87").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=88").catch(function () {});
     });
   }
 })();
