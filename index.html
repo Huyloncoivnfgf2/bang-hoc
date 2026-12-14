@@ -2709,6 +2709,9 @@
 #taskAddStar{min-width:52px;min-height:52px;font-size:26px}
 #taskAddLink{min-height:52px}
 @media (max-width:640px){#taskAddInput{flex-basis:100%}#taskAddLink{flex:1}}
+
+.tabpane.active{animation:none!important}
+.tabbtn{transition:transform .18s ease,background .18s ease,color .18s ease}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -8142,11 +8145,13 @@ function switchTab(name) {
   document.querySelectorAll(".tabpane").forEach(function (p) {
     p.classList.toggle("active", p.id === "pane-" + name);
   });
-  if (name === "notes") loadNotes(!!getToken());
-  if (name === "tasks") loadTasks(!!getToken());
-  if (name === "flash") loadFlashCards(!!getToken());
-  if (name === "pomo") renderPomo();
-  requestAnimationFrame(function () { window.scrollTo({ top: tabScroll[name] || 0, behavior: "auto" }); });
+  window.scrollTo({ top: tabScroll[name] || 0, behavior: "auto" });
+  requestAnimationFrame(function () {
+    if (name === "notes") loadNotes(!!getToken());
+    if (name === "tasks") loadTasks(!!getToken());
+    if (name === "flash") loadFlashCards(!!getToken());
+    if (name === "pomo") renderPomo();
+  });
 }
 document.querySelectorAll(".tabbtn").forEach(function (b) {
   b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
@@ -9114,7 +9119,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=83").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=84").catch(function () {});
     });
   }
 })();
