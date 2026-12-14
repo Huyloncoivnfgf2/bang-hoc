@@ -8334,7 +8334,7 @@ document.getElementById("shareCreate").addEventListener("click", async function 
     try { localStorage.setItem("sb-share-code", shareCode); } catch (e) {}
     document.getElementById("shareCodeOut").textContent = shareCode;
     showToast("Đã tạo mã chia sẻ");
-  } catch (e) { showToast("Chưa tạo được mã, kiểm tra Rules Firebase đã Publish chưa"); }
+  } catch (e) { showToast("Chưa tạo được mã: " + (e.message || e)); }
 });
 document.getElementById("shareJoin").addEventListener("click", async function () {
   const code = document.getElementById("shareCodeIn").value.trim().toUpperCase();
@@ -9266,7 +9266,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=107").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=108").catch(function () {});
     });
   }
 })();
