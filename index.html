@@ -2943,7 +2943,7 @@
       <div class="chips" id="taskListChips" style="margin-bottom:10px"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <input class="taskin" id="taskAddInput" style="flex:1;min-width:200px" placeholder="Thêm việc cần làm… rồi Enter" autocomplete="off">
-        <button class="btn small" id="taskAddStar" type="button" title="Gắn sao ngay">☆</button><input class="taskin" id="taskAddLink" style="flex:.7;min-width:170px" placeholder="🔗 Chèn link (không bắt buộc)" autocomplete="off"><button class="btn primary small" id="taskAddBtn" type="button">+ Thêm việc</button>
+        <button class="btn small" id="taskAddStar" type="button" title="Gắn sao ngay">☆</button><select class="taskin" id="taskAddSubject" style="width:auto"><option value="">Môn</option><option>TOÁN</option><option>LÝ</option><option>HÓA</option><option>SỬ</option><option>VĂN</option></select><input class="taskin" id="taskAddLink" style="flex:.7;min-width:170px" placeholder="🔗 Chèn link (không bắt buộc)" autocomplete="off"><button class="btn primary small" id="taskAddBtn" type="button">+ Thêm việc</button>
         <select id="taskSortSel" aria-label="Sắp xếp việc" class="taskin" style="width:auto">
           <option value="order">Thứ tự của tôi</option>
           <option value="date">Ngày</option>
@@ -7190,7 +7190,7 @@ function taskCmp(a, b) {
   return o || (a.row - b.row);
 }
 async function fetchTasks(token) {
-  const r = await fetch(SHEETS_API + encodeURIComponent(TASKS_TAB + "!A2:J500"), { headers: { Authorization: "Bearer " + token } });
+  const r = await fetch(SHEETS_API + encodeURIComponent(TASKS_TAB + "!A2:K500"), { headers: { Authorization: "Bearer " + token } });
   if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
   const j = await r.json();
   const out = [];
@@ -7208,7 +7208,7 @@ async function fetchTasks(token) {
       done: String(row[6] || "").trim() === "1",
       parent: row[7] == null ? "" : String(row[7]).trim(),
       order: parseFloat(row[8]) || 0,
-      created: row[9] == null ? "" : String(row[9])
+      created: row[9] == null ? "" : String(row[9]), subject: row[10] == null ? "" : String(row[10]).trim()
     });
   });
   const ids = {}; out.forEach(function (t) { ids[t.id] = 1; });
@@ -7245,7 +7245,7 @@ async function tasksToken() {
   return tok;
 }
 function taskRowValues(t) {
-  return [[t.id, t.list, t.title, t.desc || "", t.date || "", t.star ? 1 : "", t.done ? 1 : "", t.parent || "", t.order || 0, t.created || ""]];
+  return [[t.id, t.list, t.title, t.desc || "", t.date || "", t.star ? 1 : "", t.done ? 1 : "", t.parent || "", t.order || 0, t.created || "", t.subject || ""]];
 }
 async function firstEmptyTaskRow(token) {
   const r = await fetch(SHEETS_API + encodeURIComponent(TASKS_TAB + "!A2:A500"), { headers: { Authorization: "Bearer " + token } });
@@ -7264,8 +7264,8 @@ async function addTask(title, listName, parentId, opts) {
   if (!tok) { showNotice("Cần đăng nhập Google trước khi thêm việc."); return; }
   try {
     const row = await firstEmptyTaskRow(tok);
-    const t = { row: row, id: newTaskId(), list: listName || DEFAULT_TASK_LIST, title: title, desc: (opts && opts.desc) || "", date: "", star: !!(opts && opts.star), done: false, parent: parentId || "", order: maxTaskOrder() + 1, created: todayDMYVN() };
-    await writeNoteCells(tok, [{ range: TASKS_TAB + "!A" + row + ":J" + row, values: taskRowValues(t) }]);
+    const t = { row: row, id: newTaskId(), list: listName || DEFAULT_TASK_LIST, title: title, desc: (opts && opts.desc) || "", date: "", star: !!(opts && opts.star), subject: (opts && opts.subject) || "", done: false, parent: parentId || "", order: maxTaskOrder() + 1, created: todayDMYVN() };
+    await writeNoteCells(tok, [{ range: TASKS_TAB + "!A" + row + ":K" + row, values: taskRowValues(t) }]);
     tasks.push(t);
     saveTasksCache(); renderTasks();
     showToast("Đã thêm việc.");
@@ -7278,6 +7278,8 @@ function harvestTaskDetails(t) {
   const da = document.getElementById("tdDate-" + t.id);
   const nt = ti.value.trim(); if (nt) t.title = nt;
   t.desc = de ? de.value : t.desc;
+  const si = document.getElementById("tdSubject-" + t.id);
+  if (si) t.subject = si.value;
   const li = document.getElementById("tdList-" + t.id);
   const newList = li ? li.value : t.list;
   const moved = newList !== t.list;
@@ -7288,7 +7290,7 @@ function harvestTaskDetails(t) {
     { range: TASKS_TAB + "!C" + t.row, values: [[t.title]] },
     { range: TASKS_TAB + "!D" + t.row, values: [[t.desc]] },
     { range: TASKS_TAB + "!E" + t.row, values: [[t.date]] },
-    { range: TASKS_TAB + "!B" + t.row, values: [[t.list]] }
+    { range: TASKS_TAB + "!B" + t.row, values: [[t.list]] }, { range: TASKS_TAB + "!K" + t.row, values: [[t.subject || ""]] }
   ].concat(moved ? subtasksOf(t.id).map(function (x) { x.list = t.list; return { range: TASKS_TAB + "!B" + x.row, values: [[t.list]] }; }) : []);
 }
 async function toggleTaskDone(id) {
@@ -7424,6 +7426,7 @@ function taskDetailHTML(t, isSub) {
     '<div class="taskdaterow">📅 <input class="taskin taskdatein" id="tdDate-' + t.id + '" value="' + esc(t.date || "") + '" placeholder="dd/mm/yyyy">' +
       '<button class="btn small" type="button" data-act="datepick">Chọn ngày</button>' +
       (t.date ? '<button class="btn small" type="button" data-act="dateclear">Xoá ngày</button>' : "") + '</div>' +
+    '<label style="display:flex;gap:8px;align-items:center;font-weight:700">📚 Môn <select class="taskin" id="tdSubject-' + t.id + '" style="flex:1"><option value="">Chưa chọn môn</option>' + ["TOÁN","LÝ","HÓA","SỬ","VĂN"].map(function (x) { return '<option' + (x === t.subject ? ' selected' : '') + '>' + x + '</option>'; }).join("") + '</select></label>' +
     '<label style="display:flex;gap:8px;align-items:center;font-weight:700">📁 Chuyển sang danh sách <select class="taskin" id="tdList-' + t.id + '" style="flex:1">' + allTaskLists().map(function (ln) { return '<option' + (ln === t.list ? ' selected' : '') + '>' + esc(ln) + '</option>'; }).join("") + '</select></label>' +
     '<div class="taskbtns">' +
       '<button class="btn primary small" type="button" data-act="save">Lưu chi tiết</button>' +
@@ -7445,7 +7448,7 @@ function taskRowHTML(t, isSub, num) {
     '<div class="taskmain">' +
       '<div class="tasktitle" data-act="expand">' + esc(t.title) + '</div>' +
       '<div class="taskmeta">' +
-        (taskView === "__ALL__" || taskView === "__STAR__" ? '<span class="tasklistchip">' + esc(t.list) + '</span>' : "") +
+        (t.subject ? '<span class="tasklistchip" style="background:' + subjStyle(t.subject).bg + ';color:' + subjStyle(t.subject).fg + '">' + esc(t.subject) + '</span>' : "") + (taskView === "__ALL__" || taskView === "__STAR__" ? '<span class="tasklistchip">' + esc(t.list) + '</span>' : "") +
         (di ? '<span class="taskdate ' + di.cls + '">📅 ' + esc(di.text) + '</span>' : "") +
         (t.desc ? (/^https?:\/\//.test(t.desc.trim()) ? '<a class="tasklink" href="' + esc(t.desc.trim()) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()"><img src="https://www.google.com/s2/favicons?domain=' + esc((t.desc.match(/https?:\/\/([^\/]+)/) || [])[1] || "") + '&sz=64" alt="" width="18" height="18">Mở link</a>' : '<span class="taskdescprev">' + esc(t.desc.length > 60 ? t.desc.slice(0, 60) + "…" : t.desc) + '</span>') : "") +
         (subs.length ? '<span class="tasksubcnt">' + (subs.length - openSubs) + "/" + subs.length + ' việc phụ</span>' : "") +
@@ -7532,7 +7535,7 @@ function submitAddTask() {
   const v = inp.value.trim(); if (!v) { inp.focus(); return; }
   const linkIn = document.getElementById("taskAddLink");
   const starBtn = document.getElementById("taskAddStar");
-  const opts = { desc: linkIn ? linkIn.value.trim() : "", star: !!(starBtn && starBtn.classList.contains("on")) };
+  const subjIn = document.getElementById("taskAddSubject"); const opts = { subject: subjIn ? subjIn.value : "", desc: linkIn ? linkIn.value.trim() : "", star: !!(starBtn && starBtn.classList.contains("on")) };
   inp.value = ""; if (linkIn) linkIn.value = "";
   if (starBtn) { starBtn.classList.remove("on"); starBtn.textContent = "☆"; }
   addTask(v, addTargetList(), "", opts);
@@ -9129,7 +9132,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=86").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=87").catch(function () {});
     });
   }
 })();
