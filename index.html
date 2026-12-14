@@ -2623,9 +2623,9 @@
 .cam-multi-btn{margin-top:6px;padding:11px;border:0;border-radius:12px;background:linear-gradient(135deg,#7b61ff,#3d8bff);color:#fff;font-weight:700;cursor:pointer}
 #camOverlay{position:fixed;inset:0;z-index:300;background:#000;display:none;flex-direction:column}
 #camOverlay.open{display:flex}
-#camVideo{flex:1;width:100%;height:100%;object-fit:cover;background:#000}
+#camVideo{flex:1;width:100%;height:100%;object-fit:cover !important;background:#000}
 #camGrid{position:absolute;inset:0 0 116px;pointer-events:none;background:linear-gradient(to right,transparent calc(33.333% - 1px),rgba(255,255,255,.45) 33.333%,transparent calc(33.333% + 1px)),linear-gradient(to right,transparent calc(66.666% - 1px),rgba(255,255,255,.45) 66.666%,transparent calc(66.666% + 1px)),linear-gradient(to bottom,transparent calc(33.333% - 1px),rgba(255,255,255,.45) 33.333%,transparent calc(33.333% + 1px)),linear-gradient(to bottom,transparent calc(66.666% - 1px),rgba(255,255,255,.45) 66.666%,transparent calc(66.666% + 1px))}
-#camVideo{flex:1;width:100%;height:100%;object-fit:cover;background:#000}
+#camVideo{flex:1;width:100%;height:100%;object-fit:cover !important;background:#000}
 .cam-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));background:#111;color:#fff}
 #camShutter{width:72px;height:72px;border-radius:50%;border:5px solid #fff;background:#ff4757;cursor:pointer}
 #camShutter:active{transform:scale(.92)}
@@ -9160,7 +9160,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=101").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=102").catch(function () {});
     });
   }
 })();
