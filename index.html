@@ -3567,6 +3567,7 @@ function syncMediaState() {
      không chờ lần Cập nhật sau (lỗi 11/12: bảng còn 58 mà chip vẫn đứng 61). */
   saveCache(lessons);
   renderMissingChip();
+  renderAll_Tabs(false);
 }
 function renderMissingPanel() {
   const list = missingLessons();
@@ -9149,7 +9150,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=97").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=98").catch(function () {});
     });
   }
 })();
