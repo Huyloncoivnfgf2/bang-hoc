@@ -2793,7 +2793,7 @@
     <div id="sharePanel" class="missing-panel" style="display:none" role="dialog" aria-label="Chia sẻ bảng">
       <h4>🔗 Chia sẻ bảng <span style="float:right;cursor:pointer" onclick="document.getElementById('sharePanel').style.display='none'">✕</span></h4>
       <div class="mp-sub">Máy khác nhập đúng mã sẽ xem và sửa được bảng học, ghi chú của bạn trong thời hạn bạn chọn.</div>
-      <label>Thời hạn <select id="shareHours"><option value="1">1 giờ</option><option value="24" selected>1 ngày</option><option value="168">7 ngày</option></select></label>
+      <label>Thời hạn <input id="shareAmount" type="number" min="1" value="7" style="width:80px;padding:10px;border-radius:10px;border:1px solid #ddd"> <select id="shareUnit"><option value="1">giờ</option><option value="24" selected>ngày</option><option value="168">tuần</option></select></label>
       <button class="btn primary" id="shareCreate" type="button" style="width:100%;justify-content:center;margin:10px 0">Tạo mã chia sẻ</button>
       <div id="shareCodeOut" style="font-size:28px;font-weight:900;letter-spacing:3px;text-align:center"></div>
       <hr>
@@ -8289,10 +8289,16 @@ document.getElementById("recallSel").addEventListener("change", renderAll);
 let shareCode = "";
 let shareGuest = false;
 const SHARE_API = "https://firestore.googleapis.com/v1/projects/giupaedonv1/databases/(default)/documents/banghocShares/";
-function sharePayload() { return JSON.stringify({ lessons: lessons, notes: notes, tasks: tasks, board: board }); }
+function shareBoardData(which) {
+  if (board === which) return lessons;
+  try { return JSON.parse(localStorage.getItem(userKey(which === "ex" ? "sb-cache-ex-v1" : "sb-cache-v1")) || localStorage.getItem(which === "ex" ? "sb-cache-ex-v1" : "sb-cache-v1") || "[]"); } catch (e) { return []; }
+}
+function sharePayload() {
+  return JSON.stringify({ study: shareBoardData("study"), ex: shareBoardData("ex"), lessons: lessons, notes: notes, tasks: tasks, flashCards: (typeof flashCards !== "undefined" ? flashCards : []), board: board });
+}
 async function shareSave() {
   if (!shareCode) return;
-  const exp = new Date(Date.now() + Number(document.getElementById("shareHours").value || 24) * 3600000).toISOString();
+  const exp = new Date(Date.now() + Math.max(1, Number(document.getElementById("shareAmount").value || 7)) * Number(document.getElementById("shareUnit").value || 24) * 3600000).toISOString();
   const body = { fields: { expiresAt: { timestampValue: exp }, payload: { stringValue: sharePayload() }, updatedAt: { timestampValue: new Date().toISOString() } } };
   const r = await fetch(SHARE_API + encodeURIComponent(shareCode), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error("share-" + r.status);
@@ -8318,10 +8324,15 @@ document.getElementById("shareJoin").addEventListener("click", async function ()
     if (!r.ok) throw new Error("bad-code");
     const j = await r.json();
     const data = JSON.parse(j.fields.payload.stringValue);
-    lessons = data.lessons || []; notes = data.notes || []; tasks = data.tasks || [];
+    try {
+      localStorage.setItem("sb-cache-v1", JSON.stringify(data.study || []));
+      localStorage.setItem("sb-cache-ex-v1", JSON.stringify(data.ex || []));
+    } catch (e) {}
+    lessons = data.study || data.lessons || []; notes = data.notes || []; tasks = data.tasks || [];
+    if (typeof flashCards !== "undefined") { flashCards = data.flashCards || []; flashLoaded = true; }
     notesLoaded = true; tasksLoaded = true;
     shareCode = code; shareGuest = true;
-    renderAll_Tabs(false); renderNotes(); renderTasks();
+    renderAll_Tabs(false); renderNotes(); renderTasks(); if (typeof renderFlash === "function") renderFlash();
     document.getElementById("sharePanel").style.display = "none";
     showToast("Đã vào bảng chia sẻ, sửa được");
     setInterval(function () { shareSave().catch(function () {}); }, 5000);
@@ -9224,7 +9235,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=103").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=104").catch(function () {});
     });
   }
 })();
