@@ -1299,7 +1299,7 @@
     #imgOverlay .modal.imgrotated .imghint,
     #imgOverlay .modal.imgrotated #imgDownload,
     #imgOverlay .modal.imgrotated #imgDelete{display:none !important}
-    #imgOverlay .modal.imgrotated #imgFrameWrap{position:absolute; inset:0}
+    #imgOverlay .modal.imgrotated #imgFrameWrap{position:fixed; inset:0; z-index:1}
     #imgOverlay .modal.imgrotated #imgZoomWrap{height:100dvh !important}
     #imgOverlay .modal.imgrotated .imgdlrow{margin:0}
     #imgOverlay .modal.imgrotated #imgRotate{position:fixed; right:14px;
@@ -5898,7 +5898,7 @@ const IMG_CLICK_ZOOM = 2.3;
 function applyImgZoom() {
   const img = document.getElementById("imgZoomImg");
   if (!img) return;
-  img.style.transform = "translate(" + imgZoom.tx + "px," + imgZoom.ty + "px) rotate(" + (imgRotated ? 90 : 0) + "deg) scale(" + imgZoom.s + ")";
+  img.style.transform = "translate(" + imgZoom.tx + "px," + imgZoom.ty + "px) rotate(" + (imgRotated ? -90 : 0) + "deg) scale(" + imgZoom.s + ")";
   const wrap = document.getElementById("imgZoomWrap");
   if (wrap) wrap.style.cursor = imgZoom.ts > 1.01 ? "grab" : "zoom-in";
   const modal = document.querySelector("#imgOverlay .modal");
@@ -9160,7 +9160,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=99").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=100").catch(function () {});
     });
   }
 })();
