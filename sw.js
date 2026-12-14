@@ -1,4 +1,4 @@
-const CACHE = "bang-hoc-pwa-v90";
+const CACHE = "bang-hoc-pwa-v91";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./assets/icon-book-192.png", "./assets/icon-book-512.png", "./assets/apple-touch-book-icon.png", "./assets/pomo-bg.jpg"];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -12,11 +12,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (req.mode === "navigate") {
-    event.respondWith(fetch(req).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE).then((cache) => cache.put("./index.html", copy));
-      return res;
-    }).catch(() => caches.match("./index.html")));
+    event.respondWith(fetch(req, { cache: "no-store" }).catch(() => caches.match("./index.html")));
     return;
   }
   event.respondWith(caches.match(req).then((cached) => cached || fetch(req).then((res) => {
