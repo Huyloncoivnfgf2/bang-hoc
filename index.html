@@ -2792,6 +2792,8 @@
   #detailOverlay{backdrop-filter:none;-webkit-backdrop-filter:none}
   .d-hero::before{animation:none}
   body .row{contain:layout paint style;content-visibility:auto}
+  body.custom-bg.glass-bg .row,body .row{background:#fff}
+  body.custom-bg.glass-bg .card,body .card{background:#fff}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -9420,7 +9422,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=143").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=144").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
