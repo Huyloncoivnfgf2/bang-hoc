@@ -7278,7 +7278,7 @@ function taskCmp(a, b) {
   return o || (a.row - b.row);
 }
 async function fetchTasks(token) {
-  const r = await fetch(SHEETS_API + encodeURIComponent(TASKS_TAB + "!A2:K500"), { headers: { Authorization: "Bearer " + token } });
+  const r = await fetch(SHEETS_API + encodeURIComponent(TASKS_TAB + "!A2:L500"), { headers: { Authorization: "Bearer " + token } });
   if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
   const j = await r.json();
   const out = [];
@@ -7296,7 +7296,7 @@ async function fetchTasks(token) {
       done: String(row[6] || "").trim() === "1",
       parent: row[7] == null ? "" : String(row[7]).trim(),
       order: parseFloat(row[8]) || 0,
-      created: row[9] == null ? "" : String(row[9]), subject: row[10] == null ? "" : String(row[10]).trim()
+      created: row[9] == null ? "" : String(row[9]), subject: row[10] == null ? "" : String(row[10]).trim(), attachments: (function () { try { return JSON.parse(row[11] || "[]"); } catch (e) { return []; } })()
     });
   });
   const ids = {}; out.forEach(function (t) { ids[t.id] = 1; });
@@ -7333,7 +7333,7 @@ async function tasksToken() {
   return tok;
 }
 function taskRowValues(t) {
-  return [[t.id, t.list, t.title, t.desc || "", t.date || "", t.star ? 1 : "", t.done ? 1 : "", t.parent || "", t.order || 0, t.created || "", t.subject || ""]];
+  return [[t.id, t.list, t.title, t.desc || "", t.date || "", t.star ? 1 : "", t.done ? 1 : "", t.parent || "", t.order || 0, t.created || "", t.subject || "", JSON.stringify(t.attachments || [])]];
 }
 async function firstEmptyTaskRow(token) {
   const r = await fetch(SHEETS_API + encodeURIComponent(TASKS_TAB + "!A2:A500"), { headers: { Authorization: "Bearer " + token } });
@@ -7353,7 +7353,7 @@ async function addTask(title, listName, parentId, opts) {
   try {
     const row = await firstEmptyTaskRow(tok);
     const t = { row: row, id: newTaskId(), list: listName || DEFAULT_TASK_LIST, title: title, desc: (opts && opts.desc) || "", date: "", star: !!(opts && opts.star), subject: (opts && opts.subject) || "", done: false, parent: parentId || "", order: maxTaskOrder() + 1, created: todayDMYVN() };
-    await writeNoteCells(tok, [{ range: TASKS_TAB + "!A" + row + ":K" + row, values: taskRowValues(t) }]);
+    await writeNoteCells(tok, [{ range: TASKS_TAB + "!A" + row + ":L" + row, values: taskRowValues(t) }]);
     tasks.push(t);
     saveTasksCache(); renderTasks();
     showToast("Đã thêm việc.");
@@ -7516,6 +7516,11 @@ function taskDetailHTML(t, isSub) {
       (t.date ? '<button class="btn small" type="button" data-act="dateclear">Xoá ngày</button>' : "") + '</div>' +
     '<label style="display:flex;gap:8px;align-items:center;font-weight:700">📚 Môn <select class="taskin" id="tdSubject-' + t.id + '" style="flex:1"><option value="">Chưa chọn môn</option>' + ["TOÁN","LÝ","HÓA","SỬ","VĂN"].map(function (x) { return '<option' + (x === t.subject ? ' selected' : '') + '>' + x + '</option>'; }).join("") + '</select></label>' +
     '<label style="display:flex;gap:8px;align-items:center;font-weight:700">📁 Chuyển sang danh sách <select class="taskin" id="tdList-' + t.id + '" style="flex:1">' + allTaskLists().map(function (ln) { return '<option' + (ln === t.list ? ' selected' : '') + '>' + esc(ln) + '</option>'; }).join("") + '</select></label>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
+      (t.attachments || []).map(function (a) { return '<a class="btn small" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + esc(a.id) + '/view" style="text-decoration:none">' + (/\.(png|jpe?g|gif|webp)$/i.test(a.name) ? '🖼️ ' : '📎 ') + esc(a.name) + '</a>'; }).join("") +
+      '<button class="btn small" type="button" data-act="attach">📎 Thêm file / ảnh</button>' +
+      '<input type="file" id="tdAttach-' + t.id + '" multiple hidden>' +
+    '</div>' +
     '<div class="taskbtns">' +
       '<button class="btn primary small" type="button" data-act="save">Lưu chi tiết</button>' +
       (isSub ? "" : '<button class="btn small" type="button" data-act="sub">+ Việc phụ</button>') +
@@ -7642,6 +7647,7 @@ function onTaskClick(e) {
   if (act === "done") toggleTaskDone(id);
   else if (act === "star") { b.classList.add("burst"); setTimeout(function () { toggleTaskStar(id); }, 120); }
   else if (act === "expand") { expandedTaskId = expandedTaskId === id ? null : id; renderTasks(); }
+  else if (act === "attach") { const fi = document.getElementById("tdAttach-" + id); if (fi) fi.click(); }
   else if (act === "save") saveTaskDetails(id);
   else if (act === "del") deleteTask(id);
   else if (act === "up") moveTask(id, -1);
@@ -7663,6 +7669,23 @@ function wireTasksUI() {
   ["tasksList", "tasksDoneBox"].forEach(function (cid) {
     const c = document.getElementById(cid); if (!c) return;
     c.addEventListener("click", onTaskClick);
+    c.addEventListener("change", async function (e) {
+      if (!e.target.id || e.target.id.indexOf("tdAttach-") !== 0) return;
+      const id = e.target.id.slice(9);
+      const t = taskById(id); if (!t) return;
+      const tok = await tasksToken(); if (!tok) { showNotice("Cần đăng nhập Google trước."); return; }
+      try {
+        showToast("Đang tải file lên Drive…");
+        const folderId = await ensurePhotoFolder(tok);
+        t.attachments = t.attachments || [];
+        for (const f of Array.from(e.target.files || [])) {
+          const fid = await uploadFileResumable(tok, folderId, f);
+          t.attachments.push({ id: fid, name: f.name });
+        }
+        await writeNoteCells(tok, [{ range: TASKS_TAB + "!L" + t.row, values: [[JSON.stringify(t.attachments)]] }]);
+        saveTasksCache(); renderTasks(); showToast("Đã đính kèm file vào việc.");
+      } catch (err) { showNotice("Không tải được file (" + (err.message || err) + ")."); }
+    });
     c.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && e.target.id && e.target.id.indexOf("subIn-") === 0) { e.preventDefault(); submitSubtask(e.target.id.slice(6)); }
     });
@@ -9327,7 +9350,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=128").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=129").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
