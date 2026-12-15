@@ -2753,6 +2753,8 @@
   #pane-tasks .fchip.active{background:linear-gradient(135deg,#7C3AED,#EC4899);color:#fff;border-color:transparent;box-shadow:0 12px 26px rgba(168,85,247,.35)}
   #taskAddBtn{background:linear-gradient(135deg,#7C3AED,#2563EB);border:0;border-radius:14px;padding:12px 20px;font-weight:800;box-shadow:0 14px 30px rgba(124,58,237,.32)}
   #taskAddStar{border-radius:14px;font-size:19px;padding:9px 15px;background:#FFFBEB;border:1.5px solid #FDE68A}
+  .task-addbar{display:grid;grid-template-columns:1fr auto auto 1.2fr auto auto auto;gap:10px;align-items:center;background:rgba(255,255,255,.72);border:1px solid rgba(139,92,246,.18);border-radius:20px;padding:14px;box-shadow:0 14px 34px rgba(76,29,149,.09)}
+  @media(max-width:900px){.task-addbar{grid-template-columns:1fr 1fr}.task-addbar #taskAddInput{grid-column:1/-1}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -2984,7 +2986,7 @@
       <h3>✅ Việc cần làm</h3>
       <p style="color:var(--muted);font-size:13.5px;margin:0 0 10px">Việc cần làm lưu vào tab <b>Việc cần làm</b> trong Google Sheet của bạn nên không sợ mất, mở Sheet cũng thấy.</p>
       <div class="chips" id="taskListChips" style="margin-bottom:10px"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <div class="task-addbar">
         <input class="taskin" id="taskAddInput" style="flex:1;min-width:200px" placeholder="Thêm việc cần làm… rồi Enter" autocomplete="off">
         <button class="btn small" id="taskAddStar" type="button" title="Gắn sao ngay">☆</button><select class="taskin" id="taskAddSubject" style="width:auto"><option value="">Môn</option><option>TOÁN</option><option>LÝ</option><option>HÓA</option><option>SỬ</option><option>VĂN</option></select><input class="taskin" id="taskAddLink" style="flex:.7;min-width:170px" placeholder="🔗 Chèn link (không bắt buộc)" autocomplete="off"><button class="btn small" id="taskAddAttach" type="button" data-act="attach">📎 File / ảnh</button><input type="file" id="taskAddFiles" multiple hidden><button class="btn primary small" id="taskAddBtn" type="button">+ Thêm việc</button>
         <select id="taskSortSel" aria-label="Sắp xếp việc" class="taskin" style="width:auto">
@@ -9379,7 +9381,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=132").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=133").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
