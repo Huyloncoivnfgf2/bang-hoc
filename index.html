@@ -2770,6 +2770,9 @@
   #taskAddBtn{padding:8px 14px}
   body .row{will-change:auto;content-visibility:auto;contain-intrinsic-size:150px;backdrop-filter:none;-webkit-backdrop-filter:none}
   .card,.tabbar{backdrop-filter:none;-webkit-backdrop-filter:none}
+  body .row{contain:layout paint style;box-shadow:0 4px 12px rgba(31,31,30,.07)}
+  body .row:hover{box-shadow:0 10px 22px rgba(31,41,55,.14),0 0 0 1px var(--subj-bar)}
+  *{scroll-behavior:auto}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -9396,7 +9399,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=137").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=138").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
