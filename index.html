@@ -3696,6 +3696,10 @@ const BG_PRESETS = [
   { id: "mint", name: "Bạc hà", css: "radial-gradient(circle at 12% 12%,rgba(255,255,255,.92),rgba(255,255,255,0) 30%),linear-gradient(150deg,#A9DCC3,#DDF3E7 52%,#F4F8E9)", veil: 12 },
   { id: "sakura", name: "Anh đào", css: "radial-gradient(circle at 84% 8%,rgba(255,255,255,.94),rgba(255,255,255,0) 28%),radial-gradient(circle at 8% 82%,rgba(244,174,196,.55),rgba(244,174,196,0) 34%),linear-gradient(155deg,#F6CBD6,#FBE7EC 52%,#FFF8F1)", veil: 12 },
   { id: "lavender", name: "Oải hương", css: "radial-gradient(circle at 18% 8%,rgba(255,255,255,.9),rgba(255,255,255,0) 30%),linear-gradient(155deg,#B9B0EA,#DDD8F7 54%,#F3EFFF)", veil: 16 },
+  { id: "tet", name: "🧧 Tết", css: "radial-gradient(circle at 12% 8%,rgba(255,215,0,.85),rgba(255,215,0,0) 26%),radial-gradient(circle at 88% 18%,rgba(255,182,193,.8),rgba(255,182,193,0) 30%),linear-gradient(155deg,#B91C1C,#DC2626 42%,#F59E0B 78%,#FEF3C7)", veil: 34 },
+  { id: "christmas", name: "🎄 Giáng sinh", css: "radial-gradient(circle at 80% 10%,rgba(255,255,255,.9),rgba(255,255,255,0) 26%),linear-gradient(160deg,#14532D,#166534 48%,#991B1B)", veil: 36 },
+  { id: "halloween", name: "🎃 Halloween", css: "radial-gradient(circle at 82% 12%,rgba(249,115,22,.85),rgba(249,115,22,0) 30%),linear-gradient(160deg,#1F2937,#581C87 58%,#7C2D12)", veil: 40 },
+  { id: "summer", name: "🏖️ Mùa hè", css: "radial-gradient(circle at 85% 10%,rgba(253,224,71,.95),rgba(253,224,71,0) 28%),linear-gradient(160deg,#38BDF8,#A5F3FC 52%,#FEF9C3)", veil: 16 },
   { id: "night", name: "Đêm tím", css: "radial-gradient(circle at 78% 10%,rgba(167,139,250,.55),rgba(167,139,250,0) 32%),radial-gradient(circle at 12% 82%,rgba(56,89,199,.5),rgba(56,89,199,0) 36%),linear-gradient(160deg,#17152E,#2B2452 55%,#51447E)", veil: 52 }
 ];
 function defaultBackgroundState() {
@@ -9422,7 +9426,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=144").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=145").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
