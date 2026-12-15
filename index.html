@@ -2977,7 +2977,7 @@
       <div class="chips" id="taskListChips" style="margin-bottom:10px"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <input class="taskin" id="taskAddInput" style="flex:1;min-width:200px" placeholder="Thêm việc cần làm… rồi Enter" autocomplete="off">
-        <button class="btn small" id="taskAddStar" type="button" title="Gắn sao ngay">☆</button><select class="taskin" id="taskAddSubject" style="width:auto"><option value="">Môn</option><option>TOÁN</option><option>LÝ</option><option>HÓA</option><option>SỬ</option><option>VĂN</option></select><input class="taskin" id="taskAddLink" style="flex:.7;min-width:170px" placeholder="🔗 Chèn link (không bắt buộc)" autocomplete="off"><button class="btn primary small" id="taskAddBtn" type="button">+ Thêm việc</button>
+        <button class="btn small" id="taskAddStar" type="button" title="Gắn sao ngay">☆</button><select class="taskin" id="taskAddSubject" style="width:auto"><option value="">Môn</option><option>TOÁN</option><option>LÝ</option><option>HÓA</option><option>SỬ</option><option>VĂN</option></select><input class="taskin" id="taskAddLink" style="flex:.7;min-width:170px" placeholder="🔗 Chèn link (không bắt buộc)" autocomplete="off"><button class="btn small" id="taskAddAttach" type="button" data-act="attach">📎 File / ảnh</button><input type="file" id="taskAddFiles" multiple hidden><button class="btn primary small" id="taskAddBtn" type="button">+ Thêm việc</button>
         <select id="taskSortSel" aria-label="Sắp xếp việc" class="taskin" style="width:auto">
           <option value="order">Thứ tự của tôi</option>
           <option value="date">Ngày</option>
@@ -7238,6 +7238,7 @@ let taskPage = 1;
 let taskView = "__ALL__";
 let taskSort = "order";
 let expandedTaskId = null;
+let pendingTaskFiles = [];
 let tasksDoneOpen = false;
 try { taskSort = localStorage.getItem("sb-task-sort") || "order"; } catch (e) {}
 function saveTasksCache() { try { localStorage.setItem(userKey("sb-tasks-v1"), JSON.stringify({ at: Date.now(), tasks: tasks, lists: taskLists })); } catch (e) {} }
@@ -7357,6 +7358,14 @@ async function addTask(title, listName, parentId, opts) {
     const t = { row: row, id: newTaskId(), list: listName || DEFAULT_TASK_LIST, title: title, desc: (opts && opts.desc) || "", date: "", star: !!(opts && opts.star), subject: (opts && opts.subject) || "", done: false, parent: parentId || "", order: maxTaskOrder() + 1, created: todayDMYVN() };
     await writeNoteCells(tok, [{ range: TASKS_TAB + "!A" + row + ":L" + row, values: taskRowValues(t) }]);
     tasks.push(t);
+    if (pendingTaskFiles.length) {
+      const folderId = await ensurePhotoFolder(tok);
+      t.attachments = [];
+      for (const f of pendingTaskFiles) t.attachments.push({ id: await uploadFileResumable(tok, folderId, f), name: f.name });
+      pendingTaskFiles = [];
+      const ab = document.getElementById("taskAddAttach"); if (ab) ab.textContent = "📎 File / ảnh";
+      await writeNoteCells(tok, [{ range: TASKS_TAB + "!L" + t.row, values: [[JSON.stringify(t.attachments)]] }]);
+    }
     saveTasksCache(); renderTasks();
     showToast("Đã thêm việc.");
   } catch (e) { showNotice("Không thêm được việc (" + (e.message || e) + ")."); loadTasks(true); }
@@ -7629,6 +7638,15 @@ function submitAddTask() {
   const inp = document.getElementById("taskAddInput"); if (!inp) return;
   const v = inp.value.trim(); if (!v) { inp.focus(); return; }
   const linkIn = document.getElementById("taskAddLink");
+  const attachBtn = document.getElementById("taskAddAttach");
+  const attachIn = document.getElementById("taskAddFiles");
+  if (attachBtn && attachIn) {
+    attachBtn.addEventListener("click", function () { attachIn.click(); });
+    attachIn.addEventListener("change", function () {
+      pendingTaskFiles = Array.from(attachIn.files || []);
+      attachBtn.textContent = pendingTaskFiles.length ? "📎 " + pendingTaskFiles.length + " file đã chọn" : "📎 File / ảnh";
+    });
+  }
   const starBtn = document.getElementById("taskAddStar");
   const subjIn = document.getElementById("taskAddSubject"); const opts = { subject: subjIn ? subjIn.value : "", desc: linkIn ? linkIn.value.trim() : "", star: !!(starBtn && starBtn.classList.contains("on")) };
   inp.value = ""; if (linkIn) linkIn.value = "";
@@ -9352,7 +9370,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=130").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=131").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
