@@ -2794,6 +2794,19 @@
   body .row{contain:layout paint style;content-visibility:auto}
   body.custom-bg.glass-bg .row,body .row{background:#fff}
   body.custom-bg.glass-bg .card,body .card{background:#fff}
+  body{--theme-accent:#5b4cf0;--theme-border:#e5e7eb;transition:background 400ms ease}
+  body[data-theme="tet"]{--theme-accent:#ffd23f;--theme-border:#c2410c;background:linear-gradient(160deg,#9b1b1b,#c2410c)}
+  body[data-theme="midautumn"]{--theme-accent:#fde68a;--theme-border:#2d3a7a;background:linear-gradient(160deg,#1e2a5a,#2d3a7a)}
+  body[data-theme="halloween"]{--theme-accent:#ff7a18;--theme-border:#2b1640;background:linear-gradient(160deg,#1a1025,#2b1640)}
+  body[data-theme="christmas"]{--theme-accent:#e63946;--theme-border:#1b5e43;background:linear-gradient(160deg,#0f3d2e,#1b5e43)}
+  body[data-theme] .card,body[data-theme] header.top,body[data-theme] .tabbar{border:2px solid var(--theme-border);box-shadow:0 0 0 2px var(--theme-accent),0 18px 40px rgba(0,0,0,.18)}
+  body[data-theme="tet"]::before,body[data-theme="midautumn"]::before,body[data-theme="halloween"]::before,body[data-theme="christmas"]::before{position:fixed;top:8px;right:14px;font-size:44px;opacity:.25;pointer-events:none;z-index:0;animation:themeSway 8s ease-in-out infinite}
+  body[data-theme="tet"]::before{content:"🌸"}
+  body[data-theme="midautumn"]::before{content:"🌕";right:auto;left:14px}
+  body[data-theme="halloween"]::before{content:"🎃"}
+  body[data-theme="christmas"]::before{content:"❄️"}
+  @keyframes themeSway{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
+  @media(prefers-reduced-motion:reduce){body[data-theme]::before{animation:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -2836,7 +2849,7 @@
       <span class="chipstat"><b class="n-red" id="statOver">0</b> trễ hạn</span>
       <span class="chipstat" id="syncInfo" style="display:none"></span>
       <button class="chipstat chipbtn" id="shareChip" type="button">🔗 Chia sẻ bảng</button>
-      <button class="chipstat chipbtn" id="backgroundChip" type="button" aria-haspopup="dialog" aria-expanded="false">🎨 Hình nền</button>
+      <select id="themeSel" class="chipstat" aria-label="Chủ đề mùa lễ"><option value="auto">Tự động theo lịch</option><option value="default">Mặc định</option><option value="tet">🧧 Tết</option><option value="midautumn">🏮 Trung thu</option><option value="halloween">🎃 Halloween</option><option value="christmas">🎄 Giáng sinh</option></select><button class="chipstat chipbtn" id="backgroundChip" type="button" aria-haspopup="dialog" aria-expanded="false">🎨 Hình nền</button>
       <button class="chipstat chipbtn" id="installChip" type="button">📲 Cài app</button>
     </div>
     <div class="boardswitch">
@@ -9426,7 +9439,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=145").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=146").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9452,6 +9465,9 @@ setInterval(function () {
 document.addEventListener("visibilitychange", function () {
   if (!document.hidden && currentEmail && !shareGuest) tokenOrSilent().then(function (tok) { if (tok) refreshWithToken(tok); }).catch(function () {});
 });
+</script>
+<script>
+(function(){var tet={2026:"2026-02-17",2027:"2027-02-06",2028:"2028-01-26",2029:"2029-02-13",2030:"2030-02-03"};var mid={2026:"2026-09-25",2027:"2027-09-15",2028:"2028-10-03",2029:"2029-09-22",2030:"2030-09-12"};function auto(){var n=new Date(),y=n.getFullYear(),m=n.getMonth()+1,d=n.getDate();function near(s,a,b){if(!s)return false;var t=new Date(s),x=(n-t)/864e5;return x>=a&&x<=b}if(near(tet[y],-14,7))return"tet";if(near(mid[y],-7,1))return"midautumn";if(m===10&&d>=25)return"halloween";if(m===12)return"christmas";return"default"}function apply(v){var t=v==="auto"?auto():v;if(t==="default")document.body.removeAttribute("data-theme");else document.body.setAttribute("data-theme",t)}var sel=document.getElementById("themeSel");var saved=localStorage.getItem("sb-theme")||"auto";if(sel){sel.value=saved;apply(saved);sel.addEventListener("change",function(){localStorage.setItem("sb-theme",sel.value);apply(sel.value)})}})();
 </script>
 </body>
 </html>
