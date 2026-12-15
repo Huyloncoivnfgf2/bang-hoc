@@ -3528,7 +3528,7 @@ function rowHTML(L, i) {
   const num = typeof i === "number" ? i + 1 : "";
   const missingMedia = !(L.images && L.images.length) && !(L.workImages && L.workImages.length) && !(L.files && L.files.length);
   const missingWork = board === "ex" && !(L.workImages && L.workImages.length) && !(L.files && L.files.length) && (!L.answer || String(L.answer).trim() === "-");
-  return '<button class="row fade-up" type="button" style="--i:' + Math.min(i || 0, 12) + ';--subj-bg:' + s.bg + ';--subj-fg:' + s.fg + ';--subj-bar:' + (s.bar || col) + ';--recall-color:' + col + '" onclick="openDetail(' + L.row + ')">' +
+  return '<button class="row" type="button" style="--i:' + Math.min(i || 0, 12) + ';--subj-bg:' + s.bg + ';--subj-fg:' + s.fg + ';--subj-bar:' + (s.bar || col) + ';--recall-color:' + col + '" onclick="openDetail(' + L.row + ')">' +
     (missingWork ? '<span class="rowstar" title="Bạn chưa thêm bài làm" aria-label="Bạn chưa thêm bài làm" onclick="event.stopPropagation();showToast(\'Bạn chưa thêm bài làm\')">*</span>' : '') +
     (missingMedia && !missingWork ? '<span class="rowmissing" title="Bài chưa có tài liệu" aria-label="Bài chưa có tài liệu" onclick="event.stopPropagation();showToast(\'Bài chưa có tài liệu\')">!</span>' : '') +
     '<span class="rownum" style="background:' + s.bg + ';color:' + s.fg + '">' + num + '</span>' +
@@ -9316,7 +9316,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=121").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=122").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
