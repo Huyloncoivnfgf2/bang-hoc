@@ -2773,6 +2773,12 @@
   body .row{contain:layout paint style;box-shadow:0 4px 12px rgba(31,31,30,.07)}
   body .row:hover{box-shadow:0 10px 22px rgba(31,41,55,.14),0 0 0 1px var(--subj-bar)}
   *{scroll-behavior:auto}
+  .flash-page{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff8ef,#fdeede)}
+  .flash-page::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#ff6b9d,#ff9f1c);z-index:2}
+  .theon-subject-bg{position:absolute;right:-18%;bottom:-10%;font-family:"Baloo 2",sans-serif;font-size:clamp(280px,34vw,520px);font-weight:800;line-height:.85;color:rgba(29,27,46,.06);pointer-events:none;user-select:none;z-index:0;transition:opacity 300ms ease}
+  .flash-page>*:not(.theon-subject-bg){position:relative;z-index:1}
+  @media(prefers-color-scheme:dark){.flash-page{background:#1d1b2e}.theon-subject-bg{color:rgba(255,255,255,.05)}}
+  @media(prefers-reduced-motion:reduce){.theon-subject-bg{transition:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -3023,7 +3029,7 @@
 
   <!-- ===== TAB FLASHCARD NHỚ LẺ ===== -->
   <section class="tabpane" id="pane-flash">
-    <div class="card flash-page">
+    <div class="card flash-page"><div class="theon-subject-bg" id="theonSubjectBg" aria-hidden="true">TOÁN</div>
       <div class="theon-top"><h3>ThẻÔn</h3><input id="theonSearch" type="search" placeholder="Tìm bộ thẻ, thẻ, nhãn…"><div class="theon-avatar">T</div></div>
       <div class="mp-sub">Mục tiêu ghi nhớ 95%</div>
       <div id="flashDecks"></div>
@@ -6780,11 +6786,13 @@ function saveDeckOptions() {
   renderDeckOptions();
   showToast("Đã lưu tùy chọn bộ thẻ");
 }
+function syncSubjectBg(){const el=document.getElementById("theonSubjectBg");if(el){el.style.opacity="0";setTimeout(function(){el.textContent=flashDeck||"TOÁN";el.style.opacity="1";},150);}}
 function pickFlashDeck(v, openStudy) {
   flashStudyOpen = !!openStudy;
   flashDeck = v;
   if (v !== null) flashSubject = v;
   flashCurrent = null; flashFlipped = false;
+  syncSubjectBg();
   renderFlash();
 }
 function renderFlash() {
@@ -9399,7 +9407,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=138").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=139").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
