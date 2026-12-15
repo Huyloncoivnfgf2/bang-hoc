@@ -2744,6 +2744,15 @@
   .d-hero .d-quick{background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(255,255,255,.72));border-radius:22px;box-shadow:0 22px 48px rgba(31,31,30,.14),inset 0 1px 0 #fff}
   [data-act="attach"]{background:linear-gradient(135deg,#EEF2FF,#FDF2F8);border:1.5px dashed #8B5CF6;color:#6D28D9;font-weight:800;border-radius:14px;padding:9px 14px;box-shadow:0 8px 20px rgba(139,92,246,.16);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
   [data-act="attach"]:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(139,92,246,.24)}
+  #pane-tasks .card{background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(238,242,255,.94) 55%,rgba(253,242,248,.94));border:1px solid rgba(139,92,246,.22);border-radius:24px;box-shadow:0 24px 54px rgba(76,29,149,.13);padding:24px}
+  #pane-tasks h3{font-size:25px;letter-spacing:-.02em}
+  #pane-tasks .taskin{border-radius:14px;border:1.5px solid #E2E8F0;background:rgba(255,255,255,.92);padding:11px 14px;box-shadow:inset 0 1px 2px rgba(15,23,42,.04);transition:border-color .3s ease,box-shadow .3s ease}
+  #pane-tasks .taskin:focus{border-color:#8B5CF6;box-shadow:0 0 0 4px rgba(139,92,246,.16);outline:none}
+  #pane-tasks .fchip{border-radius:999px;padding:8px 15px;font-weight:700;background:rgba(255,255,255,.85);border:1.5px solid #E2E8F0;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
+  #pane-tasks .fchip:hover{transform:translateY(-2px)}
+  #pane-tasks .fchip.active{background:linear-gradient(135deg,#7C3AED,#EC4899);color:#fff;border-color:transparent;box-shadow:0 12px 26px rgba(168,85,247,.35)}
+  #taskAddBtn{background:linear-gradient(135deg,#7C3AED,#2563EB);border:0;border-radius:14px;padding:12px 20px;font-weight:800;box-shadow:0 14px 30px rgba(124,58,237,.32)}
+  #taskAddStar{border-radius:14px;font-size:19px;padding:9px 15px;background:#FFFBEB;border:1.5px solid #FDE68A}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -9370,7 +9379,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=131").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=132").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
