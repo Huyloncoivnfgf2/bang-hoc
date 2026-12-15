@@ -2789,6 +2789,9 @@
   #detailOverlay .xbtn{border:2px solid #1d1b2e;transition:transform 200ms ease}
   #detailOverlay .xbtn:hover{transform:rotate(90deg)}
   @media(prefers-reduced-motion:reduce){#detailOverlay,#detailOverlay .modal{animation:none}#detailOverlay .xbtn{transition:none}}
+  #detailOverlay{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .d-hero::before{animation:none}
+  body .row{contain:layout paint style;content-visibility:auto}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -9417,7 +9420,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=142").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=143").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
