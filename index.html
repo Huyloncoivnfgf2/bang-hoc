@@ -2734,6 +2734,9 @@
   body .row{backdrop-filter:none;-webkit-backdrop-filter:none;transition:transform .6s cubic-bezier(.22,1,.36,1),box-shadow .6s ease,border-color .6s ease;will-change:transform}
   body .row:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(31,41,55,.18),0 0 0 1px var(--subj-bar);border-color:var(--subj-bar)}
   body .row:active{transform:translateY(-1px)}
+  .d-hero{background:radial-gradient(circle at 92% -10%,rgba(255,255,255,.95),transparent 36%),radial-gradient(circle at 8% 115%,color-mix(in srgb,var(--subj-bar) 45%,#fff),transparent 48%),linear-gradient(125deg,color-mix(in srgb,var(--subj-bar) 52%,#fff),var(--subj-bg) 52%,#FFF3D6);box-shadow:inset 0 -1px 0 rgba(31,31,30,.08),0 20px 44px color-mix(in srgb,var(--subj-bar) 28%,transparent)}
+  .d-hero-mark{opacity:.28;font-size:76px;right:26px;top:34px}
+  .d-hero::after{border-color:rgba(255,255,255,.55);box-shadow:0 0 0 26px rgba(255,255,255,.16),0 0 0 58px rgba(255,255,255,.08)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -9319,7 +9322,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=125").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=126").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
