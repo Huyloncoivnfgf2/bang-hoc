@@ -3489,7 +3489,6 @@ document.addEventListener("click", function (e) {
     e.stopPropagation();
     showToast("✨ Bạn cần cập nhật dữ liệu trước đã nhé");
     noticeEl.scrollIntoView({ behavior: "smooth", block: "center" });
-    noticeEl.animate([{ transform: "scale(1)" }, { transform: "scale(1.02)" }, { transform: "scale(1)" }], { duration: 450 });
   }
 }, true);
 let toastTimer = null;
@@ -9317,7 +9316,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=120").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=121").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
