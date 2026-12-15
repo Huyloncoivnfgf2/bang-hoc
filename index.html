@@ -2758,6 +2758,10 @@
   .task-addbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;padding:0}
   .task-addbar #taskAddInput{flex:0 1 560px;order:-1;margin:0 auto}
   .task-addbar>*:not(#taskAddInput){flex:none}
+  .task-addbar{display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch;justify-content:flex-start;overflow-x:auto;padding-bottom:2px}
+  .task-addbar #taskAddInput{flex:1 1 260px;order:0;margin:0;min-width:200px}
+  .task-addbar #taskAddLink{flex:0 1 220px;min-width:150px}
+  .task-addbar button,.task-addbar select{white-space:nowrap}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -9384,7 +9388,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=134").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=135").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
