@@ -2779,6 +2779,16 @@
   .flash-page>*:not(.theon-subject-bg){position:relative;z-index:1}
   @media(prefers-color-scheme:dark){.flash-page{background:#1d1b2e}.theon-subject-bg{color:rgba(255,255,255,.05)}}
   @media(prefers-reduced-motion:reduce){.theon-subject-bg{transition:none}}
+  #detailOverlay{background:rgba(255,248,239,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:detailFade 200ms ease}
+  #detailOverlay .modal{background:#fff;border:2px solid #1d1b2e;border-radius:24px;box-shadow:6px 6px 0 #1d1b2e;animation:detailUp 280ms ease-out}
+  @keyframes detailFade{from{opacity:0}to{opacity:1}}
+  @keyframes detailUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  .d-hero::before{display:none}
+  .d-hero{border-radius:16px;overflow:hidden}
+  .d-kicker{background:#fff;color:#1d1b2e;border:2px solid #1d1b2e;box-shadow:3px 3px 0 #1d1b2e}
+  #detailOverlay .xbtn{border:2px solid #1d1b2e;transition:transform 200ms ease}
+  #detailOverlay .xbtn:hover{transform:rotate(90deg)}
+  @media(prefers-reduced-motion:reduce){#detailOverlay,#detailOverlay .modal{animation:none}#detailOverlay .xbtn{transition:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -9407,7 +9417,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=139").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=140").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
