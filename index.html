@@ -3489,7 +3489,7 @@ function showNotice(msg) {
     noticeEl.textContent = msg;
     noticeEl.style.cssText = "";
   }
-  noticeEl.classList.add("show");
+  noticeEl.classList.remove("show"); window.__sbNeedUpdate = /Cập nhật/.test(msg);
 }
 function hideNotice() { noticeEl.classList.remove("show"); window.__sbSynced = true; }
 document.addEventListener("click", function (e) {
@@ -3498,8 +3498,8 @@ document.addEventListener("click", function (e) {
   if (e.target.closest(".lesson-card, .tabbtn, .subj-card, .card, button, a")) {
     e.preventDefault();
     e.stopPropagation();
-    showToast("✨ Bạn cần cập nhật dữ liệu trước đã nhé");
-    noticeEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    showToast("✨ Bạn nên cập nhật dữ liệu trước để xem bản mới nhất nhé");
+    loadFromSheet();
   }
 }, true);
 let toastTimer = null;
@@ -9327,7 +9327,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=127").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=128").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
