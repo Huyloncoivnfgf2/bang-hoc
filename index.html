@@ -9295,7 +9295,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=116").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=117").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9311,7 +9311,13 @@ new MutationObserver(function (muts) {
   }
 })();
 setTimeout(function () {
-  if (currentEmail && !shareGuest) tokenOrSilent().then(function (tok) { if (tok) refreshWithToken(tok); }).catch(function () {});
+  if (currentEmail && !shareGuest) tokenOrSilent().then(function (tok) {
+    if (tok) refreshWithToken(tok);
+    else if (!sessionStorage.getItem("sb-auto-signin")) {
+      sessionStorage.setItem("sb-auto-signin", "1");
+      signIn().then(function (t) { if (t) refreshWithToken(t); }).catch(function () {});
+    }
+  }).catch(function () {});
 }, 1200);
 setInterval(function () {
   if (!document.hidden && currentEmail && !shareGuest) tokenOrSilent().then(function (tok) { if (tok) refreshWithToken(tok); }).catch(function () {});
