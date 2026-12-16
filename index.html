@@ -3045,6 +3045,17 @@
 
   <!-- ===== TAB FLASHCARD NHỚ LẺ ===== -->
   <section class="tabpane" id="pane-flash">
+    <div class="card" style="max-width:760px;margin:0 auto;padding:24px">
+      <h3>🧠 Flashcard · AnkiConnect</h3>
+      <p style="color:var(--muted)">Mở Anki trên máy tính, cài add-on AnkiConnect, rồi bấm kiểm tra kết nối.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn primary" id="ankiTest" type="button">Kiểm tra kết nối Anki</button>
+        <button class="btn" id="ankiSync" type="button">Đồng bộ bộ thẻ từ Anki</button>
+      </div>
+      <div id="ankiStatus" style="margin-top:14px;font-weight:700"></div>
+      <div id="ankiDecks" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px"></div>
+    </div>
+
     <div class="card flash-page"><div class="theon-subject-bg" id="theonSubjectBg" aria-hidden="true">TOÁN</div>
       <div class="theon-top"><h3>ThẻÔn</h3><input id="theonSearch" type="search" placeholder="Tìm bộ thẻ, thẻ, nhãn…"><div class="theon-avatar">T</div></div>
       <div class="mp-sub">Mục tiêu ghi nhớ 95%</div>
@@ -9427,7 +9438,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=154").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=155").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9452,6 +9463,16 @@ setInterval(function () {
 }, 300000);
 document.addEventListener("visibilitychange", function () {
   if (!document.hidden && currentEmail && !shareGuest) tokenOrSilent().then(function (tok) { if (tok) refreshWithToken(tok); }).catch(function () {});
+});
+</script>
+<script>
+async function ankiCall(action,params){const r=await fetch("http://127.0.0.1:8765",{method:"POST",body:JSON.stringify({action:action,version:6,params:params||{}})});const j=await r.json();if(j.error)throw new Error(j.error);return j.result}
+document.addEventListener("click",async function(e){
+ if(e.target.id==="ankiTest"||e.target.id==="ankiSync"){
+  const st=document.getElementById("ankiStatus");
+  try{st.textContent="Đang nối Anki…";const v=await ankiCall("version");const decks=await ankiCall("deckNames");st.textContent="Đã nối AnkiConnect v"+v+" · "+decks.length+" bộ thẻ";document.getElementById("ankiDecks").innerHTML=decks.map(function(d){return '<span class="fchip">'+d.replace(/</g,"&lt;")+'</span>'}).join("");}
+  catch(err){st.textContent="Chưa nối được Anki. Mở Anki + cài AnkiConnect rồi thử lại nhé.";}
+ }
 });
 </script>
 </body>
