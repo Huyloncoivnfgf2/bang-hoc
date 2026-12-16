@@ -9450,7 +9450,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=161").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=162").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9506,6 +9506,9 @@ document.addEventListener("click",async function(e){
 });
 document.addEventListener("submit",async function(e){if(e.target.id!=="ankiAddForm")return;e.preventDefault();const deck=document.getElementById("ankiDeck").value.trim(),model=document.getElementById("ankiModel").value,front=document.getElementById("ankiFront").value.trim(),back=document.getElementById("ankiBack").value.trim();if(!deck||!front||(model==="Basic"&&!back)){alert("Thiếu bộ, mặt trước hoặc mặt sau.");return}const fields=model==="Cloze"?{Text:front,"Back Extra":back}:{Front:front,Back:back};await ankiCall("addNote",{note:{deckName:deck,modelName:model,fields:fields,tags:document.getElementById("ankiTags").value.trim().split(/\s+/).filter(Boolean)}});alert("Đã thêm thẻ vào Anki.");ankiLoad()});
 document.addEventListener("keydown",function(e){if(!ankiCards.length)return;if(e.code==="Space"){e.preventDefault();const b=document.getElementById("ankiShow");if(b)b.click()}if(["1","2","3","4"].includes(e.key)&&ankiFlipped){const b=document.querySelector('[data-ease="'+e.key+'"]');if(b)b.click()}});
+</script>
+<script>
+["statusSel","recallSel","sortSel"].forEach(function(id){const el=document.getElementById(id);if(!el)return;const v=localStorage.getItem("sb-"+id);if(v!==null)el.value=v;el.addEventListener("change",function(){localStorage.setItem("sb-"+id,el.value);if(typeof renderAll==="function")renderAll()})});
 </script>
 </body>
 </html>
