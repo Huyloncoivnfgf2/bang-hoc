@@ -9448,7 +9448,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=166").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=167").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9511,6 +9511,9 @@ document.addEventListener("keydown",function(e){if(!ankiCards.length)return;if(e
 <script>
 async function openNrnFile(file){try{const ds=new DecompressionStream("gzip");const text=await new Response(file.stream().pipeThrough(ds)).text();const data=JSON.parse(text);const pages=data.doc.pages;let cur=0;const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#111;z-index:9999;overflow:auto;text-align:center;padding:12px";ov.innerHTML='<div style="position:sticky;top:0;display:flex;gap:8px;justify-content:center;padding:8px"><button class="btn" id="nrnPrev">Trang trước</button><span id="nrnInfo" style="color:#fff;font-weight:700"></span><button class="btn" id="nrnNext">Trang sau</button><button class="btn" id="nrnClose">Đóng</button></div><div id="nrnPage"></div>';document.body.appendChild(ov);function show(){const pg=pages[cur];document.getElementById("nrnInfo").textContent=(cur+1)+" / "+pages.length;document.getElementById("nrnPage").innerHTML=pg.items.filter(function(i){return i.type==="image"}).map(function(i){return '<img src="'+i.src+'" style="max-width:100%;background:#fff">'}).join("");ov.scrollTop=0}show();ov.querySelector("#nrnPrev").onclick=function(){if(cur>0){cur--;show()}};ov.querySelector("#nrnNext").onclick=function(){if(cur<pages.length-1){cur++;show()}};ov.querySelector("#nrnClose").onclick=function(){ov.remove()}}catch(e){alert("Không đọc được file .nrn: "+e.message)}}
 document.addEventListener("change",function(e){const f=e.target.files&&e.target.files[0];if(f&&f.name.toLowerCase().endsWith(".nrn"))openNrnFile(f)},true);
+</script>
+<script>
+document.addEventListener("click",async function(e){const a=e.target.closest("a.tasklink");if(!a)return;const href=a.href;const m=href.match(/drive\.google\.com\/file\/d\/([\w-]+)/);if(!m)return;e.preventDefault();e.stopPropagation();try{const tok=typeof getToken==="function"?getToken():null;const r=await fetch("https://www.googleapis.com/drive/v3/files/"+m[1]+"?alt=media",{headers:tok?{Authorization:"Bearer "+tok}:{}});if(!r.ok)throw new Error("Drive trả lỗi "+r.status);const blob=await r.blob();openNrnFile(new File([blob],"file.nrn"))}catch(err){alert("Chưa mở được file .nrn từ Drive: "+err.message)}},true);
 </script>
 </body>
 </html>
