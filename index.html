@@ -5646,7 +5646,7 @@ async function openFile(L, idx) {
   try {
     await loadPdfJs();
     const blob = await fetchFileBlob(f.id);
-    fileView.pdfDoc = await window.pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+    fileView.pdfDoc = await window.pdfjsLib.getDocument({ data: await new Promise(function(res,rej){const r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsArrayBuffer(blob)}) }).promise;
     try {
       const p1 = await fileView.pdfDoc.getPage(1);
       const w1 = p1.getViewport({ scale: 1 }).width;
@@ -9450,7 +9450,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=162").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=163").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
