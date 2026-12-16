@@ -3383,7 +3383,7 @@ window.signInGoogle = async function () {
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.addScope("https://www.googleapis.com/auth/spreadsheets");
-    provider.addScope("https://www.googleapis.com/auth/drive.file");
+    provider.addScope("https://www.googleapis.com/auth/drive.file");provider.addScope("https://www.googleapis.com/auth/drive.readonly");
     let res;
     try { res = await firebase.auth().signInWithPopup(provider); }
     catch (e) {
@@ -8615,7 +8615,7 @@ function signIn() {
     if (!fbReady) { showNotice("Chưa tải được thư viện đăng nhập Google - kiểm tra mạng rồi thử lại."); throw new Error("no-firebase"); }
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.addScope("https://www.googleapis.com/auth/spreadsheets");
-    provider.addScope("https://www.googleapis.com/auth/drive.file");
+    provider.addScope("https://www.googleapis.com/auth/drive.file");provider.addScope("https://www.googleapis.com/auth/drive.readonly");
     /* Nhắc Google đúng tài khoản web đang nhớ để khỏi hỏi chọn lại tài khoản. */
     if (currentEmail) provider.setCustomParameters({ login_hint: currentEmail });
     let res;
@@ -9448,7 +9448,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=167").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=168").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
