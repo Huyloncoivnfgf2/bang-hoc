@@ -9448,7 +9448,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=169").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=170").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9514,6 +9514,9 @@ document.addEventListener("change",function(e){const f=e.target.files&&e.target.
 </script>
 <script>
 document.addEventListener("click",async function(e){const a=e.target.closest("a.tasklink");if(!a)return;const href=a.href;const m=href.match(/drive\.google\.com\/file\/d\/([\w-]+)/);if(!m)return;e.preventDefault();e.stopPropagation();try{const tok=typeof getToken==="function"?getToken():null;const r=await fetch("https://www.googleapis.com/drive/v3/files/"+m[1]+"?alt=media",{headers:tok?{Authorization:"Bearer "+tok}:{}});if(!r.ok)throw new Error("Drive trả lỗi "+r.status);const blob=await r.blob();openNrnFile(new File([blob],"file.nrn"))}catch(err){alert("Chưa mở được file .nrn từ Drive: "+err.message)}},true);
+</script>
+<script>
+document.querySelectorAll("a.tasklink").forEach(function(a){if(a.href.includes("drive.google.com")){a.innerHTML="✏️ Xem bản vẽ tay";a.style.background="#fff7ed";a.style.color="#c2410c";a.style.border="1px solid #fed7aa";a.style.borderRadius="999px";a.style.padding="4px 10px";a.style.fontWeight="800"}});
 </script>
 </body>
 </html>
