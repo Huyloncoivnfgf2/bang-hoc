@@ -2936,9 +2936,6 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg>
       Việc cần làm <span class="cnt" id="tasksCnt" style="display:none">0</span>
     </button>
-    <button class="tabbtn" data-tab="flash" type="button">
-      🧠 Nhớ lẻ <span class="cnt" id="flashCnt" style="display:none">0</span>
-    </button>
     <button class="tabbtn" data-tab="pomo" type="button">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
       Pomodoro
@@ -9426,7 +9423,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=149").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=150").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
