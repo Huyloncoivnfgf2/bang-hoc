@@ -3007,7 +3007,7 @@
         <div class="chips" id="noteSubjChips" style="margin-bottom:10px"></div>
         <div class="ntoolbar" data-for="noteInput" id="noteToolbar"></div>
         <div id="noteInput" class="notetext rich" contenteditable="true" data-placeholder="Viết ghi chú… công thức gõ kiểu $x^2 + y^2 = r^2$"></div>
-        <label class="btn" style="margin-top:8px">📎 Đính kèm ảnh/file<input id="noteFiles" type="file" multiple hidden></label><div id="noteFileList"></div><div class="formerr" id="noteError"></div>
+        <label style="display:block;border:2px dashed #c7d2fe;border-radius:18px;padding:28px;text-align:center;margin-top:10px;cursor:pointer;background:#f8faff"><b>📎 Bấm để chọn ảnh/file tài liệu</b><div style="color:var(--muted);font-size:13px;margin-top:6px">Ảnh, PDF, tài liệu đều được</div><input id="noteFiles" type="file" multiple hidden></label><div id="noteFileList"></div><div class="formerr" id="noteError"></div>
         <div id="noteSaveInfo" style="font-size:13.5px;margin-top:10px">📁 Sẽ lưu vào môn: <b>Chung</b></div>
         <button class="btn primary" type="submit" id="noteSave" style="width:100%;justify-content:center;margin-top:8px">Lưu ghi chú</button>
         <button class="btn" type="button" style="width:100%;justify-content:center;margin-top:8px" onclick="togglePreview('noteInput','notePreview',this)">👀 Xem trước</button>
@@ -9447,7 +9447,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=189").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=190").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
