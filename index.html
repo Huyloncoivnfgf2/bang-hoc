@@ -6383,13 +6383,13 @@ async function saveNoteEdit(row) {
     loadNotes(true);
   } catch (e) { alert("Chưa sửa được: " + (e.message || e)); }
 }
-async function deleteNote(row) {
+async function deleteNote(row) { const oldNote = notes.find(function(n){return n.row===row;});
   if (!(await confirmDelete("Xoá ghi chú này?"))) return;
   const tok = await notesToken();
   if (!tok) { alert("Cần đăng nhập Google để xoá ghi chú."); return; }
   try {
     await writeNoteCells(tok, [{ range: NOTES_TAB + "!A" + row + ":C" + row, values: [["", "", ""]] }]);
-    showToast("Đã xoá ghi chú");
+    showToast("Đã xoá ghi chú", async function(){ if(oldNote) await writeNoteCells(tok,[{range:NOTES_TAB+"!A"+row+":C"+row,values:[[oldNote.time||"",oldNote.text||"",oldNote.subject||""]]}]); loadNotes(true); });
     loadNotes(true);
   } catch (e) { alert("Chưa xoá được: " + (e.message || e)); }
 }
@@ -7510,7 +7510,7 @@ async function deleteTask(id) {
   tasks = tasks.filter(function (x) { return !drop[x.id]; });
   if (expandedTaskId === id) expandedTaskId = null;
   saveTasksCache(); renderTasks();
-  try { await writeNoteCells(tok, data); showToast("Đã xoá việc."); }
+  try { await writeNoteCells(tok, data); showToast("Đã xoá việc.", async function(){ await writeNoteCells(tok, all.map(function(x){return {range:TASKS_TAB+"!A"+x.row+":L"+x.row, values:taskRowValues(x)}})); loadTasks(true); }); }
   catch (e) { showNotice("Không xoá được (" + (e.message || e) + ")."); loadTasks(true); }
 }
 async function moveTask(id, dir) {
@@ -9459,7 +9459,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=203").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=204").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
