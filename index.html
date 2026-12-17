@@ -1297,8 +1297,7 @@
     #imgOverlay .modal.imgrotated{padding:0}
     #imgOverlay .modal.imgrotated #imgTitle,
     #imgOverlay .modal.imgrotated .imghint,
-    #imgOverlay .modal.imgrotated #imgDownload,
-    #imgOverlay .modal.imgrotated #imgDelete{display:none !important}
+    
     #imgOverlay .modal.imgrotated #imgFrameWrap{position:fixed; inset:0; z-index:1}
     #imgOverlay .modal.imgrotated #imgZoomWrap{height:100dvh !important}
     #imgOverlay .modal.imgrotated .imgdlrow{margin:0}
@@ -9448,7 +9447,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=186").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=187").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
