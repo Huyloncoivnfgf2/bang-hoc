@@ -7639,7 +7639,7 @@ function taskRowHTML(t, isSub, num) {
       '</div>';
   if (expandedTaskId === t.id) h += taskDetailHTML(t, isSub);
   h += '</div>' +
-    '<button class="taskstar' + (t.star ? " on" : "") + '" type="button" data-act="star" title="Gắn dấu sao">' + (t.star ? "★" : "☆") + '</button>' +
+    '<button class="btn small" type="button" data-act="doing" style="' + (localStorage.getItem("doing:"+t.id)==="1"?"background:#f59e0b;color:#fff":"") + '">Đang làm</button><button class="taskstar' + (t.star ? " on" : "") + '" type="button" data-act="star" title="Gắn dấu sao">' + (t.star ? "★" : "☆") + '</button>' +
   '</div>';
   if (!isSub) subs.forEach(function (s) { h += taskRowHTML(s, true); });
   return h;
@@ -7745,7 +7745,7 @@ function onTaskClick(e) {
   const id = rowEl.getAttribute("data-id");
   const act = b.getAttribute("data-act");
   if (act === "done") toggleTaskDone(id);
-  else if (act === "star") { b.classList.add("burst"); setTimeout(function () { toggleTaskStar(id); }, 120); }
+  else if (act === "doing") { const k="doing:"+id; localStorage.getItem(k)==="1"?localStorage.removeItem(k):localStorage.setItem(k,"1"); renderTasks(); } else if (act === "star") { b.classList.add("burst"); setTimeout(function () { toggleTaskStar(id); }, 120); }
   else if (act === "expand") { expandedTaskId = expandedTaskId === id ? null : id; renderTasks(); }
   else if (act === "attach") { const fi = document.getElementById("tdAttach-" + id); if (fi) fi.click(); }
   else if (act === "save") saveTaskDetails(id);
@@ -9459,7 +9459,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=198").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=199").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
