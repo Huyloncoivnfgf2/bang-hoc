@@ -5272,7 +5272,7 @@ function fileSectionHTML() {
   return '<div class="d-sec d-media"><h4>📎 File bài làm (<span id="fileCount">0</span>)</h4><div id="fileList"></div>' +
     '<button class="btn" id="btnAddFile" type="button" style="width:100%;justify-content:center;margin-top:10px">📎 Thêm file PDF</button>' +
     '<input type="file" id="fileInput" accept=".pdf,application/pdf" multiple hidden>' +
-    '<div style="font-size:12.5px;color:var(--muted);margin-top:8px">PDF xem được ngay trên web, cuộn dọc xem hết các trang. Bài làm viết trong Xournal++ thì xuất ra PDF (File → Export as PDF) rồi đăng file PDF đó lên đây.</div></div>';
+    '</div>';
 }
 function workSectionHTML() {
   return '<div class="d-sec d-media" id="workSec"><button class="workhead" id="workToggle" type="button">✍️ Bài làm <span id="workCount" style="font-weight:600;color:var(--muted);font-size:13.5px"></span><span class="chev">▸</span></button>' +
@@ -5284,7 +5284,7 @@ function workSectionHTML() {
     '<div id="fileList" style="margin-top:14px"></div>' +
     '<button class="btn" id="btnAddFile" type="button" style="width:100%;justify-content:center;margin-top:10px">📎 Thêm file PDF</button>' +
     '<input type="file" id="fileInput" accept=".pdf,application/pdf" multiple hidden>' +
-    '<div style="font-size:12.5px;color:var(--muted);margin-top:8px">PDF xem được ngay trên web, cuộn dọc xem hết các trang. Bài làm viết trong Xournal++ thì xuất ra PDF (File → Export as PDF) rồi đăng file PDF đó lên đây.</div>' +
+    '' +
     '</div></div>';
 }
 function workSummary(L) {
@@ -9448,7 +9448,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=184").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=185").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
