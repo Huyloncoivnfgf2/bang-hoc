@@ -7633,7 +7633,7 @@ function taskRowHTML(t, isSub, num) {
       '<div class="taskmeta">' +
         (t.subject ? '<span class="tasksubj tasksubj-' + esc(t.subject) + '">' + ({TOÁN:'∑',LÝ:'⚡',HÓA:'🧪',SỬ:'🏺',VĂN:'✎'}[t.subject] || '✦') + ' ' + esc(t.subject) + '</span>' : "") + (taskView === "__ALL__" || taskView === "__STAR__" ? '<span class="tasklistchip">' + esc(t.list) + '</span>' : "") +
         (di ? '<span class="taskdate ' + di.cls + '">📅 ' + esc(di.text) + '</span>' : "") +
-        (t.desc ? (/^https?:\/\//.test(t.desc.trim()) ? '<a class="tasklink" href="' + esc(t.desc.trim()) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()"><img src="https://www.google.com/s2/favicons?domain=' + esc((t.desc.match(/https?:\/\/([^\/]+)/) || [])[1] || "") + '&sz=64" alt="" width="18" height="18">Mở link</a>' : '<span class="taskdescprev">' + esc(t.desc.length > 60 ? t.desc.slice(0, 60) + "…" : t.desc) + '</span>') : "") +
+        (t.desc ? ((t.desc.match(/https?:\/\/\S+/g)||[]).length ? (t.desc.match(/https?:\/\/\S+/g)||[]).map(function(u){return '<a class="tasklink" href="' + esc(u) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Mở link</a>'}).join(" ") : '<span class="taskdescprev">' + esc(t.desc.length > 60 ? t.desc.slice(0, 60) + "…" : t.desc) + '</span>') : "") +
         (subs.length ? '<span class="tasksubcnt">' + (subs.length - openSubs) + "/" + subs.length + ' việc phụ</span>' : "") +
       '</div>';
   if (expandedTaskId === t.id) h += taskDetailHTML(t, isSub);
@@ -9448,7 +9448,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=183").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=184").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
