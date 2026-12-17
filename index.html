@@ -6255,12 +6255,12 @@ function openImg(L, idx, kind) {
     function maybeAutoRotate() {
       if (!zim || !zim.naturalWidth) return;
       const phonePortrait = window.matchMedia("(max-width: 700px) and (orientation: portrait)").matches;
-      imgRotated = phonePortrait && (zim.naturalWidth / zim.naturalHeight >= 1.25);
+      const saved=localStorage.getItem("imgrot:"+zim.src);imgRotated=saved!==null?saved==="1":phonePortrait && (zim.naturalWidth / zim.naturalHeight >= 1.25);
       fitImgFrame();
     }
     const rotateBtn = document.getElementById("imgRotate");
     if (rotateBtn) rotateBtn.onclick = function () {
-      imgRotated = !imgRotated;
+      imgRotated = !imgRotated;try{localStorage.setItem("imgrot:"+zim.src,imgRotated?"1":"0")}catch(e){}
       imgZoom = { s: 1, tx: 0, ty: 0, ts: 1, ttx: 0, tty: 0 };
       fitImgFrame();
     };
@@ -9448,7 +9448,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=185").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=186").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
