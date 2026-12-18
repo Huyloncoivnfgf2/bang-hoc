@@ -4406,7 +4406,7 @@ async function submitReview(row, grade) {
     msg.style.color = "";
     msg.innerHTML = "✔ Đã ghi nhận - mức <b>" + grade.label + "</b>, Ổn định S mới " + (Math.round(res.s * 100) / 100) + ". Trang đang tải lại dữ liệu mới nhất.";
     document.getElementById("gradeDone").style.display = "";
-    showToast("Đã ghi nhận ôn bài ✔");
+    showToast("Đã ghi nhận ôn bài ✔", async function(){ const undo=[{range:SR_TAB+"!C"+row,values:[[raw[2]||""]]},{range:SR_TAB+"!E"+row,values:[[raw[4]||""]]},{range:SR_TAB+"!F"+row,values:[[raw[5]||""]]},{range:SR_TAB+"!M"+row,values:[[raw[12]||""]]},{range:SR_TAB+"!N"+row,values:[[raw[13]||""]]},{range:SR_TAB+"!R"+row,values:[[oldHist]]}]; await fetch("https://sheets.googleapis.com/v4/spreadsheets/"+SR_SHEET_ID+"/values:batchUpdate",{method:"POST",headers:hdr,body:JSON.stringify({valueInputOption:"USER_ENTERED",data:undo})}); refreshWithToken(tok); });
     refreshWithToken(tok);
   } catch (e) {
     msg.className = "review-msg is-error";
@@ -7557,7 +7557,7 @@ async function deleteTaskList(name) {
   taskLists = taskLists.filter(function (x) { return x !== name; });
   taskView = "__ALL__"; expandedTaskId = null;
   saveTasksCache(); renderTasks();
-  try { if (data.length) await writeNoteCells(tok, data); showToast("Đã xoá danh sách."); }
+  try { if (data.length) await writeNoteCells(tok, data); showToast("Đã xoá danh sách.", async function(){ await writeNoteCells(tok,inList.map(function(x){return{range:TASKS_TAB+"!A"+x.row+":L"+x.row,values:taskRowValues(x)}})); tasks=tasks.concat(inList); if(taskLists.indexOf(name)<0)taskLists.push(name); saveTasksCache(); renderTasks(); }); }
   catch (e) { showNotice("Không xoá được (" + (e.message || e) + ")."); loadTasks(true); }
 }
 async function clearDoneTasks() {
@@ -7570,7 +7570,7 @@ async function clearDoneTasks() {
   tasks.forEach(function (t) { if (drop[t.id]) data.push({ range: TASKS_TAB + "!A" + t.row + ":J" + t.row, values: [["", "", "", "", "", "", "", "", "", ""]] }); });
   tasks = tasks.filter(function (t) { return !drop[t.id]; });
   saveTasksCache(); renderTasks();
-  try { await writeNoteCells(tok, data); showToast("Đã xoá hết việc đã xong."); }
+  try { await writeNoteCells(tok, data); showToast("Đã xoá hết việc đã xong.", async function(){ const gone=tasks; const all=[]; doneTops.forEach(function(t){all.push(t); subtasksOf(t.id).forEach(function(x){all.push(x)})}); await writeNoteCells(tok,all.map(function(x){return{range:TASKS_TAB+"!A"+x.row+":L"+x.row,values:taskRowValues(x)}})); loadTasks(true); }); }
   catch (e) { showNotice("Không xoá được (" + (e.message || e) + ")."); loadTasks(true); }
 }
 function updateTasksBadge() {
@@ -9459,7 +9459,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=205").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=206").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
