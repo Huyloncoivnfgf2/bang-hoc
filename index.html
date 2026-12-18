@@ -7636,7 +7636,7 @@ function taskRowHTML(t, isSub, num) {
         (di ? '<span class="taskdate ' + di.cls + '">📅 ' + esc(di.text) + '</span>' : "") +
         (t.desc ? ((t.desc.match(/https?:\/\/\S+/g)||[]).length ? (t.desc.match(/https?:\/\/\S+/g)||[]).map(function(u){return '<a class="tasklink" href="' + esc(u) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Mở link</a>'}).join(" ") : '<span class="taskdescprev">' + esc(t.desc.length > 60 ? t.desc.slice(0, 60) + "…" : t.desc) + '</span>') : "") +
         (subs.length ? '<span class="tasksubcnt">' + (subs.length - openSubs) + "/" + subs.length + ' việc phụ</span>' : "") +
-      '</div>';
+      '</div>' + ((t.attachments||[]).length ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + t.attachments.map(function(a,ai){return '<a class="btn small" target="_blank" href="https://drive.google.com/file/d/'+esc(a.id)+'/view" style="text-decoration:none">'+(ai+1)+'. '+esc(a.name)+'</a>'}).join("") + '</div>' : "");
   if (expandedTaskId === t.id) h += taskDetailHTML(t, isSub);
   h += '</div>' +
     '<button class="doingbtn' + (localStorage.getItem("doing:"+t.id)==="1"?" on":"") + '" type="button" data-act="doing">Đang làm</button><button class="taskstar' + (t.star ? " on" : "") + '" type="button" data-act="star" title="Gắn dấu sao">' + (t.star ? "★" : "☆") + '</button>' +
@@ -9459,7 +9459,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=208").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=209").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
