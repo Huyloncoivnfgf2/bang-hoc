@@ -8634,7 +8634,7 @@ function signIn() {
     try { res = await firebase.auth().signInWithPopup(provider); }
     catch (e) {
       if (e && (e.code === "auth/popup-blocked" || e.code === "auth/cancelled-popup-request")) {
-        throw new Error("Trình duyệt chặn cửa sổ đăng nhập Google. Hãy cho phép popup rồi thử lại.");
+        await firebase.auth().signInWithRedirect(provider); return null;
       }
       throw e;
     }
@@ -9460,7 +9460,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=217").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=218").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
