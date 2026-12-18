@@ -41,7 +41,7 @@ cards.forEach(function(card,i){
  var box=card.querySelector('input[type=checkbox]');
  var btns=[].slice.call(card.querySelectorAll('button'));
  function apply(st,move){
-   btns.forEach(function(b){var on=b.textContent.trim()===st;b.style.background=on?colors[st]:'#fff';b.style.color=on?'#fff':'#111';b.style.borderColor=on?colors[st]:'#c7d2fe';b.style.transform=on?'scale(1.06)':'scale(1)';b.setAttribute('aria-pressed',on?'true':'false')});
+   btns.forEach(function(b){var on=b.textContent.trim()===st;b.style.setProperty('background',on?colors[st]:'#fff','important');b.style.setProperty('color',on?'#fff':'#111','important');b.style.setProperty('border-color',on?colors[st]:'#c7d2fe','important');b.style.transform=on?'scale(1.06)':'scale(1)';b.setAttribute('aria-pressed',on?'true':'false')});
    if(box)box.checked=(st==='Đã làm');
    card.style.opacity=st==='Đã làm'?'0.75':'1';
    if(move){ if(st==='Đã làm'){done.appendChild(card)} else if(card.parentNode===done){home.insertBefore(card,anchor)} }
