@@ -1506,7 +1506,10 @@
     font-size:10.5px; font-style:normal; font-weight:900; border:2px solid #fff}
   .gradeopt b{font-size:15.5px}
   .gradeopt .ghint{font-size:12.5px; line-height:1.38; margin-top:1px}
-  .gradeopt.selected{animation:gradePick .24s cubic-bezier(.34,1.7,.64,1)}
+  .gradeopt.selected{animation:gradePick .45s cubic-bezier(.34,1.7,.64,1);background:var(--grade-soft)!important;box-shadow:0 14px 34px -8px var(--grade-color),inset 0 0 0 2px var(--grade-color)}
+  .gradeopt.selected .gdot{animation:gradeSpin .55s cubic-bezier(.34,1.6,.64,1)}
+  @keyframes gradeSpin{0%{transform:scale(.7) rotate(0)}55%{transform:scale(1.35) rotate(-16deg)}100%{transform:scale(1.12) rotate(0)}}
+  .grade-burst{position:absolute;left:34px;top:50%;width:9px;height:9px;border-radius:3px;pointer-events:none;z-index:3}
   @keyframes gradePick{0%{transform:scale(.97)}55%{transform:scale(1.025) rotate(-.4deg)}100%{transform:scale(1)}}
   .review-msg{margin-top:10px; padding:9px 12px; font-size:13px; line-height:1.45}
   #gradeDone{position:sticky; bottom:0; min-height:50px; margin-top:10px !important;
@@ -4806,6 +4809,9 @@ function openGrade(L) {
     b.addEventListener("click", function () {
       document.querySelectorAll(".gradeopt").forEach(function (x) { x.classList.remove("selected"); });
       b.classList.add("selected");
+      var palettes=[["#DC2626","#F97316","#FACC15","#7C3AED"],["#D97706","#F59E0B","#FACC15","#EA580C"],["#5E6AD2","#38BDF8","#A78BFA","#34D399"],["#15803D","#22C55E","#A3E635","#FACC15"]];
+      var cols=palettes[+b.getAttribute("data-gi")]||palettes[2];
+      for(var pi=0;pi<18;pi++){var sp=document.createElement("span");sp.className="grade-burst";sp.style.background=cols[pi%4];if(pi%3===0)sp.style.borderRadius="50%";b.appendChild(sp);var ang=(Math.PI*2*pi)/18+Math.random()*.5,dist=55+Math.random()*85;sp.animate([{transform:"translate(-50%,-50%) scale(1) rotate(0deg)",opacity:1},{transform:"translate(calc(-50% + "+(Math.cos(ang)*dist)+"px),calc(-50% + "+(Math.sin(ang)*dist-26)+"px)) scale(.25) rotate("+(240+Math.random()*240)+"deg)",opacity:0}],{duration:680+Math.random()*260,easing:"cubic-bezier(.17,.84,.44,1)"}).onfinish=(function(el){return function(){el.remove()}})(sp)}
       submitReview(gradeRow, GRADE_LIST[+b.getAttribute("data-gi")]);
     });
   });
@@ -9510,7 +9516,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=240").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=241").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
