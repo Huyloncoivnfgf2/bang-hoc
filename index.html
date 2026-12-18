@@ -2836,7 +2836,7 @@
 .d-hero .d-recall{box-shadow:0 0 0 4px color-mix(in srgb,var(--recall-color) 22%,transparent),0 14px 34px color-mix(in srgb,var(--recall-color) 48%,transparent),inset 0 0 0 3px var(--recall-color)}
 .d-hero .d-quick-meta span:nth-child(1){background:#93C5FD}.d-hero .d-quick-meta span:nth-child(2){background:#F9A8D4}
 .d-hero .d-quick-meta span:nth-child(3){background:#86EFAC}.d-hero .d-quick-meta span:nth-child(4){background:#FCD34D}
-.mistakes-focus::before,.mistakes-focus::after,.mistake-icon,.mistake-tag,.d-hero::before,.d-hero .d-quick-bar i::after,.d-status::before{animation-iteration-count:infinite!important}
+.d-hero::before,.d-status::before{animation:none!important}
 @media(prefers-reduced-motion:reduce){.mistakes-focus::before,.mistakes-focus::after,.mistake-icon,.mistake-tag,.d-hero,.d-hero::before{animation:none!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -9504,7 +9504,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=235").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=236").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
