@@ -2837,6 +2837,7 @@
 .d-hero .d-quick-meta span:nth-child(1){background:#93C5FD}.d-hero .d-quick-meta span:nth-child(2){background:#F9A8D4}
 .d-hero .d-quick-meta span:nth-child(3){background:#86EFAC}.d-hero .d-quick-meta span:nth-child(4){background:#FCD34D}
 .d-hero::before,.d-status::before{animation:none!important}
+.mistake-icon,.mistake-tag{animation-iteration-count:infinite!important}
 @media(prefers-reduced-motion:reduce){.mistakes-focus::before,.mistakes-focus::after,.mistake-icon,.mistake-tag,.d-hero,.d-hero::before{animation:none!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -9504,7 +9505,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=237").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=238").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
