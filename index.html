@@ -3338,7 +3338,7 @@
           <span style="font-size:14px;font-weight:600;color:var(--ink)">Bấm để chọn file PDF bài làm</span>
           <span style="font-size:12.5px;color:var(--muted)">File PDF xem được ngay trên web (không bắt buộc)</span>
         </div>
-        <input type="file" id="fFileInput" accept=".pdf,application/pdf" multiple hidden>
+        <input type="file" id="fFileInput" accept=".pdf,.nrn,application/pdf" multiple hidden>
         <div id="fFileList" style="display:flex;flex-direction:column;gap:6px"></div>
       </div>
       <div class="flabel add-field add-mistakes">Ghi chú lỗi sai
@@ -5270,8 +5270,8 @@ function renderPhotos(L) {
 }
 function fileSectionHTML() {
   return '<div class="d-sec d-media"><h4>📎 File bài làm (<span id="fileCount">0</span>)</h4><div id="fileList"></div>' +
-    '<button class="btn" id="btnAddFile" type="button" style="width:100%;justify-content:center;margin-top:10px">📎 Thêm file PDF</button>' +
-    '<input type="file" id="fileInput" accept=".pdf,application/pdf" multiple hidden>' +
+    '<button class="btn" id="btnAddFile" type="button" style="width:100%;justify-content:center;margin-top:10px">📎 Thêm file PDF / .nrn</button>' +
+    '<input type="file" id="fileInput" accept=".pdf,.nrn,application/pdf" multiple hidden>' +
     '</div>';
 }
 function workSectionHTML() {
@@ -5282,8 +5282,8 @@ function workSectionHTML() {
     '<div style="font-size:12.5px;color:var(--muted);margin-top:6px;text-align:center">Trên máy tính: di chuột vào mục Bài làm rồi dán ảnh (Ctrl+V)</div>' +
     '<input type="file" id="workPhotoInput" accept="image/*" multiple hidden>' +
     '<div id="fileList" style="margin-top:14px"></div>' +
-    '<button class="btn" id="btnAddFile" type="button" style="width:100%;justify-content:center;margin-top:10px">📎 Thêm file PDF</button>' +
-    '<input type="file" id="fileInput" accept=".pdf,application/pdf" multiple hidden>' +
+    '<button class="btn" id="btnAddFile" type="button" style="width:100%;justify-content:center;margin-top:10px">📎 Thêm file PDF / .nrn</button>' +
+    '<input type="file" id="fileInput" accept=".pdf,.nrn,application/pdf" multiple hidden>' +
     '' +
     '</div></div>';
 }
@@ -5561,7 +5561,7 @@ function renderFiles(L) {
   const box = document.getElementById("fileList");
   if (!box) return;
   if (!L.files.length) {
-    box.innerHTML = '<div style="font-size:14px;color:var(--muted)">Chưa có file PDF bài làm.</div>';
+    box.innerHTML = '<div style="font-size:14px;color:var(--muted)">Chưa có file PDF/.nrn bài làm.</div>';
     return;
   }
   box.innerHTML = L.files.map(function (f, i) {
@@ -9459,7 +9459,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=206").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=207").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
