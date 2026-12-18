@@ -37,14 +37,14 @@ var saved={}; try{saved=JSON.parse(localStorage.getItem('de-thi-status-v1')||'{}
 function save(){try{localStorage.setItem('de-thi-status-v1',JSON.stringify(saved))}catch(e){}}
 cards.forEach(function(card,i){
  card.dataset.key='de'+i; card.dataset.home=card.parentNode===done?'':(card.previousElementSibling&&card.previousElementSibling.tagName==='H2'?card.previousElementSibling.textContent:'');
- var home=card.parentNode;
+ var home=card.parentNode; var anchor=card.nextElementSibling;
  var box=card.querySelector('input[type=checkbox]');
  var btns=[].slice.call(card.querySelectorAll('button'));
  function apply(st,move){
    btns.forEach(function(b){var on=b.textContent.trim()===st;b.style.background=on?colors[st]:'#fff';b.style.color=on?'#fff':'#111';b.style.borderColor=on?colors[st]:'#c7d2fe';b.style.transform=on?'scale(1.06)':'scale(1)';b.setAttribute('aria-pressed',on?'true':'false')});
    if(box)box.checked=(st==='Đã làm');
    card.style.opacity=st==='Đã làm'?'0.75':'1';
-   if(move){ if(st==='Đã làm'){done.appendChild(card)} else if(card.parentNode===done){home.appendChild(card)} }
+   if(move){ if(st==='Đã làm'){done.appendChild(card)} else if(card.parentNode===done){home.insertBefore(card,anchor)} }
  }
  btns.forEach(function(b){b.addEventListener('click',function(){var st=b.textContent.trim();saved[card.dataset.key]=st;save();apply(st,true)})});
  if(box)box.addEventListener('change',function(){var st=box.checked?'Đã làm':'Chưa làm';saved[card.dataset.key]=st;save();apply(st,true)});
