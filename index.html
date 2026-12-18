@@ -4359,7 +4359,7 @@ async function sheetsGetRaw(token, range) {
   return j.values || [];
 }
 /* Ghi nhận 1 lần ôn: tính FSRS y hệt script trong Sheet rồi ghi C/E/F/M/N/R */
-async function submitReview(row, grade) {
+async function submitReview(row, grade) { const tabAtGrade = SR_TAB;
   const msg = document.getElementById("reviewMsg");
   const btns = document.querySelectorAll(".gradeopt");
   btns.forEach(function (b) { b.disabled = true; });
@@ -4406,7 +4406,7 @@ async function submitReview(row, grade) {
     msg.style.color = "";
     msg.innerHTML = "✔ Đã ghi nhận - mức <b>" + grade.label + "</b>, Ổn định S mới " + (Math.round(res.s * 100) / 100) + ". Trang đang tải lại dữ liệu mới nhất.";
     document.getElementById("gradeDone").style.display = "";
-    showToast("Đã ghi nhận ôn bài ✔", async function(){ const undo=[{range:SR_TAB+"!C"+row,values:[[raw[2]||""]]},{range:SR_TAB+"!E"+row,values:[[raw[4]||""]]},{range:SR_TAB+"!F"+row,values:[[raw[5]||""]]},{range:SR_TAB+"!M"+row,values:[[raw[12]||""]]},{range:SR_TAB+"!N"+row,values:[[raw[13]||""]]},{range:SR_TAB+"!R"+row,values:[[oldHist]]}]; await fetch("https://sheets.googleapis.com/v4/spreadsheets/"+SR_SHEET_ID+"/values:batchUpdate",{method:"POST",headers:hdr,body:JSON.stringify({valueInputOption:"USER_ENTERED",data:undo})}); refreshWithToken(tok); });
+    showToast("Đã ghi nhận ôn bài ✔", async function(){ const undo=[{range:tabAtGrade+"!C"+row,values:[[raw[2]||""]]},{range:tabAtGrade+"!E"+row,values:[[raw[4]||""]]},{range:tabAtGrade+"!F"+row,values:[[raw[5]||""]]},{range:tabAtGrade+"!M"+row,values:[[raw[12]||""]]},{range:tabAtGrade+"!N"+row,values:[[raw[13]||""]]},{range:tabAtGrade+"!R"+row,values:[[oldHist]]}]; await fetch("https://sheets.googleapis.com/v4/spreadsheets/"+SR_SHEET_ID+"/values:batchUpdate",{method:"POST",headers:hdr,body:JSON.stringify({valueInputOption:"USER_ENTERED",data:undo})}); refreshWithToken(tok); });
     refreshWithToken(tok);
   } catch (e) {
     msg.className = "review-msg is-error";
@@ -5520,13 +5520,13 @@ async function uploadFileResumable(tok, folderId, file) {
 }
 function fileKind(name) {
   const n = (name || "").toLowerCase();
-  if (n.endsWith(".pdf")) return "pdf";
+  if (n.endsWith(".pdf")) return "pdf"; if (n.endsWith(".nrn")) return "nrn";
   return "";
 }
 async function uploadFiles(L, fileList) {
   const all = Array.prototype.slice.call(fileList || []);
   const files = all.filter(function (f) { return fileKind(f.name); });
-  if (!files.length) { if (all.length) showToast("Chỉ nhận file PDF nhé."); return; }
+  if (!files.length) { if (all.length) showToast("Chỉ nhận file PDF/.nrn nhé."); return; }
   const btn = document.getElementById("btnAddFile");
   const oldLabel = btn ? btn.textContent : "";
   if (btn) btn.disabled = true;
@@ -8979,7 +8979,7 @@ function renderAddFileList() {
 }
 function queueAddFiles(files) {
   const list = Array.prototype.slice.call(files || []).filter(function (f) { return f && fileKind(f.name); });
-  if (!list.length) { if (files && files.length) showToast("Chỉ nhận file PDF nhé."); return false; }
+  if (!list.length) { if (files && files.length) showToast("Chỉ nhận file PDF/.nrn nhé."); return false; }
   addFileFiles = addFileFiles.concat(list);
   renderAddFileList();
   return true;
@@ -9459,7 +9459,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=207").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=208").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
