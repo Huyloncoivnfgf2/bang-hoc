@@ -462,8 +462,8 @@
     50%{box-shadow:0 0 0 8px rgba(220,38,38,.22),0 18px 44px rgba(234,88,12,.42)}}
   @keyframes mistakeStripes{to{background-position:45px 0}}
   @keyframes mistakeShine{0%,55%{left:-90px}85%,100%{left:110%}}
-  @keyframes mistakeWiggle{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-9deg) scale(1.12)}55%{transform:rotate(8deg) scale(1.12)}80%{transform:rotate(-4deg) scale(1.05)}}
-  @keyframes mistakeBlink{0%,100%{opacity:1; transform:scale(1)}50%{opacity:.72; transform:scale(1.07)}}
+  @keyframes mistakeWiggle{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-16deg) scale(1.28)}45%{transform:rotate(14deg) scale(1.28)}70%{transform:rotate(-8deg) scale(1.15)}}
+  @keyframes mistakeBlink{0%,100%{opacity:1; transform:scale(1)}50%{opacity:.5; transform:scale(1.18)}}
   .mistake-head{display:flex; align-items:center; gap:12px; position:relative; z-index:1}
   .mistake-icon{flex:none; width:48px; height:48px; border-radius:50%; display:grid; place-items:center;
     background:radial-gradient(circle at 32% 28%,#FDE68A,#F97316 55%,#DC2626); color:#fff;
@@ -9476,7 +9476,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=230").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=231").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
