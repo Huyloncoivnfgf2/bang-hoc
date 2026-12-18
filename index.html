@@ -970,43 +970,63 @@
     border-radius:22px 22px 26px 26px; isolation:isolate;
     background:
       radial-gradient(circle at 88% -18%,rgba(255,255,255,.95),transparent 34%),
-      radial-gradient(circle at 72% 118%,var(--subj-bg),transparent 46%),
-      linear-gradient(128deg,color-mix(in srgb,var(--subj-bar) 34%,#fff) 0%,var(--subj-bg) 46%,#FFF1D6 100%);
-    box-shadow:inset 0 -1px 0 rgba(31,31,30,.06),0 16px 38px rgba(31,31,30,.08)}
+      radial-gradient(circle at 8% 115%,color-mix(in srgb,var(--subj-bar) 42%,transparent),transparent 48%),
+      radial-gradient(circle at 72% 118%,#FDE68A,transparent 46%),
+      linear-gradient(128deg,color-mix(in srgb,var(--subj-bar) 58%,#fff) 0%,var(--subj-bg) 42%,#FDE8F3 72%,#FFF1D6 100%);
+    background-size:auto,auto,auto,220% 220%;
+    box-shadow:inset 0 -1px 0 rgba(31,31,30,.06),0 20px 44px color-mix(in srgb,var(--subj-bar) 30%,transparent);
+    animation:heroIn .55s cubic-bezier(.2,1.4,.4,1) both,heroFlow 9s ease-in-out infinite alternate}
+  @keyframes heroIn{from{opacity:0; transform:translateY(-12px) scale(.985)}to{opacity:1; transform:none}}
+  @keyframes heroFlow{from{background-position:0 0,0 0,0 0,0% 50%}to{background-position:0 0,0 0,0 0,100% 50%}}
+  @keyframes recallPop{0%{transform:scale(.8) rotate(-3deg)}60%{transform:scale(1.1) rotate(1.5deg)}100%{transform:scale(1)}}
+  @keyframes barStripes{to{background-position:28px 0}}
+  @keyframes dotPulse{0%,100%{box-shadow:0 0 0 3px rgba(255,255,255,.8),0 0 0 5px color-mix(in srgb,var(--recall-color) 35%,transparent)}
+    50%{box-shadow:0 0 0 3px rgba(255,255,255,.8),0 0 0 10px color-mix(in srgb,var(--recall-color) 12%,transparent)}}
+  @keyframes chipIn{from{opacity:0; transform:translateY(8px) scale(.92)}to{opacity:1; transform:none}}
   .d-hero::before{content:""; position:absolute; inset:0 0 auto; height:7px; z-index:2;
-    background:linear-gradient(90deg,var(--subj-bar),#7C5CFC,#F0A6C0,#F6C177,var(--recall-color))}
+    background:linear-gradient(90deg,var(--subj-bar),#7C5CFC,#EC4899,#F59E0B,var(--recall-color),var(--subj-bar));
+    background-size:220% 100%; animation:heroFlow 5s linear infinite alternate}
   .d-hero::after{content:""; position:absolute; width:230px; height:230px; right:-92px; top:-118px; z-index:-1;
     border:34px solid rgba(255,255,255,.42); border-radius:50%}
   .d-hero-mark{position:absolute; right:18px; top:28px; z-index:-1; transform:rotate(-7deg);
     font-size:64px; line-height:1; font-weight:900; letter-spacing:-.06em; color:rgba(255,255,255,.30);
     -webkit-text-stroke:1.5px var(--subj-bar); opacity:.20; pointer-events:none; user-select:none}
   .d-kicker{display:inline-flex; align-items:center; gap:7px; padding:5px 10px; border-radius:999px;
-    background:var(--subj-fg); color:#fff; font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase;
-    box-shadow:0 8px 20px rgba(31,31,30,.18)}
-  #detailOverlay .d-hero h3{margin:13px 46px 9px 0; font-size:27px; line-height:1.22; font-weight:850;
-    letter-spacing:-.03em; color:var(--subj-fg)}
+    background:linear-gradient(90deg,var(--subj-fg),color-mix(in srgb,var(--subj-bar) 72%,#312E81)); color:#fff;
+    font-size:11px; font-weight:900; letter-spacing:.09em; text-transform:uppercase;
+    box-shadow:0 10px 24px color-mix(in srgb,var(--subj-bar) 45%,transparent); animation:chipIn .45s ease both}
+  #detailOverlay .d-hero h3{margin:14px 46px 10px 0; font-size:30px; line-height:1.2; font-weight:900;
+    letter-spacing:-.03em; color:var(--subj-fg); text-shadow:0 2px 0 rgba(255,255,255,.65),0 10px 26px rgba(255,255,255,.55);
+    animation:chipIn .5s .06s ease both}
   .d-hero .d-sub{color:var(--subj-fg)}
   .d-hero .subj{box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 6px 16px rgba(31,31,30,.10); font-weight:800}
   .d-status{display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px;
     background:rgba(255,255,255,.76); border:1px solid rgba(255,255,255,.92); color:var(--subj-fg);
     box-shadow:0 6px 18px rgba(31,31,30,.07); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px)}
   .d-status::before{content:""; width:8px; height:8px; border-radius:50%; background:var(--recall-color);
-    box-shadow:0 0 0 4px rgba(255,255,255,.72)}
+    animation:dotPulse 1.6s ease-in-out infinite}
   .d-hero .d-quick{margin-top:16px; padding:15px 16px; border:1px solid rgba(255,255,255,.92); border-radius:19px;
     background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(255,255,255,.62));
     box-shadow:0 16px 36px rgba(31,31,30,.10),inset 0 1px 0 #fff;
     backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px)}
-  .d-hero .d-recall{padding:8px 12px; border-radius:16px; background:#fff; font-size:34px;
-    box-shadow:0 10px 26px rgba(31,31,30,.12),inset 0 0 0 2px var(--recall-color)}
+  .d-hero .d-recall{padding:9px 14px; border-radius:18px; font-size:36px; font-weight:900;
+    background:linear-gradient(145deg,#fff,color-mix(in srgb,var(--recall-color) 16%,#fff));
+    box-shadow:0 12px 30px color-mix(in srgb,var(--recall-color) 38%,transparent),inset 0 0 0 3px var(--recall-color);
+    animation:recallPop .65s .12s cubic-bezier(.2,1.6,.4,1) both}
   .d-hero .d-quick-label b{font-size:14px; color:var(--subj-fg)}
   .d-hero .d-quick-label small{color:#55534E; font-weight:600}
-  .d-hero .d-quick-bar{height:12px; background:rgba(31,31,30,.10); box-shadow:inset 0 1px 3px rgba(31,31,30,.16)}
+  .d-hero .d-quick-bar{height:15px; border-radius:99px; background:rgba(31,31,30,.10); box-shadow:inset 0 1px 3px rgba(31,31,30,.16)}
   .d-hero .d-quick-bar i{position:relative; overflow:hidden; box-shadow:0 5px 14px rgba(31,31,30,.18)}
   .d-hero .d-quick-bar i::after{content:""; position:absolute; inset:0;
-    background:repeating-linear-gradient(115deg,rgba(255,255,255,.28) 0 7px,transparent 7px 14px)}
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.34) 0 8px,transparent 8px 16px);
+    background-size:28px 100%; animation:barStripes .8s linear infinite}
   .d-hero .d-quick-meta{gap:7px}
-  .d-hero .d-quick-meta span{padding:6px 10px; border-color:rgba(255,255,255,.95); color:#4B4944; font-weight:600;
-    box-shadow:0 6px 16px rgba(31,31,30,.07)}
+  .d-hero .d-quick-meta span{padding:7px 11px; border:1.5px solid rgba(255,255,255,.95); color:#33302B; font-weight:700;
+    box-shadow:0 8px 18px rgba(31,31,30,.10); animation:chipIn .45s ease both; transition:transform .18s ease}
+  .d-hero .d-quick-meta span:hover{transform:translateY(-2px) scale(1.04)}
+  .d-hero .d-quick-meta span:nth-child(2){animation-delay:.07s}
+  .d-hero .d-quick-meta span:nth-child(3){animation-delay:.14s}
+  .d-hero .d-quick-meta span:nth-child(4){animation-delay:.21s}
   .d-hero .d-quick-meta span:nth-child(1){background:#EAF2FF}
   .d-hero .d-quick-meta span:nth-child(2){background:#FFF0F5}
   .d-hero .d-quick-meta span:nth-child(3){background:#EAF8EE}
@@ -9476,7 +9496,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=231").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=232").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
