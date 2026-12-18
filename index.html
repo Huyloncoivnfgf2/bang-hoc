@@ -2843,7 +2843,7 @@
       <button class="btn boardbtn active" id="boardStudy" type="button">📚 Bảng học</button>
       <button class="btn boardbtn" id="boardEx" type="button">📝 Bảng bài tập</button>
     </div>
-    <div class="webswitch"><span class="wslbl">Chuyển web:</span><a class="wsbtn" href="https://huyloncoivnfgf2.github.io/thuvien-bammay/">🎬 Bấm Máy</a></div>
+    <div class="webswitch"><span class="wslbl">Chuyển web:</span><a class="wsbtn" href="https://huyloncoivnfgf2.github.io/thuvien-bammay/">🎬 Bấm Máy</a><a class="wsbtn" href="de-thi/">📚 Đề các Sở</a></div>
   </header>
 
     <div id="missingPanel" class="missing-panel" style="display:none"></div>
@@ -9460,7 +9460,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=228").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=229").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
