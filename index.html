@@ -1492,7 +1492,12 @@
   .gradeopt:nth-child(3){animation-delay:.06s}
   .gradeopt:nth-child(4){animation-delay:.09s}
   @keyframes gradeIn{from{opacity:0; transform:translateY(8px) scale(.985)}to{opacity:1; transform:none}}
-  .gradeopt:hover:not(:disabled){transform:translateY(-2px) rotate(-.25deg)}
+  .gradeopt:hover:not(:disabled){transform:translateY(-3px) rotate(-.6deg) scale(1.015)}
+  .gradeopt .gdot{transition:transform .18s ease}
+  .gradeopt:hover .gdot{transform:rotate(-10deg) scale(1.18)}
+  .gradeopt .garrow{transition:transform .18s ease}
+  .gradeopt:hover .garrow{transform:translateX(4px) scale(1.15)}
+  .gradeopt:nth-child(even):hover:not(:disabled){transform:translateY(-3px) rotate(.6deg) scale(1.015)}
   .gradeopt:active:not(:disabled){transform:scale(.975)}
   .gradeopt .gdot{position:relative; width:42px; height:42px; border-radius:14px;
     background:var(--grade-soft); font-size:23px; box-shadow:inset 0 0 0 1.5px var(--grade-color)}
@@ -3302,11 +3307,11 @@
     <button class="xbtn" id="gradeClose" type="button" aria-label="Đóng">✕</button>
     <div class="grade-hero">
       <span class="grade-kicker">CHẤM MỨC NHỚ</span>
-      <h3>Bạn nhớ bài này ở mức nào?</h3>
+      <h3>Não ơi, bài này nhớ tới đâu rồi? 🧠</h3>
       <p class="grade-topic" id="gradeTopic"></p>
     </div>
     <div class="grade-body">
-      <p class="grade-guide">Chấm thật lòng nhé, não không biết nói dối đâu 😄</p>
+      <p class="grade-guide">Chấm thật lòng nhé, FSRS đang nhìn đấy 👀 nói dối là mai nó dí ôn tiếp 😄</p>
       <div class="grade-list" id="gradeList"></div>
       <div class="review-msg" id="reviewMsg"></div>
       <button class="btn primary" id="gradeDone" type="button" style="width:100%;justify-content:center;display:none;margin-top:12px">Xong</button>
@@ -4381,10 +4386,10 @@ function fsrsReview(w, state, rating, elapsedDays) {
 }
 
 const GRADE_LIST = [
-  { label: "Rất khó", rating: 1, color: "#DC2626", soft: "#FDECEC", emoji: "😵", hint: "Não trắng xoá… xem đáp án mới nhớ ra." },
-  { label: "Khó", rating: 2, color: "#D97706", soft: "#FDF3E3", emoji: "🥵", hint: "Vắt óc mới ra, còn thiếu ý quan trọng." },
-  { label: "Bình thường", rating: 3, color: "#5E6AD2", soft: "#EEF0FC", emoji: "😌", hint: "Nhớ đúng, đủ ý, chỉ hơi chậm một nhịp." },
-  { label: "Dễ", rating: 4, color: "#15803D", soft: "#E7F6EC", emoji: "🚀", hint: "Bật ra ngay, trơn tru như đã thuộc lòng." }
+  { label: "Rất khó", rating: 1, color: "#DC2626", soft: "#FDECEC", emoji: "😵", hint: "Não báo: thuê bao quý khách vừa gọi… không nhớ nổi 😵‍💫" },
+  { label: "Khó", rating: 2, color: "#D97706", soft: "#FDF3E3", emoji: "🥵", hint: "Vắt óc như vắt cam, ra được nửa cốc 🍊" },
+  { label: "Bình thường", rating: 3, color: "#5E6AD2", soft: "#EEF0FC", emoji: "😌", hint: "Nhớ được, não load hơi lâu nhưng vẫn tới nơi 😌" },
+  { label: "Dễ", rating: 4, color: "#15803D", soft: "#E7F6EC", emoji: "🚀", hint: "Bật ra trong 0,1 giây, não nay đỉnh chóp 🚀" }
 ];
 function vnParts() {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Saigon", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
@@ -9505,7 +9510,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=239").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=240").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
