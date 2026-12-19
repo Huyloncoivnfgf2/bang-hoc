@@ -10,7 +10,7 @@ main>p b{color:#b3402a!important}
 main>div:first-of-type{margin-top:26px;padding:0 0 14px!important;background:#f7f6f3!important;border-bottom:1px solid #e3e0d8}
 main>div:first-of-type button{font:inherit;font-size:15px;font-weight:700;padding:9px 20px!important;border-radius:999px!important;border:1px solid #d8d3c8!important;background:#fff!important;color:#191817!important;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
 main>div:first-of-type button:hover{border-color:#191817!important}
-main>div:first-of-type button:nth-child(1){background:#191817!important;color:#fff!important;border-color:#191817!important}
+button[onclick="showM(0)"]{background:#191817!important;color:#fff!important;border-color:#191817!important}
 h2{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8a857a;margin:38px 0 6px}
 .card{background:#fff;border:1px solid #e6e2d9;border-radius:16px;padding:20px 22px;margin:12px 0;box-shadow:0 1px 2px rgba(25,24,23,.05);transition:border-color .18s,box-shadow .18s,transform .18s;animation:cardIn .45s ease both}
 .card:nth-of-type(3){animation-delay:.05s}.card:nth-of-type(4){animation-delay:.1s}.card:nth-of-type(5){animation-delay:.15s}
@@ -30,9 +30,9 @@ h2{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
 @media(max-width:640px){main{padding:24px 14px 54px}.card{padding:17px}.card a{padding:11px 16px;font-size:14.5px}}
 @media(prefers-reduced-motion:reduce){.card{animation:none;transition:none}}
 
-main>div:first-of-type button:nth-child(1){background:#1d4ed8!important;border-color:#1d4ed8!important;color:#fff!important}
-main>div:first-of-type button:nth-child(2){background:#fff!important;border-color:#f59e0b!important;color:#b45309!important}
-main>div:first-of-type button:nth-child(3){background:#fff!important;border-color:#16a34a!important;color:#15803d!important}
+button[onclick="showM(0)"]{background:#1d4ed8!important;border-color:#1d4ed8!important;color:#fff!important}
+button[onclick="showM(1)"]{background:#fff!important;border-color:#f59e0b!important;color:#b45309!important}
+button[onclick="showM(2)"]{background:#fff!important;border-color:#16a34a!important;color:#15803d!important}
 .card{border-left:6px solid #d8d3c8}
 .card.subj-0{border-left-color:#2563eb}.card.subj-1{border-left-color:#f59e0b}.card.subj-2{border-left-color:#16a34a}
 .newbanner{margin-top:20px;background:#191817;color:#fff;border-radius:16px;padding:16px 18px;display:flex;gap:12px;align-items:flex-start}
