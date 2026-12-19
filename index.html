@@ -9530,7 +9530,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=269").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=270").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9642,6 +9642,11 @@ document.addEventListener("paste", function (e) {
   if (inEdit) { window.pendingNoteEditFiles = (window.pendingNoteEditFiles || []).concat(files); renderNoteEditFiles(); }
   else { window.pendingNoteFiles = (window.pendingNoteFiles || []).concat(files); renderNoteFiles(); }
 });
+</script>
+
+<script>
+async function fixNoteImgs(){for(const img of document.querySelectorAll(".note-text img:not([data-fixed])")){img.dataset.fixed="1";const m=(img.src||"").match(/thumbnail\?id=([\w-]+)/);img.style.cssText="width:220px;max-width:100%;height:auto;border-radius:14px;cursor:zoom-in;display:block;margin:8px 0";img.onclick=function(){img.style.width=img.style.width==="100%"?"220px":"100%"};if(!m)continue;try{const tok=typeof getToken==="function"?getToken():null;if(!tok)continue;const r=await fetch("https://www.googleapis.com/drive/v3/files/"+m[1]+"?alt=media",{headers:{Authorization:"Bearer "+tok}});if(r.ok){img.src=URL.createObjectURL(await r.blob())}}catch(e){}}}
+new MutationObserver(fixNoteImgs).observe(document.body,{childList:true,subtree:true});fixNoteImgs();
 </script>
 </body>
 </html>
