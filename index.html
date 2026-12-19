@@ -9530,7 +9530,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=271").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=272").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9647,6 +9647,10 @@ document.addEventListener("paste", function (e) {
 <script>
 async function fixNoteImgs(){for(const a of document.querySelectorAll(".note-text a[href*='drive.google.com/file/d/']:not([data-imgdone])")){if(!/\.(png|jpe?g|gif|webp)/i.test(a.textContent))continue;a.dataset.imgdone="1";const m=a.href.match(/file\/d\/([\w-]+)/);if(!m)continue;const img=document.createElement("img");img.alt=a.textContent;a.parentNode.insertBefore(img,a)}for(const img of document.querySelectorAll(".note-text img:not([data-fixed])")){img.dataset.fixed="1";let m=(img.src||"").match(/thumbnail\?id=([\w-]+)/);if(!m&&img.nextElementSibling&&img.nextElementSibling.href)m=img.nextElementSibling.href.match(/file\/d\/([\w-]+)/);img.style.cssText="width:220px;max-width:100%;height:auto;border-radius:14px;cursor:zoom-in;display:block;margin:8px 0";img.onclick=function(){img.style.width=img.style.width==="100%"?"220px":"100%"};if(!m)continue;try{const tok=typeof getToken==="function"?getToken():null;if(!tok)continue;const r=await fetch("https://www.googleapis.com/drive/v3/files/"+m[1]+"?alt=media",{headers:{Authorization:"Bearer "+tok}});if(r.ok){img.src=URL.createObjectURL(await r.blob())}}catch(e){}}}
 new MutationObserver(fixNoteImgs).observe(document.body,{childList:true,subtree:true});fixNoteImgs();
+</script>
+
+<script>
+document.addEventListener("click",function(e){const img=e.target.closest(".photogrid img,.note-text img");if(!img||img.closest("#imgZoom"))return;e.preventDefault();e.stopPropagation();const o=document.createElement("div");o.id="imgZoom";o.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none";const im=document.createElement("img");im.src=img.src;im.style.cssText="max-width:96vw;max-height:94vh;cursor:zoom-in;transition:transform .2s;user-select:none;-webkit-user-drag:none";let sc=1,tx=0,ty=0,drag=null,pinch=0;function ap(){im.style.transform="translate("+tx+"px,"+ty+"px) scale("+sc+")";im.style.cursor=sc>1?"grab":"zoom-in"}im.onclick=function(ev){ev.stopPropagation();if(sc===1){sc=2.2}else{sc=1;tx=ty=0}ap()};o.onwheel=function(ev){ev.preventDefault();sc=Math.min(5,Math.max(1,sc+(ev.deltaY<0?.25:-.25)));if(sc===1)tx=ty=0;ap()};o.onpointerdown=function(ev){drag={x:ev.clientX-tx,y:ev.clientY-ty}};o.onpointermove=function(ev){if(drag&&sc>1){tx=ev.clientX-drag.x;ty=ev.clientY-drag.y;ap()}};o.onpointerup=function(){drag=null};o.ontouchmove=function(ev){if(ev.touches.length===2){ev.preventDefault();const d=Math.hypot(ev.touches[0].clientX-ev.touches[1].clientX,ev.touches[0].clientY-ev.touches[1].clientY);if(pinch)sc=Math.min(5,Math.max(1,sc*d/pinch));pinch=d;ap()}};o.ontouchend=function(){pinch=0};const x=document.createElement("button");x.textContent="✕";x.style.cssText="position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:none;background:#fff;font-size:20px;font-weight:900;cursor:pointer";x.onclick=function(){o.remove()};o.onclick=function(ev){if(ev.target===o)o.remove()};o.appendChild(im);o.appendChild(x);document.body.appendChild(o)},true);
 </script>
 </body>
 </html>
