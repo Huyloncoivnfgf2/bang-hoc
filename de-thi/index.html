@@ -46,6 +46,12 @@ button[onclick="showM(2)"]{background:#fff!important;border-color:#16a34a!import
 .card button{padding:6px 10px!important;font-size:13px!important;white-space:nowrap}
 .card span{font-size:12.5px!important}
 }
+
+@keyframes needCheck{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.55)}50%{box-shadow:0 0 0 7px rgba(245,158,11,0)}}
+.card.needcheck{border-color:#f59e0b!important;animation:needCheck 1.6s ease-in-out infinite}
+.card.checkedok{border-color:#16a34a!important}
+.needbadge{display:inline-flex;align-items:center;gap:5px;margin:10px 0 0;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:900;background:#fff7ed;color:#b45309;border:1px solid #f59e0b}
+.needbadge.ok{background:#f0fdf4;color:#15803d;border-color:#16a34a}
 </style><main><a href="../">← Bảng học</a><h1>📚 Đề thi thử các Sở 2027</h1><p>Chỉ Toán · Lý · Hóa, cập nhật trong ngày khi có đề mới · Danh sách cập nhật <b style="color:#db2777">19/12/2026</b>, đề mới ghi ngày ra đề.</p><div class="newbanner" style="background:#191817;color:#fff"><span class="bell">🔔</span><div><b><span class="dot"></span>Mới cập nhật · 19/12/2026</b><p style="color:#f5f0e6"><b style="color:#fbbf24">Vật lí:</b> thêm đề Thanh Hóa — trường Lê Hoàn thi thử lần 1 (đề + lời giải + chữa YouTube).<br><b style="color:#93c5fd">Toán:</b> Quảng Ninh cuối HK1 17/12/2026 thêm link chữa YouTube Thầy Đỗ Văn Đức.</p></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;background:#eef2ff;padding:10px 0;z-index:2"><button style="border-radius:999px;padding:8px 16px;border:1px solid #c7d2fe;background:#1d4ed8;color:#fff;font-weight:800;cursor:pointer;font-family:inherit;transition:all .25s" onclick="showM(0)">Toán</button><button style="border-radius:999px;padding:8px 16px;border:1px solid #c7d2fe;background:#fff7ed;color:#b45309;border-color:#f59e0b;font-weight:800;cursor:pointer;font-family:inherit;transition:all .25s" onclick="showM(1)">Lý</button><button style="border-radius:999px;padding:8px 16px;border:1px solid #c7d2fe;background:#f0fdf4;color:#15803d;border-color:#16a34a;font-weight:800;cursor:pointer;font-family:inherit;transition:all .25s" onclick="showM(2)">Hóa</button></div><script>function showM(n){document.querySelectorAll("h2").forEach((h,i)=>{let show=n===3?i>=3:i===n;h.style.display=show?"":"none";let e=h.nextElementSibling;while(e&&e.tagName!=="H2"){e.style.display=show?"":"none";e=e.nextElementSibling}})}showM(0)</script>
 <h2>Toán (90 phút)</h2>
 <div class=card><input type=checkbox style="width:20px;height:20px;vertical-align:middle;margin-right:8px"><b>Hà Nội</b> <span class=tag>Sở ra chung</span><span style="float:right;background:#fdf2f8;color:#db2777;font-weight:900;border-radius:999px;padding:4px 10px">📅 18/12/2026</span><br><a target=_blank href="https://tailieuonthi.edu.vn/de-khao-sat-chat-luong-hoc-sinh-lop-12-toan-so-gddt-ha-noi-2026-2027/">⬇ Tải đề ↗</a> · <a target=_blank href="https://tailieuonthi.edu.vn/de-khao-sat-chat-luong-hoc-sinh-lop-12-toan-so-gddt-ha-noi-2026-2027/">⬇ Đáp án ↗</a><div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="color:#64748b;font-weight:700;font-size:13px">Bạn đã làm chưa:</span><button style="border-radius:999px;padding:8px 16px;border:1px solid #c7d2fe;background:#fff;font-weight:800;cursor:pointer;font-family:inherit;transition:all .25s">Chưa làm</button><button style="border-radius:999px;padding:8px 16px;border:1px solid #c7d2fe;background:#fff;font-weight:800;cursor:pointer;font-family:inherit;transition:all .25s">Đang làm</button><button style="border-radius:999px;padding:8px 16px;border:1px solid #c7d2fe;background:#fff;font-weight:800;cursor:pointer;font-family:inherit;transition:all .25s">Đã làm</button></div></div>
@@ -95,16 +101,19 @@ cards.forEach(function(card,i){
  card.appendChild(crow);
  var cbtns=[].slice.call(crow.querySelectorAll('button'));var ccolors={'Chưa':'#7c3aed','Đang':'#db2777','Rồi':'#0d9488'};
  function capply(st){cbtns.forEach(function(b){var on=b.dataset.ck===st;b.style.setProperty('background',on?ccolors[st]:'#fff','important');b.style.setProperty('color',on?'#fff':'#111','important');b.style.setProperty('border-color',on?ccolors[st]:'#c7d2fe','important');b.style.transform=on?'scale(1.06)':'scale(1)'})}
- cbtns.forEach(function(b){b.addEventListener('click',function(){var st=ck[card.dataset.key]===b.dataset.ck?'':b.dataset.ck;ck[card.dataset.key]=st;try{localStorage.setItem('de-thi-check-v1',JSON.stringify(ck))}catch(e){}capply(st)})});
+ cbtns.forEach(function(b){b.addEventListener('click',function(){var st=ck[card.dataset.key]===b.dataset.ck?'':b.dataset.ck;ck[card.dataset.key]=st;try{localStorage.setItem('de-thi-check-v1',JSON.stringify(ck))}catch(e){}capply(st);if(card._refreshBadge)card._refreshBadge()})});
  if(ck[card.dataset.key])capply(ck[card.dataset.key]);
+ var badge=document.createElement('div');card.appendChild(badge);
+ function refreshBadge(){var st=saved[card.dataset.key],c=ck[card.dataset.key];card.classList.toggle('needcheck',st==='Đã làm'&&c!=='Rồi');card.classList.toggle('checkedok',st==='Đã làm'&&c==='Rồi');if(box)box.checked=(st==='Đã làm');if(st==='Đã làm'&&c!=='Rồi'){badge.className='needbadge';badge.textContent='⚠️ Đã làm nhưng chưa chữa đáp án';badge.style.display='inline-flex'}else if(st==='Đã làm'&&c==='Rồi'){badge.className='needbadge ok';badge.textContent='✅ Đã làm + đã check đáp án';badge.style.display='inline-flex'}else{badge.style.display='none'}}
+ card._refreshBadge=refreshBadge;refreshBadge();
  function apply(st,move){
    btns.forEach(function(b){var on=b.textContent.trim()===st;b.style.setProperty('background',on?colors[st]:'#fff','important');b.style.setProperty('color',on?'#fff':'#111','important');b.style.setProperty('border-color',on?colors[st]:'#c7d2fe','important');b.style.transform=on?'scale(1.06)':'scale(1)';b.setAttribute('aria-pressed',on?'true':'false')});
    if(box)box.checked=(st==='Đã làm');
    card.style.opacity=st==='Đã làm'?'0.75':'1';
    if(move){ if(st==='Đã làm'){done.appendChild(card)} else if(card.parentNode===done){home.insertBefore(card,anchor)} }
  }
- btns.forEach(function(b){b.addEventListener('click',function(){var st=b.textContent.trim();saved[card.dataset.key]=st;save();apply(st,true)})});
- if(box)box.addEventListener('change',function(){var st=box.checked?'Đã làm':'Chưa làm';saved[card.dataset.key]=st;save();apply(st,true)});
+ btns.forEach(function(b){b.addEventListener('click',function(){var st=b.textContent.trim();saved[card.dataset.key]=st;save();apply(st,true);if(card._refreshBadge)card._refreshBadge()})});
+ if(box)box.addEventListener('change',function(){var st=box.checked?'Đã làm':'Chưa làm';saved[card.dataset.key]=st;save();apply(st,true);if(card._refreshBadge)card._refreshBadge()});
  var st=saved[card.dataset.key]; if(st)apply(st,true);
 });
 })();
