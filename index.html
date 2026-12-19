@@ -3093,7 +3093,7 @@ body.custom-bg.glass-bg .note-entry{background:rgba(255,255,255,.97)!important}
       <div class="chips" id="taskListChips" style="margin-bottom:10px"></div>
       <div class="task-addbar">
         <input class="taskin" id="taskAddInput" style="flex:1;min-width:200px" placeholder="Thêm việc cần làm… rồi Enter" autocomplete="off">
-        <button class="btn small" id="taskAddStar" type="button" title="Gắn sao ngay">☆</button><select class="taskin" id="taskAddSubject" style="width:auto"><option value="">Môn</option><option>TOÁN</option><option>LÝ</option><option>HÓA</option><option>SỬ</option><option>VĂN</option></select><input class="taskin" id="taskAddLink" style="flex:.7;min-width:170px" placeholder="🔗 Chèn link (không bắt buộc)" autocomplete="off"><button class="btn small" id="taskAddAttach" type="button" data-act="attach">📎 File / ảnh</button><input type="file" id="taskAddFiles" multiple hidden><button class="btn primary small" id="taskAddBtn" type="button">+ Thêm việc</button>
+        <button class="btn small" id="taskAddStar" type="button" title="Gắn sao ngay">☆</button><select class="taskin" id="taskAddSubject" style="width:auto"><option value="">Môn</option><option>TOÁN</option><option>LÝ</option><option>HÓA</option><option>SỬ</option><option>VĂN</option></select><input class="taskin" id="taskAddLink" style="flex:.7;min-width:170px" placeholder="🔗 Dán nhiều link, cách nhau dấu cách" autocomplete="off"><button class="btn small" id="taskAddAttach" type="button" data-act="attach">📎 File / ảnh</button><input type="file" id="taskAddFiles" multiple hidden><button class="btn primary small" id="taskAddBtn" type="button">+ Thêm việc</button>
         <select id="taskSortSel" aria-label="Sắp xếp việc" class="taskin" style="width:auto">
           <option value="order">Thứ tự của tôi</option>
           <option value="date">Ngày</option>
@@ -7798,7 +7798,7 @@ function submitAddTask() {
   const v = inp.value.trim(); if (!v) { inp.focus(); return; }
   const linkIn = document.getElementById("taskAddLink");
   const starBtn = document.getElementById("taskAddStar");
-  const subjIn = document.getElementById("taskAddSubject"); const opts = { subject: subjIn ? subjIn.value : "", desc: linkIn ? linkIn.value.trim() : "", star: !!(starBtn && starBtn.classList.contains("on")) };
+  const subjIn = document.getElementById("taskAddSubject"); const opts = { subject: subjIn ? subjIn.value : "", desc: linkIn ? linkIn.value.trim().replace(/[,;]+/g," ") : "", star: !!(starBtn && starBtn.classList.contains("on")) };
   inp.value = ""; if (linkIn) linkIn.value = "";
   if (starBtn) { starBtn.classList.remove("on"); starBtn.textContent = "☆"; }
   addTask(v, addTargetList(), "", opts);
@@ -9530,7 +9530,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=272").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=274").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9651,6 +9651,10 @@ new MutationObserver(fixNoteImgs).observe(document.body,{childList:true,subtree:
 
 <script>
 document.addEventListener("click",function(e){const img=e.target.closest(".photogrid img,.note-text img");if(!img||img.closest("#imgZoom"))return;e.preventDefault();e.stopPropagation();const o=document.createElement("div");o.id="imgZoom";o.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none";const im=document.createElement("img");im.src=img.src;im.style.cssText="max-width:96vw;max-height:94vh;cursor:zoom-in;transition:transform .2s;user-select:none;-webkit-user-drag:none";let sc=1,tx=0,ty=0,drag=null,pinch=0;function ap(){im.style.transform="translate("+tx+"px,"+ty+"px) scale("+sc+")";im.style.cursor=sc>1?"grab":"zoom-in"}im.onclick=function(ev){ev.stopPropagation();if(sc===1){sc=2.2}else{sc=1;tx=ty=0}ap()};o.onwheel=function(ev){ev.preventDefault();sc=Math.min(5,Math.max(1,sc+(ev.deltaY<0?.25:-.25)));if(sc===1)tx=ty=0;ap()};o.onpointerdown=function(ev){drag={x:ev.clientX-tx,y:ev.clientY-ty}};o.onpointermove=function(ev){if(drag&&sc>1){tx=ev.clientX-drag.x;ty=ev.clientY-drag.y;ap()}};o.onpointerup=function(){drag=null};o.ontouchmove=function(ev){if(ev.touches.length===2){ev.preventDefault();const d=Math.hypot(ev.touches[0].clientX-ev.touches[1].clientX,ev.touches[0].clientY-ev.touches[1].clientY);if(pinch)sc=Math.min(5,Math.max(1,sc*d/pinch));pinch=d;ap()}};o.ontouchend=function(){pinch=0};const x=document.createElement("button");x.textContent="✕";x.style.cssText="position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:none;background:#fff;font-size:20px;font-weight:900;cursor:pointer";x.onclick=function(){o.remove()};o.onclick=function(ev){if(ev.target===o)o.remove()};o.appendChild(im);o.appendChild(x);document.body.appendChild(o)},true);
+</script>
+
+<script>
+document.addEventListener("paste",function(e){const bar=document.getElementById("taskAddInput");if(!bar||!e.target.closest||!e.target.closest("#pane-tasks"))return;const fs=Array.from((e.clipboardData&&e.clipboardData.files)||[]);if(fs.length&&typeof pendingTaskFiles!=="undefined"){pendingTaskFiles=pendingTaskFiles.concat(fs);renderPendingTaskFiles()}});
 </script>
 </body>
 </html>
