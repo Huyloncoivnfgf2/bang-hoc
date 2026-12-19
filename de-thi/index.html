@@ -82,6 +82,14 @@ cards.forEach(function(card,i){
  var home=card.parentNode; var anchor=card.nextElementSibling;
  var box=card.querySelector('input[type=checkbox]');
  var btns=[].slice.call(card.querySelectorAll('button'));
+ var ck={}; try{ck=JSON.parse(localStorage.getItem('de-thi-check-v1')||'{}')}catch(e){}
+ var crow=document.createElement('div');crow.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px';
+ crow.innerHTML='<span style="color:#64748b;font-weight:700;font-size:13px">Bạn đã check đáp án chưa:</span>'+['Chưa','Đang','Rồi'].map(function(t){return '<button type="button" data-ck="'+t+'" style="border-radius:999px;padding:8px 16px;border:1px solid #c7d2fe;background:#fff;font-weight:800;cursor:pointer;font-family:inherit;transition:all .25s">'+t+'</button>'}).join('');
+ card.appendChild(crow);
+ var cbtns=[].slice.call(crow.querySelectorAll('button'));var ccolors={'Chưa':'#7c3aed','Đang':'#db2777','Rồi':'#0d9488'};
+ function capply(st){cbtns.forEach(function(b){var on=b.dataset.ck===st;b.style.setProperty('background',on?ccolors[st]:'#fff','important');b.style.setProperty('color',on?'#fff':'#111','important');b.style.setProperty('border-color',on?ccolors[st]:'#c7d2fe','important');b.style.transform=on?'scale(1.06)':'scale(1)'})}
+ cbtns.forEach(function(b){b.addEventListener('click',function(){var st=ck[card.dataset.key]===b.dataset.ck?'':b.dataset.ck;ck[card.dataset.key]=st;try{localStorage.setItem('de-thi-check-v1',JSON.stringify(ck))}catch(e){}capply(st)})});
+ if(ck[card.dataset.key])capply(ck[card.dataset.key]);
  function apply(st,move){
    btns.forEach(function(b){var on=b.textContent.trim()===st;b.style.setProperty('background',on?colors[st]:'#fff','important');b.style.setProperty('color',on?'#fff':'#111','important');b.style.setProperty('border-color',on?colors[st]:'#c7d2fe','important');b.style.transform=on?'scale(1.06)':'scale(1)';b.setAttribute('aria-pressed',on?'true':'false')});
    if(box)box.checked=(st==='Đã làm');
