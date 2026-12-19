@@ -7,8 +7,8 @@ main>a:hover{color:#191817}
 h1{font-size:clamp(30px,5.4vw,42px);line-height:1.08;letter-spacing:-.035em;font-weight:800;margin:20px 0 10px;color:#191817}
 main>p{font-size:15.5px;line-height:1.6;color:#6b675f;margin:0;max-width:620px}
 main>p b{color:#b3402a!important}
-main>div:first-of-type{margin-top:26px;padding:0 0 14px!important;background:#f7f6f3!important;border-bottom:1px solid #e3e0d8}
-main>div:first-of-type button{font:inherit;font-size:15px;font-weight:700;padding:9px 20px!important;border-radius:999px!important;border:1px solid #d8d3c8!important;background:#fff!important;color:#191817!important;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
+main>div:has(>button[onclick]){margin-top:26px;padding:0 0 14px!important;background:#f7f6f3!important;border-bottom:1px solid #e3e0d8}
+main>div:has(>button[onclick]) button{font:inherit;font-size:15px;font-weight:700;padding:9px 20px!important;border-radius:999px!important;border:1px solid #d8d3c8!important;background:#fff!important;color:#191817!important;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
 main>div:first-of-type button:hover{border-color:#191817!important}
 button[onclick="showM(0)"]{background:#191817!important;color:#fff!important;border-color:#191817!important}
 h2{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8a857a;margin:38px 0 6px}
