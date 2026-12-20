@@ -4614,13 +4614,13 @@ function openDetail(row) {
   detailBodyEl.style.setProperty("--subj-fg", s.fg);
   detailBodyEl.style.setProperty("--subj-bar", s.bar || "#5E6AD2");
   detailBodyEl.style.setProperty("--recall-color", recallColor);
-  detailBodyEl.innerHTML =
+  detailBodyEl.innerHTML = mistakesHTML +
     '<div class="d-hero"><span class="d-hero-mark" aria-hidden="true">' + esc(L.subject) + '</span>' +
     '<span class="d-kicker">' + (board === "ex" ? "📝 Bảng bài tập · Câu làm sai" : "📚 Bảng học · Bài học") + '</span>' +
     '<h3>' + esc(L.topic) + '</h3>' +
     '<div class="d-sub"><span class="subj" style="background:' + s.bg + ';color:' + s.fg + '">' + esc(L.subject) + '</span>' +
     '<span class="d-status">' + esc(L.status) + ' · ' + esc(dueText(L)) + '</span></div>' + quickHTML + '</div>' +
-    '<div id="viewBox">' + mistakesHTML + statsHTML +
+    '<div id="viewBox">' + statsHTML +
     sec("notebook", board === "ex" ? "📝 Đề bài / Ghi chú" : "📍 Nơi viết / Câu hỏi gợi nhớ", L.notebook,
       board === "ex" ? "Chưa có đề bài dạng chữ." : "Chưa ghi nơi viết hoặc câu hỏi gợi nhớ.") +
     sec("answer", "💡 Đáp án / Gợi ý", L.answer, "Chưa có đáp án hoặc gợi ý.") +
@@ -9530,7 +9530,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=280").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=283").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
