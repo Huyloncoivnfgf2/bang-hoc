@@ -4656,7 +4656,7 @@ function openDetail(row) {
     const vb = document.getElementById("viewBox");
     const photoSec = document.getElementById("photoSec");
     const firstSec = vb && vb.querySelector(".d-sec");
-    if (vb && photoSec && firstSec && photoSec !== firstSec) vb.insertBefore(photoSec, firstSec);
+    
     const workSec = document.getElementById("workSec");
     if (workSec && photoSec) photoSec.after(workSec);
   }
@@ -9530,7 +9530,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=284").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=286").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
