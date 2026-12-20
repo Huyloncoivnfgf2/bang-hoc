@@ -7571,7 +7571,7 @@ async function saveTaskDetails(id) {
   const t = taskById(id); if (!t) return;
   const data = harvestTaskDetails(t); if (!data) return;
   const tok = await tasksToken(); if (!tok) { showNotice("Cần đăng nhập Google trước."); return; }
-  saveTasksCache(); renderTasks();
+  expandedTaskId=null; saveTasksCache(); renderTasks();
   try { await writeNoteCells(tok, data); showToast("Đã lưu chi tiết việc."); }
   catch (e) { showNotice("Không lưu được (" + (e.message || e) + ")."); loadTasks(true); }
 }
@@ -9537,7 +9537,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=288").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=289").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
