@@ -2860,6 +2860,13 @@
 .note-text h1,.note-text h2,.note-text h3{margin:18px 0 8px!important;line-height:1.25}
 .note-text p{margin:6px 0!important}
 body.custom-bg.glass-bg .note-entry{background:rgba(255,255,255,.97)!important}
+
+.doingbtn{opacity:.55;filter:saturate(.4)}
+.doingbtn.on{opacity:1;filter:none;transform:scale(1.12);font-size:12.5px;padding:6px 13px;box-shadow:0 0 0 3px #fff,0 0 0 6px currentColor,0 10px 22px rgba(0,0,0,.22)!important;position:relative;z-index:1}
+.doingbtn.on::before{content:"✓ "}
+.doingbtn.st-done.on{color:#fff}.doingbtn.ck-not.on{color:#fff}
+@keyframes stPop{0%{transform:scale(.85)}60%{transform:scale(1.25)}100%{transform:scale(1.12)}}
+.doingbtn.on{animation:stPop .35s ease}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -9530,7 +9537,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=286").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=287").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
