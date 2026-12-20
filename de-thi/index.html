@@ -142,6 +142,6 @@ cards.forEach(function(card,i){
 </script><script>document.querySelectorAll("h2").forEach(function(h,i){if(i>2)return;var cols=["#1d4ed8","#b45309","#15803d"];h.style.color=cols[i];var e=h.nextElementSibling;while(e&&e.tagName!=="H2"){if(e.classList&&e.classList.contains("card"))e.classList.add("subj-"+i);e=e.nextElementSibling}});</script></main>
 
 <script>
-(function(){document.querySelectorAll("h2").forEach(function(h){var cards=[];var e=h.nextElementSibling;while(e&&e.tagName!=="H2"){if(e.classList&&e.classList.contains("card"))cards.push(e);e=e.nextElementSibling}function d(c){var m=c.textContent.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0}cards.sort(function(a,b){return d(b)-d(a)});var ref=h.nextSibling;cards.forEach(function(c){h.parentNode.insertBefore(c,ref);ref=c.nextSibling})})})();
+(function(){document.querySelectorAll("h2").forEach(function(h){var cards=[];var e=h.nextElementSibling;while(e&&e.tagName!=="H2"){if(e.classList&&e.classList.contains("card"))cards.push(e);e=e.nextElementSibling}function d(c){var m=c.textContent.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0}cards.forEach(function(c,i){c._i=i});cards.sort(function(a,b){return d(b)-d(a)||b._i-a._i});var ref=h.nextSibling;cards.forEach(function(c){h.parentNode.insertBefore(c,ref);ref=c.nextSibling})})})();
 </script>
 </body>
