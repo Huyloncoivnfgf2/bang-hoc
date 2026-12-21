@@ -5305,7 +5305,7 @@ function typesetWhenReady(el, tries) {
 /* ===== Ảnh tài liệu: lưu trên Google Drive của chủ, mã file ghi ở cột S ===== */
 const DRIVE_API = "https://www.googleapis.com/drive/v3/files";
 const DRIVE_UPLOAD = "https://www.googleapis.com/upload/drive/v3/files";
-function thumbUrl(id, sz) { return "https://drive.google.com/thumbnail?id=" + id + "&sz=w" + (sz || 400); }
+function thumbUrl(id, sz) { return "https://drive.google.com/thumbnail?id=" + id + "&sz=w" + (sz || 1600); }
 const imgBlobCache = {};
 async function fetchImgObjectUrl(id) {
   if (imgBlobCache[id]) return imgBlobCache[id];
@@ -9540,7 +9540,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=293").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=297").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
