@@ -4709,6 +4709,7 @@ function openDetail(row) {
   renderFiles(L);
   document.getElementById("btnAddFile").addEventListener("click", function () { document.getElementById("fileInput").click(); });
   document.getElementById("fileInput").addEventListener("change", function () { uploadFiles(L, this.files); this.value = ""; });
+  const bl=document.getElementById("btnAddFileLink"); if(bl) bl.addEventListener("click",function(){attachDriveLink(L)});
   if (board === "ex") {
     renderWorkPhotos(L);
     const wt = document.getElementById("workToggle");
@@ -5363,6 +5364,7 @@ function fileSectionHTML() {
   return '<div class="d-sec d-media"><h4>📎 File bài làm (<span id="fileCount">0</span>)</h4><div id="fileList"></div>' +
     '<button class="btn" id="btnAddFile" type="button" style="width:100%;justify-content:center;margin-top:10px">📎 Thêm file PDF / .nrn</button>' +
     '<input type="file" id="fileInput" accept=".pdf,.nrn,application/pdf" multiple hidden>' +
+    '<div style="display:flex;gap:8px;margin-top:8px"><input id="fileLinkInput" placeholder="🔗 Dán link Drive file .nrn / PDF (đồng bộ theo Drive)" style="flex:1;padding:12px;border-radius:14px;border:2px dashed #c7d2fe;font:inherit"><button class="btn" id="btnAddFileLink" type="button">Gắn link</button></div>' +
     '</div>';
 }
 function workSectionHTML() {
@@ -5375,6 +5377,7 @@ function workSectionHTML() {
     '<div id="fileList" style="margin-top:14px"></div>' +
     '<button class="btn" id="btnAddFile" type="button" style="width:100%;justify-content:center;margin-top:10px">📎 Thêm file PDF / .nrn</button>' +
     '<input type="file" id="fileInput" accept=".pdf,.nrn,application/pdf" multiple hidden>' +
+    '<div style="display:flex;gap:8px;margin-top:8px"><input id="fileLinkInput" placeholder="🔗 Dán link Drive file .nrn / PDF (đồng bộ theo Drive)" style="flex:1;padding:12px;border-radius:14px;border:2px dashed #c7d2fe;font:inherit"><button class="btn" id="btnAddFileLink" type="button">Gắn link</button></div>' +
     '' +
     '</div></div>';
 }
@@ -5644,6 +5647,24 @@ async function uploadFiles(L, fileList) {
     if (btn) { btn.disabled = false; btn.textContent = oldLabel; }
   }
 }
+
+async function attachDriveLink(L){
+ const inp=document.getElementById("fileLinkInput"); const v=(inp?inp.value:"").trim();
+ const m=v.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||v.match(/[?&]id=([\w-]+)/);
+ if(!m){showToast("Dán đúng link Drive của file nhé.");return}
+ try{
+  let tok; try{tok=await tokenOrSignIn()}catch(e){showToast("Cần đăng nhập Google.");return}
+  const r=await fetch("https://www.googleapis.com/drive/v3/files/"+m[1]+"?fields=name,mimeType",{headers:{Authorization:"Bearer "+tok}});
+  const j=await r.json();
+  const kind=fileKind(j.name||"")||(j.mimeType==="application/pdf"?"pdf":"");
+  if(!kind){showToast("Link này không phải file PDF/.nrn.");return}
+  if(!Array.isArray(L.files))L.files=[];
+  if(L.files.some(function(f){return f.id===m[1]})){showToast("File này đã gắn rồi.");return}
+  L.files.push({t:kind,id:m[1],n:j.name||"file",linked:1});
+  await saveFiles(L); renderFiles(L); if(inp)inp.value="";
+  showToast("Đã gắn link Drive ☁️ File này đồng bộ theo Drive, chữa tiếp là web thấy bản mới.");
+ }catch(e){showToast("Chưa gắn được link: "+(e.message||e))}
+}
 function renderFiles(L) {
   if (!Array.isArray(L.files)) L.files = [];
   const cnt = document.getElementById("fileCount");
@@ -5677,7 +5698,7 @@ async function downloadFile(f) {
 async function deleteFile(L, idx) {
   const f = L.files[idx];
   if (!f) return;
-  if (!(await confirmDelete("Xoá file “" + f.n + "” khỏi bài? File cũng sẽ bị xoá khỏi Google Drive."))) return;
+  if (!(await confirmDelete(f.linked ? "Gỡ link “" + f.n + "” khỏi bài? File gốc trên Drive vẫn còn nguyên." : "Xoá file “" + f.n + "” khỏi bài? File cũng sẽ bị xoá khỏi Google Drive."))) return;
   try { await tokenOrSignIn(); } catch (e) { showToast("Cần đăng nhập Google để xoá file."); return; }
   const old = L.files.slice();
   L.files.splice(idx, 1);
@@ -5685,7 +5706,7 @@ async function deleteFile(L, idx) {
   catch (e) { L.files = old; showToast("Chưa xoá được: " + (e.message || e)); return; }
   try {
     const tok = await tokenOrSilent();
-    if (tok) await fetch(DRIVE_API + "/" + f.id, { method: "DELETE", headers: { Authorization: "Bearer " + tok } });
+    if (tok && !f.linked) await fetch(DRIVE_API + "/" + f.id, { method: "DELETE", headers: { Authorization: "Bearer " + tok } });
   } catch (e) {}
   renderFiles(L);
   showToast("Đã xoá file.");
@@ -9552,7 +9573,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=312").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=313").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
