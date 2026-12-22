@@ -2870,6 +2870,14 @@ body.custom-bg.glass-bg .note-entry{background:rgba(255,255,255,.97)!important}
 
 .taskrow{overflow:visible!important;content-visibility:visible!important}
 .taskrow select{position:relative;z-index:5}
+
+.addform label,.addform .flabel{border-radius:20px;padding:14px;background:#fff;border:2px solid #e0e7ff;box-shadow:0 6px 0 #e0e7ff;transition:transform .18s,box-shadow .18s}
+.addform label:hover,.addform .flabel:hover{transform:translateY(-3px) rotate(-.4deg);box-shadow:0 10px 0 #c7d2fe}
+.addform label:nth-child(odd){border-color:#fde68a;box-shadow:0 6px 0 #fde68a}
+.addform label:nth-child(even){border-color:#a7f3d0;box-shadow:0 6px 0 #a7f3d0}
+.addform input,.addform select,.addform textarea{border-radius:14px!important}
+@keyframes saveWiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-1deg) scale(1.02)}75%{transform:rotate(1deg) scale(1.02)}}
+.addform button[type=submit]{animation:saveWiggle 1.6s ease-in-out infinite;font-size:17px!important;border-radius:999px!important;box-shadow:0 8px 0 #1d4ed8}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -9163,7 +9171,7 @@ function openAdd() {
   const nlt = document.getElementById("fNotebookLabelText");
   if (nlt) nlt.textContent = board === "ex" ? "Đề bài" : "Nơi viết";
   const nb = document.getElementById("fNotebook");
-  if (nb) nb.setAttribute("data-placeholder", board === "ex" ? "Gõ đề bài, có thể dùng LaTeX $...$ (không bắt buộc)" : "Vở, giấy, máy… (không bắt buộc)");
+  if (nb) nb.setAttribute("data-placeholder", board === "ex" ? "Gõ đề bài vào đây, LaTeX $...$ cũng chơi luôn 😎 (không bắt buộc)" : "Vở, giấy, máy… (không bắt buộc)");
   const addKicker = document.getElementById("addKicker");
   if (addKicker) addKicker.textContent = board === "ex" ? "📝 Bảng bài tập · Câu làm sai" : "📚 Bảng học · Bài mới";
   syncAddSubjectTheme();
@@ -9540,7 +9548,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=300").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=305").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
