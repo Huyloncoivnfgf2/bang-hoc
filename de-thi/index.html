@@ -62,6 +62,11 @@ button[onclick="showM(2)"]{background:#fff!important;border-color:#16a34a!import
 
 .card button{opacity:.55}
 .card button[style*="color: rgb(255, 255, 255)"],.card button[style*="color:#fff"]{opacity:1;transform:scale(1.1);box-shadow:0 0 0 3px #fff,0 8px 18px rgba(0,0,0,.2)}
+
+.kindhead{display:flex;align-items:center;gap:10px;margin:30px 0 4px;font-size:19px;font-weight:900;letter-spacing:-.01em}
+.kindhead .kn{font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:#191817;color:#fff}
+.kindhead:after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,#e7e2d6,transparent)}
+.kindbadge{display:inline-block;margin-left:8px;font-size:12px;font-weight:850;padding:3px 10px;border-radius:999px;vertical-align:2px}
 </style><main><a href="../">← Bảng học</a><h1>📚 Đề thi thử các Sở 2027</h1><p>Chỉ Toán · Lý · Hóa, cập nhật trong ngày khi có đề mới · Danh sách cập nhật <b style="color:#db2777">22/12/2026</b>, đề mới ghi ngày ra đề.</p><div class="newbanner"><span class="bell">🔔</span><div style="flex:1"><b><span class="dot"></span>Mới cập nhật · 22/12/2026</b>
 <div class="row"><span class="chip" style="background:#eff6ff;color:#1d4ed8">TOÁN</span><span>Bổ sung 2 đề Toán còn thiếu: <b>Thanh Hóa đề tham khảo số 05 của Sở, mã 105</b> (chưa rõ ngày, đang cập nhật đáp án) + <b>Phan Chu Trinh (TP.HCM) mã 121</b> (chưa rõ ngày, có đáp án/lời giải). Đề chung Toán TP.HCM thi sáng 22/12 chưa có bản chính thức công khai. Chưa thấy đề Sở/cụm/chuyên mới ra 21–22/12.</span></div>
 <div class="row"><span class="chip" style="background:#fff7ed;color:#b45309">VẬT LÍ</span><span>Chưa thấy đề mới trong đợt rà này.</span></div>
@@ -183,6 +188,32 @@ cards.forEach(function(card,i){
 </script><script>document.querySelectorAll("h2").forEach(function(h,i){if(i>2)return;var cols=["#1d4ed8","#b45309","#15803d"];h.style.color=cols[i];var e=h.nextElementSibling;while(e&&e.tagName!=="H2"){if(e.classList&&e.classList.contains("card"))e.classList.add("subj-"+i);e=e.nextElementSibling}});</script></main>
 
 <script>
-(function(){document.querySelectorAll("h2").forEach(function(h){var cards=[];var e=h.nextElementSibling;while(e&&e.tagName!=="H2"){if(e.classList&&e.classList.contains("card"))cards.push(e);e=e.nextElementSibling}function d(c){var b=c.querySelector("span[style*=float]");var m=(b?b.textContent:"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0}cards.forEach(function(c,i){c._i=i});cards.sort(function(a,b){return d(b)-d(a)||b._i-a._i});var ref=h.nextSibling;cards.forEach(function(c){h.parentNode.insertBefore(c,ref);ref=c.nextSibling})})})();
+(function(){
+var kinds=[
+ {id:'thithu',label:'🎯 Thi thử THPT',bg:'#fee2e2',fg:'#b91c1c',test:function(t){return /thi thử|tn thpt|ôn tn|thi thử online/.test(t)}},
+ {id:'cuoi',label:'🏁 Cuối kì',bg:'#dbeafe',fg:'#1d4ed8',test:function(t){return /cuối/.test(t)}},
+ {id:'giua',label:'📝 Giữa kì',bg:'#fef3c7',fg:'#b45309',test:function(t){return /giữa/.test(t)}},
+ {id:'khao',label:'📚 Khảo sát / ôn tập',bg:'#dcfce7',fg:'#15803d',test:function(){return true}}
+];
+function kindOf(c){var t=c.textContent.toLowerCase();if(/giữa/.test(t))return kinds[2];if(/cuối/.test(t))return kinds[1];if(/thi thử|tn thpt|ôn tn/.test(t))return kinds[0];return kinds[3]}
+function d(c){var b=c.querySelector("span[style*=float]");var m=(b?b.textContent:"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0}
+document.querySelectorAll("h2").forEach(function(h,hi){
+ if(hi>2)return;
+ var cards=[],e=h.nextElementSibling;
+ while(e&&e.tagName!=="H2"){if(e.classList&&e.classList.contains("card"))cards.push(e);e=e.nextElementSibling}
+ cards.forEach(function(c,i){c._i=i;var k=kindOf(c);c._k=k;
+  if(!c.querySelector('.kindbadge')){var bd=document.createElement('span');bd.className='kindbadge';bd.textContent=k.label;bd.style.background=k.bg;bd.style.color=k.fg;var b=c.querySelector('b');if(b)b.after(bd)}});
+ var ref=h.nextSibling;
+ kinds.forEach(function(k){
+  var g=cards.filter(function(c){return c._k===k});
+  if(!g.length)return;
+  g.sort(function(a,b){return d(b)-d(a)||b._i-a._i});
+  var head=document.createElement('h3');head.className='kindhead';
+  head.innerHTML=k.label+' <span class="kn">'+g.length+' đề</span>';
+  h.parentNode.insertBefore(head,ref);ref=head.nextSibling;
+  g.forEach(function(c){h.parentNode.insertBefore(c,ref);ref=c.nextSibling});
+ });
+});
+})();
 </script>
 </body>
