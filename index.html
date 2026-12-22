@@ -3512,7 +3512,7 @@ function applyBoardUI() {
   const ft = document.getElementById("fTabName");
   if (ft) ft.textContent = SR_TAB;
   const fs = document.getElementById("fSubmit");
-  if (fs) fs.textContent = "Lưu vào " + SR_TAB;
+  if (fs) fs.textContent = "🚀 Lưu vào " + SR_TAB + ", chiến thôi!";
 }
 function setBoard(b) {
   if (b === board) return;
@@ -9552,7 +9552,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=306").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=307").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
