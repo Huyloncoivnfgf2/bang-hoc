@@ -2878,6 +2878,10 @@ body.custom-bg.glass-bg .note-entry{background:rgba(255,255,255,.97)!important}
 .addform input,.addform select,.addform textarea{border-radius:14px!important}
 @keyframes saveWiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-1deg) scale(1.02)}75%{transform:rotate(1deg) scale(1.02)}}
 .addform button[type=submit]{animation:saveWiggle 1.6s ease-in-out infinite;font-size:17px!important;border-radius:999px!important;box-shadow:0 8px 0 #1d4ed8}
+
+.addform label:nth-child(3n){background:#fffbeb!important}
+.addform label:nth-child(3n+1){background:#eff6ff!important}
+.addform label:nth-child(3n+2){background:#ecfdf5!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -9548,7 +9552,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=305").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=306").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
