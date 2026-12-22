@@ -5843,7 +5843,7 @@ async function renderAllPages() {
   for (let i = 1; i <= total; i++) {
     if (fileView !== fv) return;
     const label = document.createElement("div");
-    label.style.cssText = "font-weight:600;font-size:11px;color:#64748b;border-top:2px dashed rgba(15,23,42,.35);margin:18px 12px 8px;padding-top:6px;text-align:center";
+    label.style.cssText = "display:none";
     label.textContent = "Trang " + i;
     label.id = "filePage-" + i;
     label.style.scrollMarginTop = "6px";
@@ -9573,7 +9573,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=316").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=317").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
