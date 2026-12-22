@@ -5678,7 +5678,7 @@ function renderFiles(L) {
   }
   box.innerHTML = L.files.map(function (f, i) {
     return '<div class="filerow"><span class="ftag' + (f.t === "xopp" ? " xopp" : "") + '">' + (f.t === "nrn" ? "NRN" : f.t === "xopp" ? "XOPP" : "PDF") + '</span>' +
-      '<span class="fname">' + esc(f.n) + '</span>' +
+      '<span class="fname">' + esc(f.n) + '<span style="display:block;font-size:11.5px;font-weight:600;color:' + (f.linked ? '#0284c7' : '#b45309') + '">' + (f.linked ? '☁️ Google Drive · tự đồng bộ' : '💻 File trên máy · bản copy, không tự đồng bộ') + '</span></span>' +
       '<button class="btn small" type="button" data-view="' + i + '">👁 Xem</button>' +
       '<button class="btn small" type="button" data-dl="' + i + '">⬇ Tải</button>' +
       '<button class="btn small" type="button" data-del="' + i + '" style="color:var(--red)">🗑</button></div>';
@@ -9573,7 +9573,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=321").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=322").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
