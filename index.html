@@ -2891,6 +2891,22 @@ body.custom-bg.glass-bg .note-entry{background:rgba(255,255,255,.97)!important}
 .kindfilter{display:inline-flex;gap:6px;background:#fff;border:1px solid #e5e7eb;border-radius:999px;padding:4px}
 .kindfilter button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font:inherit;font-weight:850;cursor:pointer}
 .kindfilter button.on{background:#111827;color:#fff}
+
+body.theme-stocking .tabbar{background:linear-gradient(#d83343,#a90c29)!important;border:2px solid #ffb181!important;border-radius:17px!important;padding:11px 6px 7px!important;box-shadow:0 6px #6f1322,0 20px 35px #031c21a8,inset 0 4px 10px #fa524e!important;overflow:visible!important;margin-bottom:64px}
+body.theme-stocking .tabbar:after{content:"";position:absolute;bottom:-6px;left:4%;width:92%;height:6px;border-radius:5px;background:repeating-linear-gradient(-54deg,#fff2d5 0 6px,#ef283a 7px 14px)}
+body.theme-stocking .tabbtn{color:#fff!important;position:relative;background:transparent!important}
+body.theme-stocking .tabbtn.active{background:#fff6df!important;color:#ac152c!important;box-shadow:0 4px 12px #63162777}
+body.theme-stocking .sock{display:block!important}
+.sock{display:none;position:absolute;top:calc(100% + 12px);left:50%;margin-left:-22px;height:56px;transform-origin:60% top;filter:drop-shadow(0 6px 4px #001d2459);animation:fgSock 2.6s ease-in-out infinite alternate;pointer-events:none;z-index:5}
+.tabbtn:nth-child(odd) .sock{animation-delay:-1.7s}
+body.theme-stocking .tabbtn.active .sock{animation:fgKick .86s ease-out both}
+@keyframes fgSock{from{rotate:-6deg}to{rotate:7deg}}
+@keyframes fgKick{0%{rotate:0deg}28%{rotate:37deg}58%{rotate:-15deg}82%{rotate:15deg}100%{rotate:7deg;scale:1.1}}
+#snowfall{display:none;position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+body.theme-stocking #snowfall{display:block}
+#snowfall i{position:absolute;top:-10px;background:#fff;border-radius:50%;opacity:.85;animation:fgSnowDrop linear infinite}
+@keyframes fgSnowDrop{0%{transform:translateY(0)}25%{transform:translate(14px,25vh)}75%{transform:translate(-14px,75vh)}100%{transform:translateY(105vh)}}
+@media (prefers-reduced-motion:reduce){.sock,#snowfall i{animation:none!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -3820,6 +3836,7 @@ const BG_PRESETS = [
   { id: "christmas", name: "🎄 Giáng sinh", css: "radial-gradient(circle at 80% 10%,rgba(255,255,255,.9),rgba(255,255,255,0) 26%),linear-gradient(160deg,#14532D,#166534 48%,#991B1B)", veil: 36 },
   { id: "halloween", name: "🎃 Halloween", css: "radial-gradient(circle at 82% 12%,rgba(249,115,22,.85),rgba(249,115,22,0) 30%),linear-gradient(160deg,#1F2937,#581C87 58%,#7C2D12)", veil: 40 },
   { id: "summer", name: "🏖️ Mùa hè", css: "radial-gradient(circle at 85% 10%,rgba(253,224,71,.95),rgba(253,224,71,0) 28%),linear-gradient(160deg,#38BDF8,#A5F3FC 52%,#FEF9C3)", veil: 16 },
+  { id: "stocking", name: "🧦 Tất Giáng sinh", css: "radial-gradient(ellipse at 50% 60%,#297065,#082c2c 82%)", veil: 8 },
   { id: "night", name: "Đêm tím", css: "radial-gradient(circle at 78% 10%,rgba(167,139,250,.55),rgba(167,139,250,0) 32%),radial-gradient(circle at 12% 82%,rgba(56,89,199,.5),rgba(56,89,199,0) 36%),linear-gradient(160deg,#17152E,#2B2452 55%,#51447E)", veil: 52 }
 ];
 function defaultBackgroundState() {
@@ -3878,6 +3895,7 @@ function applyBackground() {
   const custom = st.mode !== "default";
   document.body.classList.toggle("custom-bg", custom);
   document.body.classList.toggle("glass-bg", custom && !!st.glass);
+  document.body.classList.toggle("theme-stocking", st.mode === "preset" && st.preset === "stocking");
   if (chip) chip.classList.toggle("active", custom);
   if (!custom) {
     img.removeAttribute("style");
@@ -9602,7 +9620,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=330").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=331").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9756,6 +9774,21 @@ document.addEventListener("click",function(e){
  var f=e.target.closest("#kindFilter button");
  if(f){document.querySelectorAll("#kindFilter button").forEach(function(x){x.classList.remove("on")});f.classList.add("on");if(typeof renderAll==="function")renderAll()}
 });
+})();
+</script>
+<script>
+(function(){
+var colors=["#ec384c","#267759","#cf193e","#28857a","#ffa855"];
+document.querySelectorAll(".tabbtn").forEach(function(b,i){
+ if(b.querySelector(".sock"))return;
+ var svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ svg.setAttribute("viewBox","0 0 60 76");svg.setAttribute("class","sock");svg.setAttribute("aria-hidden","true");
+ svg.innerHTML='<path d="M34 20Q28 1 36 2Q43 2 34 20" fill="none" stroke="#fbe69e" stroke-width="3"/><path d="M21 17H50V55Q50 70 37 70H12Q-2 66 5 54Q8 50 21 47Z" fill="'+colors[i%colors.length]+'"/><path fill="#fff5db" d="M6 53Q20 52 20 70H12Q-2 66 6 53M50 52V57Q49 69 35 70Q33 55 50 52Z"/><path d="M35 29V49M26 34L44 44M26 44L44 34" stroke="white" stroke-width="3" stroke-linecap="round"/><rect x="16" y="12" width="39" height="14" rx="6" fill="#fff8ef"/>';
+ b.appendChild(svg);
+});
+var snow=document.createElement("div");snow.id="snowfall";snow.setAttribute("aria-hidden","true");
+for(var i=0;i<70;i++){var d=document.createElement("i");var sz=2+Math.random()*4;d.style.width=sz+"px";d.style.height=sz+"px";d.style.left=Math.random()*100+"%";d.style.animationDuration=(6+Math.random()*8)+"s";d.style.animationDelay=(-Math.random()*10)+"s";snow.appendChild(d)}
+document.body.appendChild(snow);
 })();
 </script>
 </body>
