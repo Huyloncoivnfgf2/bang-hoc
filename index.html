@@ -3429,14 +3429,14 @@ body.custom-bg.glass-bg .note-entry{background:rgba(255,255,255,.97)!important}
         <div id="fWorkThumbs" style="display:flex;gap:8px;flex-wrap:wrap"></div>
       </div>
       <div class="add-zone add-file" id="fFileZone" style="display:none;flex-direction:column;gap:5px">
-        <span style="font-size:13.5px;font-weight:600;color:var(--muted)">File bài làm (PDF)</span>
+        <span style="font-size:13.5px;font-weight:600;color:var(--muted)">File bài làm (PDF / .nrn)</span>
         <div id="fFileDrop" tabindex="0" role="button" style="display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px dashed var(--line);border-radius:12px;padding:16px 12px;background:#FBFCFE;cursor:pointer;text-align:center">
           <span style="font-size:22px">📎</span>
-          <span style="font-size:14px;font-weight:600;color:var(--ink)">Bấm để chọn file PDF bài làm</span>
+          <span style="font-size:14px;font-weight:600;color:var(--ink)">Bấm để chọn file PDF / .nrn bài làm</span>
           <span style="font-size:12.5px;color:var(--muted)">File PDF xem được ngay trên web (không bắt buộc)</span>
         </div>
         <input type="file" id="fFileInput" accept=".pdf,.nrn,application/pdf" multiple hidden>
-        <div id="fFileList" style="display:flex;flex-direction:column;gap:6px"></div>
+        <div style="display:flex;gap:8px"><input id="fFileLink" type="text" placeholder="🔗 Dán link Google Drive file .nrn / PDF (tự đồng bộ)" style="flex:1;min-width:0;padding:12px 14px;border:1.5px solid #bae6fd;border-radius:12px;font:inherit;background:#f0f9ff"><button type="button" id="fFileLinkBtn" style="border:0;border-radius:12px;padding:0 18px;background:#0284c7;color:#fff;font:inherit;font-weight:900;cursor:pointer">Gắn link</button></div><div id="fFileList" style="display:flex;flex-direction:column;gap:6px"></div>
       </div>
       <div class="flabel add-field add-mistakes">Ghi chú lỗi sai
         <div class="ntoolbar" data-for="fMistakes"></div><div id="fMistakes" class="notetext rich" contenteditable="true" data-placeholder="Không bắt buộc"></div>
@@ -9094,7 +9094,7 @@ function renderAddFileList() {
   addFileFiles.forEach(function (f, i) {
     const d = document.createElement("div");
     d.style.cssText = "display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#FBFCFE";
-    const sz = f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(f.size / 1024)) + " KB";
+    const sz = f.linked ? "☁️ Drive" : f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(f.size / 1024)) + " KB";
     d.innerHTML = '<span style="font-size:13px;font-weight:700;color:var(--red)">PDF</span><span style="flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(f.name) + '</span><span style="font-size:12.5px;color:var(--muted)">' + sz + '</span><button type="button" style="border:0;background:rgba(17,24,39,.75);color:#fff;width:20px;height:20px;border-radius:50%;font-size:11px;cursor:pointer;flex:none">✕</button>';
     d.querySelector("button").addEventListener("click", function () { addFileFiles.splice(i, 1); renderAddFileList(); });
     box.appendChild(d);
@@ -9113,6 +9113,7 @@ async function uploadAddFiles(rowNum, tok) {
   const folderId = await ensurePhotoFolder(tok);
   const out = [];
   for (const f of files) {
+    if (f.linked) { out.push({ t: f.t, id: f.id, n: f.name, linked: 1 }); continue; }
     const id = await uploadFileResumable(tok, folderId, f);
     out.push({ t: fileKind(f.name), id: id, n: f.name });
   }
@@ -9125,6 +9126,25 @@ async function uploadAddFiles(rowNum, tok) {
   if (!r.ok) throw new Error("sheet-save-" + r.status);
   return out.length;
 }
+document.getElementById("fFileLinkBtn").addEventListener("click", async function () {
+  const inp = document.getElementById("fFileLink");
+  const m = (inp.value || "").match(/[-\w]{25,}/);
+  if (!m) { showToast("Link Drive chưa đúng, dán lại nhé."); return; }
+  const id = m[0];
+  if (addFileFiles.some(function (f) { return f.id === id; })) { showToast("File này gắn rồi."); return; }
+  try {
+    const tok = typeof getToken === "function" ? getToken() : null;
+    const r = await fetch("https://www.googleapis.com/drive/v3/files/" + id + "?fields=name,mimeType", { headers: tok ? { Authorization: "Bearer " + tok } : {} });
+    const j = await r.json();
+    const name = j.name || "File Drive";
+    const kind = fileKind(name) || (j.mimeType === "application/pdf" ? "pdf" : null);
+    if (!kind) { showToast("Chỉ gắn file .nrn / PDF nhé."); return; }
+    addFileFiles.push({ linked: 1, id: id, name: name, t: kind });
+    inp.value = "";
+    renderAddFileList();
+    showToast("Đã gắn ☁️ " + name);
+  } catch (e) { showToast("Chưa đọc được link, thử lại nhé."); }
+});
 document.getElementById("fFileInput").addEventListener("change", function () { queueAddFiles(this.files); this.value = ""; });
 document.getElementById("fFileDrop").addEventListener("click", function () { document.getElementById("fFileInput").click(); });
 document.getElementById("fFileDrop").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.getElementById("fFileInput").click(); } });
@@ -9582,7 +9602,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=327").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=328").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
