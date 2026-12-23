@@ -3909,6 +3909,7 @@ function applyBackground() {
   document.body.classList.toggle("custom-bg", custom);
   document.body.classList.toggle("glass-bg", custom && !!st.glass);
   document.body.classList.toggle("theme-stocking", st.mode === "preset" && st.preset === "stocking");
+  if (st.mode === "preset" && st.preset === "stocking") st.veil = 8;
   if (chip) chip.classList.toggle("active", custom);
   if (!custom) {
     img.removeAttribute("style");
@@ -9633,7 +9634,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=334").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=335").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
