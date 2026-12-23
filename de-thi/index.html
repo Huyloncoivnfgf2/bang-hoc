@@ -218,4 +218,42 @@ document.querySelectorAll("h2").forEach(function(h,hi){
 });
 })();
 </script>
+<style>
+.subjbar button{transition:all .2s!important}
+.subjbar button:hover{transform:translateY(-2px) scale(1.05)}
+.subjbar button.sel{transform:scale(1.1);box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.kindbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.kindbar button{border-radius:999px;padding:10px 18px;border:2px solid #e5e7eb;background:#fff;font:inherit;font-weight:900;cursor:pointer;transition:all .2s}
+.kindbar button:hover{transform:translateY(-2px)}
+.kindbar button.sel{color:#fff;transform:scale(1.07);box-shadow:0 8px 18px rgba(0,0,0,.2)}
+</style>
+<script>
+(function(){
+var subjBtns=[0,1,2].map(function(i){return document.querySelector('button[onclick="showM('+i+')"]')});
+var bar=subjBtns[0].parentNode;bar.classList.add('subjbar');
+var kinds=[['giua1','📝 Giữa kì 1','#f59e0b','Giữa kì'],['cuoi1','🏁 Cuối kì 1','#2563eb','Cuối kì'],['giua2','📝 Giữa kì 2','#db2777','__none'],['cuoi2','🏁 Cuối kì 2','#7c3aed','__none'],['thithu','🎯 Thi thử THPT','#dc2626','Thi thử THPT']];
+var kb=document.createElement('div');kb.className='kindbar';
+kinds.forEach(function(k){var b=document.createElement('button');b.textContent=k[1];b.dataset.kind=k[0];b.onclick=function(){setKind(k[0])};kb.appendChild(b)});
+bar.after(kb);
+var empty=document.createElement('div');empty.id='kindEmpty';empty.style.cssText='display:none;padding:28px;text-align:center;color:#64748b;font-weight:800';empty.textContent='Chưa có đề mục này, có đề mới mình cập nhật ngay 📚';kb.after(empty);
+var view={subj:0,kind:'giua1'};
+try{var saved=JSON.parse(localStorage.getItem('de-thi-view')||'null');if(saved)view=saved}catch(e){}
+var subjColors=['#1d4ed8','#ea580c','#16a34a'];
+function save(){try{localStorage.setItem('de-thi-view',JSON.stringify(view))}catch(e){}}
+function apply(){
+ if(typeof showM==='function')showM(view.subj);
+ subjBtns.forEach(function(b,i){var on=i===view.subj;b.classList.toggle('sel',on);b.style.background=on?subjColors[i]:'#fff';b.style.color=on?'#fff':subjColors[i];b.style.borderColor=subjColors[i]});
+ var k=kinds.filter(function(x){return x[0]===view.kind})[0]||kinds[0];
+ kb.querySelectorAll('button').forEach(function(b,i){var on=kinds[i][0]===view.kind;b.classList.toggle('sel',on);b.style.background=on?kinds[i][2]:'#fff';b.style.color=on?'#fff':'#111827';b.style.borderColor=kinds[i][2]});
+ var any=false;
+ document.querySelectorAll('.kindhead').forEach(function(h){var show=h.textContent.indexOf(k[3])>=0;h.style.display=show?'':'none';if(show)any=true});
+ document.querySelectorAll('.card').forEach(function(c){var bd=c.querySelector('.kindbadge');if(!bd)return;var show=bd.textContent.indexOf(k[3])>=0;c.style.display=show?'':'none'});
+ empty.style.display=any?'none':'block';
+ save();
+}
+function setKind(k){view.kind=k;apply()}
+subjBtns.forEach(function(b,i){b.onclick=function(){view.subj=i;apply()}});
+setTimeout(apply,50);
+})();
+</script>
 </body>
