@@ -2882,6 +2882,15 @@ body.custom-bg.glass-bg .note-entry{background:rgba(255,255,255,.97)!important}
 .addform label:nth-child(3n){background:#fffbeb!important}
 .addform label:nth-child(3n+1){background:#eff6ff!important}
 .addform label:nth-child(3n+2){background:#ecfdf5!important}
+
+.kindpick{display:flex;gap:10px;margin:8px 0 10px}
+.kindpick button{flex:1;padding:14px;border-radius:18px;border:2px solid #e5e7eb;background:#fff;font:inherit;font-weight:900;font-size:16px;cursor:pointer;transition:.18s}
+.kindpick button:hover{transform:translateY(-2px)}
+.kindpick button.on-sai{background:#fff1f2;border-color:#fb7185;color:#be123c;box-shadow:0 8px 0 #fecdd3}
+.kindpick button.on-kho{background:#fffbeb;border-color:#f59e0b;color:#b45309;box-shadow:0 8px 0 #fde68a}
+.kindfilter{display:inline-flex;gap:6px;background:#fff;border:1px solid #e5e7eb;border-radius:999px;padding:4px}
+.kindfilter button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font:inherit;font-weight:850;cursor:pointer}
+.kindfilter button.on{background:#111827;color:#fff}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -3063,7 +3072,7 @@ body.custom-bg.glass-bg .note-entry{background:rgba(255,255,255,.97)!important}
     <div class="toolbar">
       <input class="search" id="searchBox" type="search" placeholder="Tìm theo tên bài…" autocomplete="off">
       <div class="filters">
-        <span id="subjChips"></span>
+        <span id="subjChips"></span><span class="kindfilter" id="kindFilter" style="display:none"><button type="button" data-kf="" class="on">Tất cả loại</button><button type="button" data-kf="Câu sai">❌ Câu sai</button><button type="button" data-kf="Câu khó">🔥 Câu khó</button></span>
         <select id="statusSel" aria-label="Lọc theo trạng thái">
           <option value="">Mọi trạng thái</option>
           <option>Trễ hạn</option>
@@ -3376,7 +3385,7 @@ body.custom-bg.glass-bg .note-entry{background:rgba(255,255,255,.97)!important}
       <p class="add-sub">Bài sẽ được ghi vào tab <b id="fTabName">Bảng ôn tập</b> trong Google Sheet.</p>
     </div>
     <form class="addform" id="addForm">
-      <label class="add-field add-topic"><span id="fTopicLabelText">Chủ đề *</span>
+      <label class="add-field add-topic"><span id="fTopicLabelText">Chủ đề *</span><span class="kindpick" id="kindPick" style="display:none"><button type="button" data-kind="Câu sai">❌ Câu sai</button><button type="button" data-kind="Câu khó">🔥 Câu khó</button></span>
         <input id="fTopic" type="text" required placeholder="Tên bài học">
       </label>
       <label class="add-field add-subject">Môn
@@ -4345,12 +4354,12 @@ function renderToday() {
 function renderAll() {
   const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
   const st = document.getElementById("statusSel").value;
-  const rb = document.getElementById("recallSel").value;
+  const rb = document.getElementById("recallSel").value; const kf=(document.querySelector("#kindFilter button.on")||{}).dataset?.kf||"";
   let list = lessons.filter(function (L) {
     if (q && L.topic.toLowerCase().indexOf(q) < 0) return false;
     if (filterSubj && L.subject !== filterSubj) return false;
     if (st && L.status !== st) return false;
-    if (rb && recallBand(L) !== rb) return false;
+    if (rb && recallBand(L) !== rb) return false; if (kf && L.topic.indexOf(kf)<0) return false;
     return true;
   });
   const sortV=document.getElementById("sortSel").value;if(sortV)list=list.slice().sort(function(a,b){const x=recallNum(a)==null?999:recallNum(a),y=recallNum(b)==null?999:recallNum(b);return sortV==="low"?x-y:y-x});document.getElementById("allCount").textContent = "Hiện " + list.length + " / " + lessons.length + " bài";
@@ -9573,7 +9582,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=322").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=324").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9704,6 +9713,30 @@ document.addEventListener("click",function(e){const img=e.target.closest(".photo
 
 <script>
 document.addEventListener("paste",function(e){const bar=document.getElementById("taskAddInput");if(!bar||!e.target.closest||!e.target.closest("#pane-tasks"))return;const fs=Array.from((e.clipboardData&&e.clipboardData.files)||[]);if(fs.length&&typeof pendingTaskFiles!=="undefined"){pendingTaskFiles=pendingTaskFiles.concat(fs);renderPendingTaskFiles()}});
+</script>
+<script>
+(function(){
+function refreshKindUI(){
+ var ex=(typeof board!=="undefined"&&board==="ex");
+ var kp=document.getElementById("kindPick"); if(kp)kp.style.display=ex?"flex":"none";
+ var kf=document.getElementById("kindFilter"); if(kf)kf.style.display=ex?"inline-flex":"none";
+}
+setInterval(refreshKindUI,800);refreshKindUI();
+document.addEventListener("click",function(e){
+ var b=e.target.closest("#kindPick button");
+ if(b){
+  var kind=b.dataset.kind;
+  document.querySelectorAll("#kindPick button").forEach(function(x){x.className=""});
+  b.className=kind==="Câu sai"?"on-sai":"on-kho";
+  var n=1;
+  try{var nums=(typeof lessons!=="undefined"?lessons:[]).map(function(L){var m=L.topic.match(new RegExp(kind+"\\s*(\\d+)"));return m?+m[1]:0});n=Math.max.apply(null,nums.concat([0]))+1}catch(err){}
+  var ft=document.getElementById("fTopic"); if(ft)ft.value=kind+" "+n;
+  return;
+ }
+ var f=e.target.closest("#kindFilter button");
+ if(f){document.querySelectorAll("#kindFilter button").forEach(function(x){x.classList.remove("on")});f.classList.add("on");if(typeof renderAll==="function")renderAll()}
+});
+})();
 </script>
 </body>
 </html>
