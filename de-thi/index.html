@@ -242,7 +242,7 @@ var subjColors=['#1d4ed8','#ea580c','#16a34a'];
 function save(){try{localStorage.setItem('de-thi-view',JSON.stringify(view))}catch(e){}}
 function apply(){
  if(typeof showM==='function')showM(view.subj);
- subjBtns.forEach(function(b,i){var on=i===view.subj;b.classList.toggle('sel',on);b.style.background=on?subjColors[i]:'#fff';b.style.color=on?'#fff':subjColors[i];b.style.borderColor=subjColors[i]});
+ subjBtns.forEach(function(b,i){var on=i===view.subj;b.classList.toggle('sel',on);b.style.setProperty('background',on?subjColors[i]:'#fff','important');b.style.setProperty('color',on?'#fff':subjColors[i],'important');b.style.setProperty('border-color',subjColors[i],'important')});
  var k=kinds.filter(function(x){return x[0]===view.kind})[0]||kinds[0];
  kb.querySelectorAll('button').forEach(function(b,i){var on=kinds[i][0]===view.kind;b.classList.toggle('sel',on);b.style.background=on?kinds[i][2]:'#fff';b.style.color=on?'#fff':'#111827';b.style.borderColor=kinds[i][2]});
  var any=false;
