@@ -2902,7 +2902,7 @@ body.theme-stocking .sock{display:block!important}
 body.theme-stocking .tabbtn.active .sock{animation:fgKick .86s ease-out both}
 @keyframes fgSock{from{rotate:-6deg}to{rotate:7deg}}
 @keyframes fgKick{0%{rotate:0deg}28%{rotate:37deg}58%{rotate:-15deg}82%{rotate:15deg}100%{rotate:7deg;scale:1.1}}
-#snowfall{display:none;position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#snowfall{display:none;position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
 body.theme-stocking #snowfall{display:block}
 #snowfall i{position:absolute;top:-10px;background:#fff;border-radius:50%;opacity:.85;animation:fgSnowDrop linear infinite}
 @keyframes fgSnowDrop{0%{transform:translateY(0)}25%{transform:translate(14px,25vh)}75%{transform:translate(-14px,75vh)}100%{transform:translateY(105vh)}}
@@ -2912,7 +2912,7 @@ body.theme-stocking header.top{background:linear-gradient(#fff4db,#fff4db) paddi
 body.theme-stocking header.top:before{content:"";position:absolute;top:-16px;left:0;right:0;height:23px;background:#fff;border-radius:50% 50% 40% 40%/100% 100% 0 0;filter:drop-shadow(0 2px 0 #bfdeec);pointer-events:none}
 body.theme-stocking .card,body.theme-stocking .todaygroup{background:linear-gradient(#fffaf0,#fff4db)!important;border:2px solid #e7c98a!important;box-shadow:0 8px 22px rgba(0,0,0,.25)!important}
 body.theme-stocking #pageBackgroundImage{background:radial-gradient(ellipse at 42% 5%,#47705b,#043936 48%,#021815)!important}
-#brassNoel{display:none;position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#brassNoel{display:none;position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 body.theme-stocking #brassNoel{display:block}
 #brassNoel i{position:absolute;border-radius:50%;background:radial-gradient(circle at 33% 23%,#fff3bf,#ffdf69 38%,#ffa855 85%,transparent);opacity:.28;animation:fgNoelGlow 3s ease-in-out infinite alternate}
 #brassNoel b{position:absolute;top:0;width:2px;background:#ffde84;transform-origin:top;animation:fgNoelSwing 3.4s ease-in-out infinite alternate}
@@ -3849,7 +3849,7 @@ const BG_PRESETS = [
   { id: "christmas", name: "🎄 Giáng sinh", css: "radial-gradient(circle at 80% 10%,rgba(255,255,255,.9),rgba(255,255,255,0) 26%),linear-gradient(160deg,#14532D,#166534 48%,#991B1B)", veil: 36 },
   { id: "halloween", name: "🎃 Halloween", css: "radial-gradient(circle at 82% 12%,rgba(249,115,22,.85),rgba(249,115,22,0) 30%),linear-gradient(160deg,#1F2937,#581C87 58%,#7C2D12)", veil: 40 },
   { id: "summer", name: "🏖️ Mùa hè", css: "radial-gradient(circle at 85% 10%,rgba(253,224,71,.95),rgba(253,224,71,0) 28%),linear-gradient(160deg,#38BDF8,#A5F3FC 52%,#FEF9C3)", veil: 16 },
-  { id: "stocking", name: "🧦 Tất Giáng sinh", css: "radial-gradient(ellipse at 50% 60%,#297065,#082c2c 82%)", veil: 8 },
+  { id: "stocking", name: "🧦 Tất Giáng sinh", css: "radial-gradient(ellipse at 50% 60%,#297065,#082c2c 82%)", veil: 0 },
   { id: "night", name: "Đêm tím", css: "radial-gradient(circle at 78% 10%,rgba(167,139,250,.55),rgba(167,139,250,0) 32%),radial-gradient(circle at 12% 82%,rgba(56,89,199,.5),rgba(56,89,199,0) 36%),linear-gradient(160deg,#17152E,#2B2452 55%,#51447E)", veil: 52 }
 ];
 function defaultBackgroundState() {
@@ -9633,7 +9633,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=332").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=333").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9803,7 +9803,7 @@ var snow=document.createElement("div");snow.id="snowfall";snow.setAttribute("ari
 for(var i=0;i<70;i++){var d=document.createElement("i");var sz=2+Math.random()*4;d.style.width=sz+"px";d.style.height=sz+"px";d.style.left=Math.random()*100+"%";d.style.animationDuration=(6+Math.random()*8)+"s";d.style.animationDelay=(-Math.random()*10)+"s";snow.appendChild(d)}
 document.body.appendChild(snow);
 var brass=document.createElement("div");brass.id="brassNoel";brass.setAttribute("aria-hidden","true");
-for(var j=0;j<14;j++){var o=document.createElement("i");var sz2=40+Math.random()*110;o.style.width=sz2+"px";o.style.height=sz2+"px";o.style.left=Math.random()*96+"%";o.style.top=Math.random()*90+"%";o.style.animationDelay=(-j*0.68)+"s";brass.appendChild(o)}
+for(var j=0;j<14;j++){var o=document.createElement("i");var sz2=90+Math.random()*190;o.style.width=sz2+"px";o.style.height=sz2+"px";o.style.left=Math.random()*96+"%";o.style.top=Math.random()*90+"%";o.style.animationDelay=(-j*0.68)+"s";brass.appendChild(o)}
 [8,22,78,92].forEach(function(x,j){var b=document.createElement("b");b.style.left=x+"%";b.style.height=(70+j*28)+"px";b.style.animationDelay=(-j*1.5)+"s";brass.appendChild(b)});
 document.body.appendChild(brass);
 })();
