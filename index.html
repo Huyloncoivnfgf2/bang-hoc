@@ -9669,7 +9669,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=347").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=348").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9859,6 +9859,29 @@ document.body.appendChild(brass);
   };
   setTimeout(function(){window.workerToken().then(function(t){if(t&&typeof refreshWithToken==="function")refreshWithToken(t);});},1500);
   setInterval(function(){if(!document.hidden)window.workerToken();},240000);
+})();
+</script>
+<script>
+(function(){
+  var now=new Date(),m=now.getMonth()+1,d=now.getDate(),y=now.getFullYear();
+  var ev=null;
+  if(m===12&&d>=22&&d<=25)ev="stocking";
+  else if(m===10&&d>=28&&d<=31)ev="halloween";
+  else if((m===1&&d>=29)||(m===2&&d<=20))ev="tet";
+  else if(m===6&&d>=1&&d<=7)ev="summer";
+  if(!ev)return;
+  var key="sb-auto-theme-"+y+"-"+ev;
+  try{if(localStorage.getItem(key))return;}catch(e){}
+  setTimeout(function(){
+    try{
+      var k=typeof backgroundKey==="function"?backgroundKey():"sb-background-v1";
+      var st=JSON.parse(localStorage.getItem(k)||"null")||{mode:"preset",preset:ev,veil:8,glass:true};
+      st.mode="preset";st.preset=ev;if(ev==="stocking")st.veil=8;
+      localStorage.setItem(k,JSON.stringify(st));localStorage.setItem(key,"1");
+      if(typeof loadBackground==="function")loadBackground(true);
+      else location.reload();
+    }catch(e){}
+  },800);
 })();
 </script>
 </body>
