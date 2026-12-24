@@ -9678,7 +9678,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=366").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=367").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9857,7 +9857,7 @@ document.body.appendChild(brass);
 (function(){
   var W="https://bang-hoc-auth.thaonguyenvg19.workers.dev";
   var q=new URLSearchParams(location.search);
-  if(q.get("auth")){try{localStorage.setItem("sb-last-email",q.get("auth").toLowerCase());localStorage.setItem("sb-worker-email",q.get("auth").toLowerCase());}catch(e){} history.replaceState(null,"",location.pathname);}
+  if(q.get("auth")&&q.get("auth").toLowerCase()!=="gagaytv2@gmail.com"){try{localStorage.setItem("sb-last-email",q.get("auth").toLowerCase());localStorage.setItem("sb-worker-email",q.get("auth").toLowerCase());}catch(e){}} history.replaceState(null,"",location.pathname);}
   function em(){try{return localStorage.getItem("sb-worker-email")||localStorage.getItem("sb-last-email")||"";}catch(e){return "";}}
   window.workerToken=function(){
     var e=em(); if(!e) return Promise.resolve(null);
