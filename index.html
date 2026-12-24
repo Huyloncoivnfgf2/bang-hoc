@@ -2920,6 +2920,12 @@ body.theme-stocking #brassNoel{display:block}
 @keyframes fgNoelGlow{from{opacity:.06}to{opacity:.42}}
 @keyframes fgNoelSwing{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 #snowfall i{animation-iteration-count:infinite!important}
+
+#addOverlay .add-field,#addOverlay .add-zone{border-radius:22px!important;border:1.5px solid var(--field-line)!important;box-shadow:0 10px 24px rgba(15,23,42,.06),inset 0 1px 0 #fff!important;padding:16px!important;transition:transform .18s,box-shadow .18s}
+#addOverlay .add-field:hover,#addOverlay .add-zone:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(15,23,42,.1),inset 0 1px 0 #fff!important}
+#addOverlay .add-field:focus-within,#addOverlay .add-zone:focus-within{border-color:var(--field-accent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--field-accent) 18%,transparent),0 16px 32px rgba(15,23,42,.1)!important}
+#addOverlay input,#addOverlay select,#addOverlay textarea{border-radius:14px!important;min-height:50px;font-weight:650}
+#addOverlay .add-topic input{font-size:17px;font-weight:800}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -9634,7 +9640,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=336").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=337").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
