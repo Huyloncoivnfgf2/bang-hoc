@@ -2938,6 +2938,9 @@ body.theme-stocking #brassNoel{display:block}
 #addOverlay .add-field:hover>span:first-child{transform:scale(1.06) rotate(-1deg)}
 #addOverlay select,#addOverlay input{transition:transform .15s}
 #addOverlay select:focus,#addOverlay input:focus{transform:scale(1.015)}
+.u413sel{position:relative;z-index:60!important}.u413sel .u413-menu,.u413-menu{position:absolute!important;z-index:9999!important}
+#addOverlay .add-field{position:relative}
+#addOverlay .add-field:focus-within{z-index:80!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -9654,7 +9657,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=344").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=345").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
