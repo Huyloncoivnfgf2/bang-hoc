@@ -2941,6 +2941,13 @@ body.theme-stocking #brassNoel{display:block}
 .u413sel{position:relative;z-index:60!important}.u413sel .u413-menu,.u413-menu{position:absolute!important;z-index:9999!important}
 #addOverlay .add-field{position:relative}
 #addOverlay .add-field:focus-within{z-index:80!important}
+
+body.theme-stocking #addOverlay .add-field,body.theme-stocking #addOverlay .add-zone{position:relative;background:linear-gradient(#fffaf0,#fff4db)!important;border:2px solid #e7c98a!important}
+body.theme-stocking #addOverlay .add-field::before{content:"🎄";position:absolute;top:-14px;right:10px;font-size:20px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25));animation:addWiggle 2.4s ease-in-out infinite}
+body.theme-stocking #addOverlay .add-subject::before{content:"🧦"}body.theme-stocking #addOverlay .add-grade::before{content:"⭐"}body.theme-stocking #addOverlay .add-date::before{content:"🔔"}body.theme-stocking #addOverlay .add-notebook::before{content:"🎁"}body.theme-stocking #addOverlay .add-topic::before{content:"🎅"}
+body.theme-stocking #addOverlay .add-field::after{content:"";position:absolute;top:0;left:8%;right:8%;height:6px;border-radius:0 0 6px 6px;background:repeating-linear-gradient(-54deg,#fff 0 6px,#d83343 7px 14px,#165850 15px 22px)}
+#addOverlay .add-zone:hover{animation:addWiggle .45s ease}
+#addOverlay .add-field:hover{transform:translateY(-2px) rotate(-.3deg)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -9657,7 +9664,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=345").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=346").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
