@@ -6298,6 +6298,8 @@ function wrapCenterOffset(wrap, clientX, clientY) {
 }
 function wireImgZoom() {
   const wrap = document.getElementById("imgZoomWrap");
+  if (wrap && wrap.dataset.wired) { imgZoom={s:1,tx:0,ty:0,ts:1,ttx:0,tty:0}; applyImgZoom(); return; }
+  if (wrap) wrap.dataset.wired="1";
   const img = document.getElementById("imgZoomImg");
   if (!wrap || !img) return;
   imgZoom = { s: 1, tx: 0, ty: 0, ts: 1, ttx: 0, tty: 0 };
@@ -9671,7 +9673,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=352").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=353").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
