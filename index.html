@@ -9686,7 +9686,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=376").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=377").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9948,5 +9948,5 @@ document.addEventListener("wheel",function(e){
  e.preventDefault();
 },{passive:false});
 </script>
-<style>.tabbar{display:grid!important;grid-template-columns:repeat(5,1fr)!important}.tabbar .tabbtn{width:100%!important}</style></body>
+<style>.tabbar{display:grid!important;grid-template-columns:repeat(5,1fr)!important}.tabbar .tabbtn{width:100%!important}</style><style>body.theme-stocking .tabbtn.active .sock{animation:fgSock 2.6s ease-in-out infinite alternate!important}</style></body>
 </html>
