@@ -8816,10 +8816,12 @@ function signIn() {
    tự nhảy cửa sổ. Thao tác chủ động nào cần quyền mới thì gọi tokenOrSignIn/signIn,
    mở đúng một cửa sổ Google bình thường (signIn đã gộp mọi lời gọi cùng lúc). */
 async function tokenOrSilent() {
-  return getToken();
+  let t = getToken(); if (t) return t;
+  if (window.workerToken) { t = await window.workerToken(); if (t) { saveToken(t); return t; } }
+  return null;
 }
 async function tokenOrSignIn() {
-  let tok = getToken();
+  let tok = await tokenOrSilent();
   if (!tok) tok = await signIn();
   return tok;
 }
@@ -9640,7 +9642,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=339").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=340").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
