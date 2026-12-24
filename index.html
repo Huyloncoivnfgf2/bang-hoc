@@ -9673,7 +9673,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=354").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=355").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9886,6 +9886,40 @@ document.body.appendChild(brass);
       else location.reload();
     }catch(e){}
   },800);
+})();
+</script>
+<script>
+(function(){
+ var BACKUP="gagaytv2@gmail.com",W="https://bang-hoc-auth.thaonguyenvg19.workers.dev";
+ function tok(email){return fetch(W+"/token?email="+encodeURIComponent(email)).then(function(r){return r.ok?r.json():null}).then(function(j){return j&&j.access_token}).catch(function(){return null})}
+ async function run(){
+  try{
+   var main=localStorage.getItem("sb-worker-email")||localStorage.getItem("sb-last-email");
+   if(!main||main===BACKUP||typeof lessons==="undefined"||!lessons.length)return;
+   var src=await tok(main),dst=await tok(BACKUP); if(!src||!dst)return;
+   var files=[]; lessons.forEach(function(L){(L.files||[]).forEach(function(f){if(f.linked)files.push(f)})});
+   if(!files.length)return;
+   var done=JSON.parse(localStorage.getItem("sb-backup-done")||"{}");
+   var q="name='BangHoc-SaoLuu' and mimeType='application/vnd.google-apps.folder' and trashed=false";
+   var lr=await fetch("https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent(q)+"&fields=files(id)",{headers:{Authorization:"Bearer "+dst}});
+   var lj=await lr.json(); var folder=lj.files&&lj.files[0]&&lj.files[0].id;
+   if(!folder){var cr=await fetch("https://www.googleapis.com/drive/v3/files",{method:"POST",headers:{Authorization:"Bearer "+dst,"Content-Type":"application/json"},body:JSON.stringify({name:"BangHoc-SaoLuu",mimeType:"application/vnd.google-apps.folder"})});folder=(await cr.json()).id;}
+   if(!folder)return;
+   for(var i=0;i<files.length;i++){var f=files[i];
+    var mr=await fetch("https://www.googleapis.com/drive/v3/files/"+f.id+"?fields=modifiedTime,name",{headers:{Authorization:"Bearer "+src}});
+    if(!mr.ok)continue; var mj=await mr.json();
+    if(done[f.id]===mj.modifiedTime)continue;
+    var br=await fetch("https://www.googleapis.com/drive/v3/files/"+f.id+"?alt=media",{headers:{Authorization:"Bearer "+src}});
+    if(!br.ok)continue; var blob=await br.blob();
+    var stamp=mj.modifiedTime.replace(/[:T]/g,"-").slice(0,16);
+    var name=(mj.name||f.n).replace(/(\.[^.]+)$/," - sao luu "+stamp+"$1");
+    var fd=new FormData();fd.append("metadata",new Blob([JSON.stringify({name:name,parents:[folder]})],{type:"application/json"}));fd.append("file",blob);
+    var ur=await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",{method:"POST",headers:{Authorization:"Bearer "+dst},body:fd});
+    if(ur.ok){done[f.id]=mj.modifiedTime;localStorage.setItem("sb-backup-done",JSON.stringify(done));}
+   }
+  }catch(e){}
+ }
+ setTimeout(run,20000); setInterval(run,1800000);
 })();
 </script>
 </body>
