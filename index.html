@@ -5824,7 +5824,7 @@ async function fetchFileBlob(id) {
 async function openFile(L, idx) {
   const f = L.files[idx];
   if (!f) return;
-  if (f.t === "nrn") { const tok = typeof getToken === "function" ? getToken() : null; const r = await fetch("https://www.googleapis.com/drive/v3/files/" + f.id + "?alt=media", { headers: tok ? { Authorization: "Bearer " + tok } : {} }); const blob = await r.blob(); openNrnFile(new File([blob], f.n),{id:f.id}); return; }
+  if (f.t === "nrn") { const tok = await tokenOrSilent(); if(!tok){showToast("Cần cập nhật đăng nhập Google rồi xem lại.");return;} const r = await fetch("https://www.googleapis.com/drive/v3/files/" + f.id + "?alt=media", { headers: tok ? { Authorization: "Bearer " + tok } : {} }); const blob = await r.blob(); openNrnFile(new File([blob], f.n),{id:f.id}); return; }
   fileView = { L: L, f: f, idx: idx, page: 1, scale: 1.4, pdfDoc: null };
   document.getElementById("fileTitle").textContent = f.n;
   document.getElementById("fileSub").textContent = "File PDF - xem ngay trên web · cuộn hoặc kéo để xem trang · bấm 2 lần hoặc chụm 2 ngón để zoom";
@@ -9678,7 +9678,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=365").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=366").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
