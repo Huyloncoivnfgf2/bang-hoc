@@ -2931,7 +2931,9 @@ body.theme-stocking #brassNoel{display:block}
 @keyframes addPop{0%{transform:scale(.96)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
 #addOverlay .add-field,#addOverlay .add-zone{animation:addPop .35s ease both}
 #addOverlay .add-field:nth-child(2){animation-delay:.05s}#addOverlay .add-field:nth-child(3){animation-delay:.1s}#addOverlay .add-field:nth-child(4){animation-delay:.15s}#addOverlay .add-field:nth-child(5){animation-delay:.2s}
-#addOverlay .add-field:hover,#addOverlay .add-zone:hover{animation:addWiggle .45s ease}
+#addOverlay .add-zone:hover{animation:addWiggle .45s ease}
+#addOverlay .add-field{overflow:visible!important;z-index:auto}
+#addOverlay .add-field:focus-within{z-index:30}
 #addOverlay .add-field>span:first-child,#addOverlay .add-zone>span:first-child{display:inline-block}
 #addOverlay .add-field:hover>span:first-child{transform:scale(1.06) rotate(-1deg)}
 #addOverlay select,#addOverlay input{transition:transform .15s}
@@ -9652,7 +9654,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=343").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=344").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
