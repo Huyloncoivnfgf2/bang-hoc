@@ -9640,7 +9640,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=338").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=339").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9813,6 +9813,23 @@ var brass=document.createElement("div");brass.id="brassNoel";brass.setAttribute(
 for(var j=0;j<14;j++){var o=document.createElement("i");var sz2=40+Math.random()*110;o.style.width=sz2+"px";o.style.height=sz2+"px";o.style.left=Math.random()*96+"%";o.style.top=Math.random()*90+"%";o.style.animationDelay=(-j*0.68)+"s";brass.appendChild(o)}
 [8,22,78,92].forEach(function(x,j){var b=document.createElement("b");b.style.left=x+"%";b.style.height=(70+j*28)+"px";b.style.animationDelay=(-j*1.5)+"s";brass.appendChild(b)});
 document.body.appendChild(brass);
+})();
+</script>
+<script>
+(function(){
+  var W="https://bang-hoc-auth.thaonguyenvg19.workers.dev";
+  var q=new URLSearchParams(location.search);
+  if(q.get("auth")){try{localStorage.setItem("sb-last-email",q.get("auth").toLowerCase());localStorage.setItem("sb-worker-email",q.get("auth").toLowerCase());}catch(e){} history.replaceState(null,"",location.pathname);}
+  function em(){try{return localStorage.getItem("sb-worker-email")||localStorage.getItem("sb-last-email")||"";}catch(e){return "";}}
+  window.workerToken=function(){
+    var e=em(); if(!e) return Promise.resolve(null);
+    return fetch(W+"/token?email="+encodeURIComponent(e)).then(function(r){return r.ok?r.json():null;}).then(function(j){
+      if(j&&j.access_token){try{localStorage.setItem("sb-gtoken",JSON.stringify({t:j.access_token,exp:Date.now()+(j.expires_in-60)*1000}));}catch(x){} return j.access_token;}
+      return null;
+    }).catch(function(){return null;});
+  };
+  setTimeout(function(){window.workerToken().then(function(t){if(t&&typeof refreshWithToken==="function")refreshWithToken(t);});},1500);
+  setInterval(function(){if(!document.hidden)window.workerToken();},240000);
 })();
 </script>
 </body>
