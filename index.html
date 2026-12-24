@@ -6354,7 +6354,7 @@ function wireImgZoom() {
     const o = wrapCenterOffset(wrap, e.clientX, e.clientY);
     zoomToTarget(imgZoom.ts * (e.deltaY < 0 ? 1.12 : 0.89), o[0], o[1]);
   }, { passive: false });
-  let mDown = false, mX = 0, mY = 0, mTx = 0, mTy = 0, mMoved = false, mTarget = null;
+  let mDown = false, mX = 0, mY = 0, mTx = 0, mTy = 0, mMoved = false, mTarget = null, mSuppressUntil = 0;
   wrap.addEventListener("mousedown", function (e) { stopImgTween(true); if (e.target && e.target.closest && e.target.closest("button")) return; mDown = true; mMoved = false; mTarget = e.target; mX = e.clientX; mY = e.clientY; mTx = imgZoom.tx; mTy = imgZoom.ty; });
   wrap.addEventListener("mousemove", function (e) { if (!mDown) return; if (Math.abs(e.clientX - mX) + Math.abs(e.clientY - mY) > 5) mMoved = true; if (!mMoved || imgZoom.s <= 1) return; imgZoom.tx = mTx + (e.clientX - mX); imgZoom.ty = mTy + (e.clientY - mY); imgZoom.ttx = imgZoom.tx; imgZoom.tty = imgZoom.ty; clampImgZoom(); applyImgZoom(); });
   wrap.addEventListener("mouseup", function (e) {
@@ -6364,14 +6364,15 @@ function wireImgZoom() {
       const mdx = e.clientX - mX, mdy = e.clientY - mY;
       if (Math.abs(mdx) > 50 && Math.abs(mdx) > Math.abs(mdy) * 1.5) { navImg(mdx < 0 ? 1 : -1); return; }
     }
-    if (!mMoved && Math.abs(e.clientX-mX)+Math.abs(e.clientY-mY)<=5) {
+    if (mMoved) { mSuppressUntil = Date.now()+400; }
+    else if (Date.now() > mSuppressUntil) {
       if (mTarget === img) { const o = wrapCenterOffset(wrap, e.clientX, e.clientY); toggleImgZoom(o[0], o[1]); }
       else closeImg();
     }
     applyImgZoom();
   });
   wrap.addEventListener("mouseleave", function () { mDown = false; });
-  document.addEventListener("mouseup", function () { mDown = false; });
+  
   const pv = document.getElementById("imgPrev"), nx = document.getElementById("imgNext");
   if (pv) pv.addEventListener("click", function () { navImg(-1); });
   if (nx) nx.addEventListener("click", function () { navImg(1); });
@@ -9670,7 +9671,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=351").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=352").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
