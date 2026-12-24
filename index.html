@@ -9673,7 +9673,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=356").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=357").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9895,7 +9895,7 @@ document.body.appendChild(brass);
  async function run(){
   try{
    var main=localStorage.getItem("sb-worker-email")||localStorage.getItem("sb-last-email");
-   if(!main||main===BACKUP||typeof lessons==="undefined"||!lessons.length)return;
+   if(main!=="thaonguyenvg19@gmail.com"||main===BACKUP||typeof lessons==="undefined"||!lessons.length)return;
    var src=await tok(main),dst=await tok(BACKUP); if(!src||!dst)return;
    var files=[]; lessons.forEach(function(L){(L.files||[]).forEach(function(f){if(f.linked)files.push(f)})});
    if(!files.length)return;
