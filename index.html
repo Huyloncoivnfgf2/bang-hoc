@@ -2960,6 +2960,7 @@ html,body{overflow-x:hidden!important;max-width:100vw}*{box-sizing:border-box}
 @media(max-width:700px){.filerow,.file-row{flex-wrap:wrap!important}.filerow .fname,.file-row .fname{flex:1 1 100%!important;white-space:normal!important}}
 .tabbtn{position:relative!important;overflow:visible!important}.tabbar{overflow:visible!important}
 .sock{left:50%!important;transform:translateX(-50%)}
+.sock{margin-left:-22px!important;left:50%!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -9680,7 +9681,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=369").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=370").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
