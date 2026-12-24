@@ -2948,6 +2948,11 @@ body.theme-stocking #addOverlay .add-subject::before{content:"🧦"}body.theme-s
 body.theme-stocking #addOverlay .add-field::after{content:"";position:absolute;top:0;left:8%;right:8%;height:6px;border-radius:0 0 6px 6px;background:repeating-linear-gradient(-54deg,#fff 0 6px,#d83343 7px 14px,#165850 15px 22px)}
 #addOverlay .add-zone:hover{animation:addWiggle .45s ease}
 #addOverlay .add-field:hover{transform:translateY(-2px) rotate(-.3deg)}
+
+body.theme-stocking .row,body.theme-stocking .gside-item{position:relative;background:linear-gradient(#fffdf6,#fff6df)!important;border:2px solid #e7c98a!important}
+body.theme-stocking .row::before,body.theme-stocking .gside-item::before{content:"❄️";position:absolute;top:-10px;left:8px;font-size:16px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2));z-index:2}
+body.theme-stocking .row::after,body.theme-stocking .gside-item::after{content:"";position:absolute;top:0;left:10%;right:10%;height:5px;border-radius:0 0 5px 5px;background:repeating-linear-gradient(-54deg,#fff 0 5px,#d83343 6px 12px,#165850 13px 19px)}
+body.theme-stocking .row:nth-child(3n)::before{content:"🎄"}body.theme-stocking .row:nth-child(3n+1)::before{content:"⭐"}body.theme-stocking .row:nth-child(3n+2)::before{content:"🔔"}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></head>
@@ -9664,7 +9669,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=346").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=347").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
