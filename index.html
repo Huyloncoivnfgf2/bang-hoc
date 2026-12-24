@@ -4732,7 +4732,7 @@ function openDetail(row) {
       '<button class="btn" id="btnDelete" type="button">🗑 Xoá</button>' +
     '</div>' +
     '<div id="editBox" style="display:none;margin-top:14px"><form class="addform" id="editForm">' +
-      '<label>' + (board === "ex" ? "Chủ đề (không bắt buộc)" : "Chủ đề *") + '<input id="eTopic" type="text"' + (board === "ex" ? "" : " required") + '></label>' +
+      '<label>' + (board === "ex" ? "Chủ đề (không bắt buộc)" : "Chủ đề *") + (board==="ex"?' <span class="kindpick" id="eKindPick"><button type="button" data-kind="Câu sai">❌ Câu sai</button><button type="button" data-kind="Câu khó">🔥 Câu khó</button></span>':'') + '<input id="eTopic" type="text"' + (board === "ex" ? "" : " required") + '></label>' +
       '<label>Môn<select id="eSubject">' + (SUBJECTS.indexOf(L.subject) >= 0 ? SUBJECTS : SUBJECTS.concat([L.subject])).map(function (x) { return '<option value="' + esc(x) + '"' + (x === L.subject ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join("") + '</select></label>' +
       '<label>Mức độ nhớ<select id="eGrade">' + ["Mới học","Chưa học xong","Rất khó","Khó","Bình thường","Dễ"].map(function (x) { return '<option' + (x === L.lastGrade ? ' selected' : '') + '>' + x + '</option>'; }).join("") + '</select></label>' +
       '<label>Ngày học<span style="display:flex;gap:8px"><input id="eDate" type="text" inputmode="numeric" placeholder="25/11/2026" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="eDateCal" type="button" aria-label="Chọn ngày">📅</button></span></label>' +
@@ -9669,7 +9669,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=349").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=350").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9810,14 +9810,14 @@ function refreshKindUI(){
 }
 setInterval(refreshKindUI,800);refreshKindUI();
 document.addEventListener("click",function(e){
- var b=e.target.closest("#kindPick button");
+ var b=e.target.closest("#kindPick button,#eKindPick button");
  if(b){
   var kind=b.dataset.kind;
-  document.querySelectorAll("#kindPick button").forEach(function(x){x.className=""});
+  document.querySelectorAll("#kindPick button,#eKindPick button").forEach(function(x){x.className=""});
   b.className=kind==="Câu sai"?"on-sai":"on-kho";
   var n=1;
   try{var nums=(typeof lessons!=="undefined"?lessons:[]).map(function(L){var m=L.topic.match(new RegExp(kind+"\\s*(\\d+)"));return m?+m[1]:0});n=Math.max.apply(null,nums.concat([0]))+1}catch(err){}
-  var ft=document.getElementById("fTopic"); if(ft)ft.value=kind+" "+n;
+  var ft=document.getElementById(b.closest("#eKindPick")?"eTopic":"fTopic"); if(ft)ft.value=kind+" "+n;
   return;
  }
  var f=e.target.closest("#kindFilter button");
