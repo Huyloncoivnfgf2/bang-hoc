@@ -9673,7 +9673,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=355").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=356").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9921,6 +9921,19 @@ document.body.appendChild(brass);
  }
  setTimeout(run,20000); setInterval(run,1800000);
 })();
+</script>
+<script>
+document.addEventListener("click",function(e){
+ var b=document.getElementById("fileBody");
+ if(!b||!b.contains(e.target))return;
+ if(window.__pdfPanUntil&&Date.now()<window.__pdfPanUntil)return;
+ if(e.target.closest("button,input,a"))return;
+});
+document.addEventListener("wheel",function(e){
+ var b=document.getElementById("fileBody");
+ if(!b||!b.contains(e.target)||!(e.ctrlKey||e.metaKey))return;
+ e.preventDefault();
+},{passive:false});
 </script>
 </body>
 </html>
