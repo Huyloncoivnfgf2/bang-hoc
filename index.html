@@ -3199,7 +3199,7 @@ body .tabbar .tabbtn{flex:1 1 0!important}
       <div class="chips" id="taskListChips" style="margin-bottom:10px"></div>
       <div class="task-addbar">
         <input class="taskin" id="taskAddInput" style="flex:1;min-width:200px" placeholder="Thêm việc cần làm… rồi Enter" autocomplete="off">
-        <button class="btn small" id="taskAddStar" type="button" title="Gắn sao ngay">☆</button><select class="taskin" id="taskAddSubject" style="width:auto"><option value="">Môn</option><option>TOÁN</option><option>LÝ</option><option>HÓA</option><option>SỬ</option><option>VĂN</option></select><input class="taskin" id="taskAddLink" style="flex:.7;min-width:170px" placeholder="🔗 Dán nhiều link, cách nhau dấu cách" autocomplete="off"><button class="btn small" id="taskAddAttach" type="button" data-act="attach">📎 File / ảnh</button><input type="file" id="taskAddFiles" multiple hidden><button class="btn primary small" id="taskAddBtn" type="button">+ Thêm việc</button>
+        <button class="btn small" id="taskAddStar" type="button" title="Gắn sao ngay">☆</button><select class="taskin" id="taskAddSubject" style="width:auto"><option value="">Môn</option><option>TOÁN</option><option>LÝ</option><option>HÓA</option><option>SỬ</option><option>VĂN</option></select><input class="taskin" id="taskAddPlace" list="taskPlaceList" style="flex:.55;min-width:170px" placeholder="📍 Nơi viết: vở / giấy / máy…" autocomplete="off"><datalist id="taskPlaceList"><option value="Vở"></option><option value="Giấy"></option><option value="Máy tính"></option><option value="NoteRenderer"></option></datalist><input class="taskin" id="taskAddLink" style="flex:.7;min-width:170px" placeholder="🔗 Dán nhiều link, cách nhau dấu cách" autocomplete="off"><button class="btn small" id="taskAddAttach" type="button" data-act="attach">📎 File / ảnh</button><input type="file" id="taskAddFiles" multiple hidden><button class="btn primary small" id="taskAddBtn" type="button">+ Thêm việc</button>
         <select id="taskSortSel" aria-label="Sắp xếp việc" class="taskin" style="width:auto">
           <option value="order">Thứ tự của tôi</option>
           <option value="date">Ngày</option>
@@ -3504,14 +3504,14 @@ body .tabbar .tabbtn{flex:1 1 0!important}
         <div id="fWorkThumbs" style="display:flex;gap:8px;flex-wrap:wrap"></div>
       </div>
       <div class="add-zone add-file" id="fFileZone" style="display:none;flex-direction:column;gap:5px">
-        <span style="font-size:13.5px;font-weight:600;color:var(--muted)">File bài làm (PDF / .nrn)</span>
+        <span style="font-size:13.5px;font-weight:600;color:var(--muted)">File bài làm (PDF / .nrn / .ll)</span>
         <div id="fFileDrop" tabindex="0" role="button" style="display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px dashed var(--line);border-radius:12px;padding:16px 12px;background:#FBFCFE;cursor:pointer;text-align:center">
           <span style="font-size:22px">📎</span>
-          <span style="font-size:14px;font-weight:600;color:var(--ink)">Bấm để chọn file PDF / .nrn bài làm</span>
+          <span style="font-size:14px;font-weight:600;color:var(--ink)">Bấm để chọn file PDF / .nrn / .ll bài làm</span>
           <span style="font-size:12.5px;color:var(--muted)">File PDF xem được ngay trên web (không bắt buộc)</span>
         </div>
-        <input type="file" id="fFileInput" accept=".pdf,.nrn,application/pdf" multiple hidden>
-        <div style="display:flex;gap:8px"><input id="fFileLink" type="text" placeholder="🔗 Dán link Google Drive file .nrn / PDF (tự đồng bộ)" style="flex:1;min-width:0;padding:12px 14px;border:1.5px solid #bae6fd;border-radius:12px;font:inherit;background:#f0f9ff"><button type="button" id="fFileLinkBtn" style="border:0;border-radius:12px;padding:0 18px;background:#0284c7;color:#fff;font:inherit;font-weight:900;cursor:pointer">Gắn link</button></div><div id="fFileList" style="display:flex;flex-direction:column;gap:6px"></div>
+        <input type="file" id="fFileInput" accept=".pdf,.nrn,.ll,application/pdf" multiple hidden>
+        <div style="display:flex;gap:8px"><input id="fFileLink" type="text" placeholder="🔗 Dán link Drive file/thư mục .nrn / PDF / .ll (tự đồng bộ)" style="flex:1;min-width:0;padding:12px 14px;border:1.5px solid #bae6fd;border-radius:12px;font:inherit;background:#f0f9ff"><button type="button" id="fFileLinkBtn" style="border:0;border-radius:12px;padding:0 18px;background:#0284c7;color:#fff;font:inherit;font-weight:900;cursor:pointer">Gắn link</button></div><div id="fFileList" style="display:flex;flex-direction:column;gap:6px"></div>
       </div>
       <div class="flabel add-field add-mistakes">Ghi chú lỗi sai
         <div class="ntoolbar" data-for="fMistakes"></div><div id="fMistakes" class="notetext rich" contenteditable="true" data-placeholder="Không bắt buộc"></div>
@@ -3777,7 +3777,7 @@ function badgeHTML(L) {
   if (L.status === "Hôm nay cần ôn") return '<span class="badge badge-today">Hôm nay cần ôn</span>';
   return '<span class="badge badge-wait">Chờ đặt lịch</span>';
 }
-function rowHTML(L, i) {
+function rowHTML(L, i, displayTopic) {
   const s = subjStyle(L.subject);
   const rc = recallNum(L);
   const pct = rc == null ? "-" : rc + "%";
@@ -3792,7 +3792,7 @@ function rowHTML(L, i) {
     '<span class="rownum" style="background:' + s.bg + ';color:' + s.fg + '">' + num + '</span>' +
     '<span class="rowdel" title="Xoá bài" onclick="event.stopPropagation();deleteLesson(' + L.row + ')">🗑</span>' +
     '<span class="row-main">' +
-      '<span class="row-topic">' + esc(L.topic) + '</span>' +
+      '<span class="row-topic">' + esc(displayTopic || L.topic) + '</span>' +
       '<span class="row-sub">' +
         '<span class="subj" style="background:' + s.bg + ';color:' + s.fg + '">' + esc(L.subject) + '</span>' +
         badgeHTML(L) +
@@ -4442,7 +4442,20 @@ function renderAll() {
   });
   const sortV=document.getElementById("sortSel").value;if(sortV)list=list.slice().sort(function(a,b){const x=recallNum(a)==null?999:recallNum(a),y=recallNum(b)==null?999:recallNum(b);return sortV==="low"?x-y:y-x});document.getElementById("allCount").textContent = "Hiện " + list.length + " / " + lessons.length + " bài";
   const box = document.getElementById("allRows");
-  box.innerHTML = list.length ? list.map(function (L, i) { return rowHTML(L, i); }).join("")
+  const displayTopics = {};
+  if (board === "ex" && filterSubj) {
+    ["Câu sai", "Câu khó"].forEach(function (kind) {
+      lessons.filter(function (L) {
+        const m = String(L.topic || "").match(new RegExp("^" + kind + " (\\d+)$"));
+        return L.subject === filterSubj && m;
+      }).sort(function (a, b) {
+        const na = Number(String(a.topic).match(/(\d+)$/)[1]);
+        const nb = Number(String(b.topic).match(/(\d+)$/)[1]);
+        return na - nb || a.row - b.row;
+      }).forEach(function (L, i) { displayTopics[L.row] = kind + " " + (i + 1); });
+    });
+  }
+  box.innerHTML = list.length ? list.map(function (L, i) { return rowHTML(L, i, displayTopics[L.row]); }).join("")
                                : '<div class="empty">Không có bài nào khớp bộ lọc.</div>';
   animateBars(box);
 }
@@ -5449,9 +5462,9 @@ function renderPhotos(L) {
 }
 function fileSectionHTML() {
   return '<div class="d-sec d-media"><h4>📎 File bài làm (<span id="fileCount">0</span>)</h4><div id="fileList"></div>' +
-    '<button class="btn" id="btnAddFile" type="button" style="width:100%;justify-content:center;margin-top:10px">📎 Thêm file PDF / .nrn</button>' +
-    '<input type="file" id="fileInput" accept=".pdf,.nrn,application/pdf" multiple hidden>' +
-    '<div style="display:flex;gap:8px;margin-top:8px"><input id="fileLinkInput" placeholder="🔗 Dán link Drive file .nrn / PDF (đồng bộ theo Drive)" style="flex:1;padding:12px;border-radius:14px;border:2px dashed #c7d2fe;font:inherit"><button class="btn" id="btnAddFileLink" type="button">Gắn link</button></div>' +
+    '<button class="btn" id="btnAddFile" type="button" style="width:100%;justify-content:center;margin-top:10px">📎 Thêm file PDF / .nrn / .ll</button>' +
+    '<input type="file" id="fileInput" accept=".pdf,.nrn,.ll,application/pdf" multiple hidden>' +
+    '<div style="display:flex;gap:8px;margin-top:8px"><input id="fileLinkInput" placeholder="🔗 Dán link Drive file/thư mục .nrn / PDF / .ll (đồng bộ theo Drive)" style="flex:1;padding:12px;border-radius:14px;border:2px dashed #c7d2fe;font:inherit"><button class="btn" id="btnAddFileLink" type="button">Gắn link</button></div>' +
     '</div>';
 }
 function workSectionHTML() {
@@ -5462,9 +5475,9 @@ function workSectionHTML() {
     '<div style="font-size:12.5px;color:var(--muted);margin-top:6px;text-align:center">Trên máy tính: di chuột vào mục Bài làm rồi dán ảnh (Ctrl+V)</div>' +
     '<input type="file" id="workPhotoInput" accept="image/*" multiple hidden>' +
     '<div id="fileList" style="margin-top:14px"></div>' +
-    '<button class="btn" id="btnAddFile" type="button" style="width:100%;justify-content:center;margin-top:10px">📎 Thêm file PDF / .nrn</button>' +
-    '<input type="file" id="fileInput" accept=".pdf,.nrn,application/pdf" multiple hidden>' +
-    '<div style="display:flex;gap:8px;margin-top:8px"><input id="fileLinkInput" placeholder="🔗 Dán link Drive file .nrn / PDF (đồng bộ theo Drive)" style="flex:1;padding:12px;border-radius:14px;border:2px dashed #c7d2fe;font:inherit"><button class="btn" id="btnAddFileLink" type="button">Gắn link</button></div>' +
+    '<button class="btn" id="btnAddFile" type="button" style="width:100%;justify-content:center;margin-top:10px">📎 Thêm file PDF / .nrn / .ll</button>' +
+    '<input type="file" id="fileInput" accept=".pdf,.nrn,.ll,application/pdf" multiple hidden>' +
+    '<div style="display:flex;gap:8px;margin-top:8px"><input id="fileLinkInput" placeholder="🔗 Dán link Drive file/thư mục .nrn / PDF / .ll (đồng bộ theo Drive)" style="flex:1;padding:12px;border-radius:14px;border:2px dashed #c7d2fe;font:inherit"><button class="btn" id="btnAddFileLink" type="button">Gắn link</button></div>' +
     '' +
     '</div></div>';
 }
@@ -5701,13 +5714,55 @@ async function uploadFileResumable(tok, folderId, file) {
 }
 function fileKind(name) {
   const n = (name || "").toLowerCase();
-  if (n.endsWith(".pdf")) return "pdf"; if (n.endsWith(".nrn")) return "nrn";
+  if (n.endsWith(".pdf")) return "pdf"; if (n.endsWith(".nrn")) return "nrn"; if (n.endsWith(".ll")) return "ll";
   return "";
+}
+async function driveItemsFromLink(v, tok) {
+  const folderMatch = String(v || "").match(/drive\.google\.com\/(?:drive\/(?:u\/\d+\/)?)?folders\/([\w-]+)/);
+  const fileMatch = String(v || "").match(/drive\.google\.com\/file\/d\/([\w-]+)/) || String(v || "").match(/[?&]id=([\w-]+)/);
+  const rootId = folderMatch ? folderMatch[1] : fileMatch ? fileMatch[1] : "";
+  if (!rootId) throw new Error("Dán đúng link Drive của file hoặc thư mục nhé.");
+  const hdr = { Authorization: "Bearer " + tok };
+  const metaRes = await fetch(DRIVE_API + "/" + rootId + "?fields=name,mimeType&supportsAllDrives=true", { headers: hdr });
+  if (!metaRes.ok) throw new Error("Drive trả lỗi " + metaRes.status + ", kiểm tra quyền xem link nhé.");
+  const meta = await metaRes.json();
+  const isFolder = !!folderMatch || meta.mimeType === "application/vnd.google-apps.folder";
+  if (!isFolder) {
+    const kind = fileKind(meta.name || "") || (meta.mimeType === "application/pdf" ? "pdf" : "");
+    if (!kind) throw new Error("Chỉ gắn file .nrn / PDF / .ll nhé.");
+    return { folder: false, items: [{ id: rootId, name: meta.name || "File Drive", t: kind }] };
+  }
+  const items = [];
+  const queue = [rootId];
+  const seen = {};
+  seen[rootId] = 1;
+  while (queue.length && Object.keys(seen).length <= 100) {
+    const folderId = queue.shift();
+    let pageToken = "";
+    do {
+      const q = encodeURIComponent("'" + folderId + "' in parents and trashed=false");
+      const url = DRIVE_API + "?q=" + q + "&fields=nextPageToken,files(id,name,mimeType,modifiedTime)&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true" + (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : "");
+      const r = await fetch(url, { headers: hdr });
+      if (!r.ok) throw new Error("Drive trả lỗi " + r.status + " khi đọc thư mục.");
+      const j = await r.json();
+      (j.files || []).forEach(function (f) {
+        if (f.mimeType === "application/vnd.google-apps.folder") {
+          if (!seen[f.id]) { seen[f.id] = 1; queue.push(f.id); }
+          return;
+        }
+        const kind = fileKind(f.name || "") || (f.mimeType === "application/pdf" ? "pdf" : "");
+        if (kind) items.push({ id: f.id, name: f.name || "File Drive", t: kind });
+      });
+      pageToken = j.nextPageToken || "";
+    } while (pageToken);
+  }
+  items.sort(function (a, b) { return a.name.localeCompare(b.name, "vi", { numeric: true }); });
+  return { folder: true, items: items };
 }
 async function uploadFiles(L, fileList) {
   const all = Array.prototype.slice.call(fileList || []);
   const files = all.filter(function (f) { return fileKind(f.name); });
-  if (!files.length) { if (all.length) showToast("Chỉ nhận file PDF/.nrn nhé."); return; }
+  if (!files.length) { if (all.length) showToast("Chỉ nhận file PDF/.nrn/.ll nhé."); return; }
   const btn = document.getElementById("btnAddFile");
   const oldLabel = btn ? btn.textContent : "";
   if (btn) btn.disabled = true;
@@ -5737,19 +5792,20 @@ async function uploadFiles(L, fileList) {
 
 async function attachDriveLink(L){
  const inp=document.getElementById("fileLinkInput"); const v=(inp?inp.value:"").trim();
- const m=v.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||v.match(/[?&]id=([\w-]+)/);
- if(!m){showToast("Dán đúng link Drive của file nhé.");return}
+ if(!v){showToast("Dán link Drive của file hoặc thư mục nhé.");return}
  try{
   let tok; try{tok=await tokenOrSignIn()}catch(e){showToast("Cần đăng nhập Google.");return}
-  const r=await fetch("https://www.googleapis.com/drive/v3/files/"+m[1]+"?fields=name,mimeType",{headers:{Authorization:"Bearer "+tok}});
-  const j=await r.json();
-  const kind=fileKind(j.name||"")||(j.mimeType==="application/pdf"?"pdf":"");
-  if(!kind){showToast("Link này không phải file PDF/.nrn.");return}
+  const got=await driveItemsFromLink(v,tok);
+  if(!got.items.length){showToast("Trong thư mục chưa có file .nrn / PDF / .ll nào.");return}
   if(!Array.isArray(L.files))L.files=[];
-  if(L.files.some(function(f){return f.id===m[1]})){showToast("File này đã gắn rồi.");return}
-  L.files.push({t:kind,id:m[1],n:j.name||"file",linked:1});
+  let added=0;
+  got.items.forEach(function(f){
+    if(L.files.some(function(x){return x.id===f.id}))return;
+    L.files.push({t:f.t,id:f.id,n:f.name,linked:1}); added++;
+  });
+  if(!added){showToast("Các file này đã gắn rồi.");return}
   await saveFiles(L); renderFiles(L); if(inp)inp.value="";
-  showToast("Đã gắn link Drive ☁️ File này đồng bộ theo Drive, chữa tiếp là web thấy bản mới.");
+  showToast(got.folder ? "Đã gắn " + added + " file trong thư mục Drive ☁️" : "Đã gắn link Drive ☁️ File này đồng bộ theo Drive, chữa tiếp là web thấy bản mới.");
  }catch(e){showToast("Chưa gắn được link: "+(e.message||e))}
 }
 function renderFiles(L) {
@@ -5760,11 +5816,11 @@ function renderFiles(L) {
   const box = document.getElementById("fileList");
   if (!box) return;
   if (!L.files.length) {
-    box.innerHTML = '<div style="font-size:14px;color:var(--muted)">Chưa có file PDF/.nrn bài làm.</div>';
+    box.innerHTML = '<div style="font-size:14px;color:var(--muted)">Chưa có file PDF/.nrn/.ll bài làm.</div>';
     return;
   }
   box.innerHTML = L.files.map(function (f, i) {
-    return '<div class="filerow"><span class="ftag' + (f.t === "xopp" ? " xopp" : "") + '">' + (f.t === "nrn" ? "NRN" : f.t === "xopp" ? "XOPP" : "PDF") + '</span>' +
+    return '<div class="filerow"><span class="ftag' + (f.t === "xopp" ? " xopp" : "") + '">' + (f.t === "nrn" ? "NRN" : f.t === "ll" ? "LL" : f.t === "xopp" ? "XOPP" : "PDF") + '</span>' +
       '<span class="fname">' + esc(f.n) + '<span style="display:block;font-size:11.5px;font-weight:600;color:' + (f.linked ? '#0284c7' : '#b45309') + '">' + (f.linked ? '☁️ Google Drive · tự đồng bộ' : '💻 File trên máy · bản copy, không tự đồng bộ') + '</span></span>' +
       '<button class="btn small" type="button" data-view="' + i + '">👁 Xem</button>' +
       '<button class="btn small" type="button" data-dl="' + i + '">⬇ Tải</button>' +
@@ -5832,7 +5888,7 @@ async function fetchFileBlob(id) {
 async function openFile(L, idx) {
   const f = L.files[idx];
   if (!f) return;
-  if (f.t === "nrn") { const tok = await tokenOrSilent(); if(!tok){showToast("Cần cập nhật đăng nhập Google rồi xem lại.");return;} const r = await fetch("https://www.googleapis.com/drive/v3/files/" + f.id + "?alt=media", { headers: tok ? { Authorization: "Bearer " + tok } : {} }); const blob = await r.blob(); if(!r.ok){showToast("Chưa mở được file: "+r.status);return;} openNrnFile(new File([blob], f.n),{id:f.id}); return; }
+  if (f.t === "nrn" || f.t === "ll") { const tok = await tokenOrSilent(); if(!tok){showToast("Cần cập nhật đăng nhập Google rồi xem lại.");return;} const r = await fetch("https://www.googleapis.com/drive/v3/files/" + f.id + "?alt=media", { headers: tok ? { Authorization: "Bearer " + tok } : {} }); const blob = await r.blob(); if(!r.ok){showToast("Chưa mở được file: "+r.status);return;} openNrnFile(new File([blob], f.n),{id:f.id}); return; }
   fileView = { L: L, f: f, idx: idx, page: 1, scale: 1.4, pdfDoc: null };
   document.getElementById("fileTitle").textContent = f.n;
   document.getElementById("fileSub").textContent = "File PDF - xem ngay trên web · cuộn hoặc kéo để xem trang · bấm 2 lần hoặc chụm 2 ngón để zoom";
@@ -7512,7 +7568,7 @@ document.getElementById("noteForm").addEventListener("submit", async function (e
 /* ===== Tabs ===== */
 /* ===== Việc cần làm - lưu ở tab "Việc cần làm" trong Sheet (kiểu Google Tasks) ===== */
 const TASKS_TAB = "Việc cần làm";
-const TASK_HEADERS = ["ID", "Danh sách", "Việc cần làm", "Chi tiết", "Ngày", "Sao", "Đã xong", "Việc cha", "Thứ tự", "Ngày tạo"];
+const TASK_HEADERS = ["ID", "Danh sách", "Việc cần làm", "Chi tiết", "Ngày", "Sao", "Đã xong", "Việc cha", "Thứ tự", "Ngày tạo", "Môn", "File đính kèm", "Nơi viết"];
 const DEFAULT_TASK_LIST = "Việc cần làm của tôi";
 let tasks = [];
 let tasksLoaded = false;
@@ -7564,7 +7620,7 @@ function taskCmp(a, b) {
   return o || (a.row - b.row);
 }
 async function fetchTasks(token) {
-  const r = await fetch(SHEETS_API + encodeURIComponent(TASKS_TAB + "!A2:L500"), { headers: { Authorization: "Bearer " + token } });
+  const r = await fetch(SHEETS_API + encodeURIComponent(TASKS_TAB + "!A2:M500"), { headers: { Authorization: "Bearer " + token } });
   if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
   const j = await r.json();
   const out = [];
@@ -7582,7 +7638,7 @@ async function fetchTasks(token) {
       done: String(row[6] || "").trim() === "1",
       parent: row[7] == null ? "" : String(row[7]).trim(),
       order: parseFloat(row[8]) || 0,
-      created: row[9] == null ? "" : String(row[9]), subject: row[10] == null ? "" : String(row[10]).trim(), attachments: (function () { try { return JSON.parse(row[11] || "[]"); } catch (e) { return []; } })()
+      created: row[9] == null ? "" : String(row[9]), subject: row[10] == null ? "" : String(row[10]).trim(), attachments: (function () { try { return JSON.parse(row[11] || "[]"); } catch (e) { return []; } })(), place: row[12] == null ? "" : String(row[12]).trim()
     });
   });
   const ids = {}; out.forEach(function (t) { ids[t.id] = 1; });
@@ -7596,7 +7652,7 @@ async function ensureTasksTab(token) {
     body: JSON.stringify({ requests: [{ addSheet: { properties: { title: TASKS_TAB, gridProperties: { frozenRowCount: 1 } } } }] })
   });
   if (!r.ok) throw new Error("HTTP " + r.status + " khi tạo tab Việc cần làm");
-  await writeNoteCells(token, [{ range: TASKS_TAB + "!A1:J1", values: [TASK_HEADERS] }]);
+  await writeNoteCells(token, [{ range: TASKS_TAB + "!A1:M1", values: [TASK_HEADERS] }]);
 }
 async function loadTasks(force) {
   if (tasksLoaded && !force) { renderTasks(); return; }
@@ -7619,7 +7675,7 @@ async function tasksToken() {
   return tok;
 }
 function taskRowValues(t) {
-  return [[t.id, t.list, t.title, t.desc || "", t.date || "", t.star ? 1 : "", t.done ? 1 : "", t.parent || "", t.order || 0, t.created || "", t.subject || "", JSON.stringify(t.attachments || [])]];
+  return [[t.id, t.list, t.title, t.desc || "", t.date || "", t.star ? 1 : "", t.done ? 1 : "", t.parent || "", t.order || 0, t.created || "", t.subject || "", JSON.stringify(t.attachments || []), t.place || ""]];
 }
 async function firstEmptyTaskRow(token) {
   const r = await fetch(SHEETS_API + encodeURIComponent(TASKS_TAB + "!A2:A500"), { headers: { Authorization: "Bearer " + token } });
@@ -7638,8 +7694,8 @@ async function addTask(title, listName, parentId, opts) {
   if (!tok) { showNotice("Cần đăng nhập Google trước khi thêm việc."); return; }
   try {
     const row = await firstEmptyTaskRow(tok);
-    const t = { row: row, id: newTaskId(), list: listName || DEFAULT_TASK_LIST, title: title, desc: (opts && opts.desc) || "", date: "", star: !!(opts && opts.star), subject: (opts && opts.subject) || "", done: false, parent: parentId || "", order: maxTaskOrder() + 1, created: todayDMYVN() };
-    await writeNoteCells(tok, [{ range: TASKS_TAB + "!A" + row + ":L" + row, values: taskRowValues(t) }]);
+    const t = { row: row, id: newTaskId(), list: listName || DEFAULT_TASK_LIST, title: title, desc: (opts && opts.desc) || "", date: "", star: !!(opts && opts.star), subject: (opts && opts.subject) || "", place: (opts && opts.place) || "", done: false, parent: parentId || "", order: maxTaskOrder() + 1, created: todayDMYVN() };
+    await writeNoteCells(tok, [{ range: TASKS_TAB + "!A" + row + ":M" + row, values: taskRowValues(t) }]);
     tasks.push(t);
     if (pendingTaskFiles.length) {
       const folderId = await ensurePhotoFolder(tok);
@@ -7663,6 +7719,8 @@ function harvestTaskDetails(t) {
   t.desc = de ? de.value : t.desc;
   const si = document.getElementById("tdSubject-" + t.id);
   if (si) t.subject = si.value;
+  const pi = document.getElementById("tdPlace-" + t.id);
+  if (pi) t.place = pi.value.trim();
   const li = document.getElementById("tdList-" + t.id);
   const newList = li ? li.value : t.list;
   const moved = newList !== t.list;
@@ -7673,7 +7731,7 @@ function harvestTaskDetails(t) {
     { range: TASKS_TAB + "!C" + t.row, values: [[t.title]] },
     { range: TASKS_TAB + "!D" + t.row, values: [[t.desc]] },
     { range: TASKS_TAB + "!E" + t.row, values: [[t.date]] },
-    { range: TASKS_TAB + "!B" + t.row, values: [[t.list]] }, { range: TASKS_TAB + "!K" + t.row, values: [[t.subject || ""]] }
+    { range: TASKS_TAB + "!B" + t.row, values: [[t.list]] }, { range: TASKS_TAB + "!K" + t.row, values: [[t.subject || ""]] }, { range: TASKS_TAB + "!M1", values: [["Nơi viết"]] }, { range: TASKS_TAB + "!M" + t.row, values: [[t.place || ""]] }
   ].concat(moved ? subtasksOf(t.id).map(function (x) { x.list = t.list; return { range: TASKS_TAB + "!B" + x.row, values: [[t.list]] }; }) : []);
 }
 async function toggleTaskDone(id) {
@@ -7709,12 +7767,12 @@ async function deleteTask(id) {
   if (!(await confirmDelete(msg))) return;
   const tok = await tasksToken(); if (!tok) { showNotice("Cần đăng nhập Google trước."); return; }
   const all = [t].concat(subs);
-  const data = all.map(function (x) { return { range: TASKS_TAB + "!A" + x.row + ":J" + x.row, values: [["", "", "", "", "", "", "", "", "", ""]] }; });
+  const data = all.map(function (x) { return { range: TASKS_TAB + "!A" + x.row + ":M" + x.row, values: [["", "", "", "", "", "", "", "", "", "", "", "", ""]] }; });
   const drop = {}; all.forEach(function (x) { drop[x.id] = 1; });
   tasks = tasks.filter(function (x) { return !drop[x.id]; });
   if (expandedTaskId === id) expandedTaskId = null;
   saveTasksCache(); renderTasks();
-  try { await writeNoteCells(tok, data); showToast("Đã xoá việc.", async function(){ await writeNoteCells(tok, all.map(function(x){return {range:TASKS_TAB+"!A"+x.row+":L"+x.row, values:taskRowValues(x)}})); tasks=tasks.concat(all); saveTasksCache(); renderTasks(); loadTasks(true); }); }
+  try { await writeNoteCells(tok, data); showToast("Đã xoá việc.", async function(){ await writeNoteCells(tok, all.map(function(x){return {range:TASKS_TAB+"!A"+x.row+":M"+x.row, values:taskRowValues(x)}})); tasks=tasks.concat(all); saveTasksCache(); renderTasks(); loadTasks(true); }); }
   catch (e) { showNotice("Không xoá được (" + (e.message || e) + ")."); loadTasks(true); }
 }
 async function moveTask(id, dir) {
@@ -7756,12 +7814,12 @@ async function deleteTaskList(name) {
   const inList = tasks.filter(function (t) { return t.list === name; });
   if (!(await confirmDelete('Xoá danh sách "' + name + '"' + (inList.length ? " và " + inList.length + " việc trong đó" : "") + "?"))) return;
   const tok = await tasksToken(); if (!tok) { showNotice("Cần đăng nhập Google trước."); return; }
-  const data = inList.map(function (x) { return { range: TASKS_TAB + "!A" + x.row + ":J" + x.row, values: [["", "", "", "", "", "", "", "", "", ""]] }; });
+  const data = inList.map(function (x) { return { range: TASKS_TAB + "!A" + x.row + ":M" + x.row, values: [["", "", "", "", "", "", "", "", "", "", "", "", ""]] }; });
   tasks = tasks.filter(function (t) { return t.list !== name; });
   taskLists = taskLists.filter(function (x) { return x !== name; });
   taskView = "__ALL__"; expandedTaskId = null;
   saveTasksCache(); renderTasks();
-  try { if (data.length) await writeNoteCells(tok, data); showToast("Đã xoá danh sách.", async function(){ await writeNoteCells(tok,inList.map(function(x){return{range:TASKS_TAB+"!A"+x.row+":L"+x.row,values:taskRowValues(x)}})); tasks=tasks.concat(inList); if(taskLists.indexOf(name)<0)taskLists.push(name); saveTasksCache(); renderTasks(); }); }
+  try { if (data.length) await writeNoteCells(tok, data); showToast("Đã xoá danh sách.", async function(){ await writeNoteCells(tok,inList.map(function(x){return{range:TASKS_TAB+"!A"+x.row+":M"+x.row,values:taskRowValues(x)}})); tasks=tasks.concat(inList); if(taskLists.indexOf(name)<0)taskLists.push(name); saveTasksCache(); renderTasks(); }); }
   catch (e) { showNotice("Không xoá được (" + (e.message || e) + ")."); loadTasks(true); }
 }
 async function clearDoneTasks() {
@@ -7774,7 +7832,7 @@ async function clearDoneTasks() {
   tasks.forEach(function (t) { if (drop[t.id]) data.push({ range: TASKS_TAB + "!A" + t.row + ":J" + t.row, values: [["", "", "", "", "", "", "", "", "", ""]] }); });
   tasks = tasks.filter(function (t) { return !drop[t.id]; });
   saveTasksCache(); renderTasks();
-  try { await writeNoteCells(tok, data); showToast("Đã xoá hết việc đã xong.", async function(){ const gone=tasks; const all=[]; doneTops.forEach(function(t){all.push(t); subtasksOf(t.id).forEach(function(x){all.push(x)})}); await writeNoteCells(tok,all.map(function(x){return{range:TASKS_TAB+"!A"+x.row+":L"+x.row,values:taskRowValues(x)}})); loadTasks(true); }); }
+  try { await writeNoteCells(tok, data); showToast("Đã xoá hết việc đã xong.", async function(){ const gone=tasks; const all=[]; doneTops.forEach(function(t){all.push(t); subtasksOf(t.id).forEach(function(x){all.push(x)})}); await writeNoteCells(tok,all.map(function(x){return{range:TASKS_TAB+"!A"+x.row+":M"+x.row,values:taskRowValues(x)}})); loadTasks(true); }); }
   catch (e) { showNotice("Không xoá được (" + (e.message || e) + ")."); loadTasks(true); }
 }
 function updateTasksBadge() {
@@ -7810,6 +7868,7 @@ function taskDetailHTML(t, isSub) {
       '<button class="btn small" type="button" data-act="datepick">Chọn ngày</button>' +
       (t.date ? '<button class="btn small" type="button" data-act="dateclear">Xoá ngày</button>' : "") + '</div>' +
     '<label style="display:flex;gap:8px;align-items:center;font-weight:700">📚 Môn <select class="taskin" id="tdSubject-' + t.id + '" style="flex:1"><option value="">Chưa chọn môn</option>' + ["TOÁN","LÝ","HÓA","SỬ","VĂN"].map(function (x) { return '<option' + (x === t.subject ? ' selected' : '') + '>' + x + '</option>'; }).join("") + '</select></label>' +
+    '<label style="display:flex;gap:8px;align-items:center;font-weight:700">📍 Nơi viết <input class="taskin" id="tdPlace-' + t.id + '" list="taskPlaceList" value="' + esc(t.place || "") + '" placeholder="Vở / giấy / máy…" style="flex:1"></label>' +
     '<label style="display:flex;gap:8px;align-items:center;font-weight:700">📁 Chuyển sang danh sách <select class="taskin" id="tdList-' + t.id + '" style="flex:1">' + allTaskLists().map(function (ln) { return '<option' + (ln === t.list ? ' selected' : '') + '>' + esc(ln) + '</option>'; }).join("") + '</select></label>' +
     '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
       (t.attachments || []).map(function (a, ai) { return '<a class="btn small" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + esc(a.id) + '/view" style="text-decoration:none">' + (/\.(png|jpe?g|gif|webp)$/i.test(a.name) ? '🖼️ ' : '📎 ') + (ai+1) + '. ' + esc(a.name) + '</a>'; }).join("") +
@@ -7838,6 +7897,7 @@ function taskRowHTML(t, isSub, num) {
       '<div class="taskmeta">' +
         (t.subject ? '<span class="tasksubj tasksubj-' + esc(t.subject) + '">' + ({TOÁN:'∑',LÝ:'⚡',HÓA:'🧪',SỬ:'🏺',VĂN:'✎'}[t.subject] || '✦') + ' ' + esc(t.subject) + '</span>' : "") + (taskView === "__ALL__" || taskView === "__STAR__" ? '<span class="tasklistchip">' + esc(t.list) + '</span>' : "") +
         (di ? '<span class="taskdate ' + di.cls + '">📅 ' + esc(di.text) + '</span>' : "") +
+        (t.place ? '<span class="tasklistchip" style="background:#fff7ed;color:#c2410c;border:1px solid #fed7aa">📍 Nơi viết: ' + esc(t.place) + '</span>' : "") +
         (t.desc ? ((t.desc.match(/https?:\/\/\S+/g)||[]).length ? (t.desc.match(/https?:\/\/\S+/g)||[]).map(function(u){return '<a class="tasklink" href="' + esc(u) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Mở link</a>'}).join(" ") : '<span class="taskdescprev">' + esc(t.desc.length > 60 ? t.desc.slice(0, 60) + "…" : t.desc) + '</span>') : "") +
         (subs.length ? '<span class="tasksubcnt">' + (subs.length - openSubs) + "/" + subs.length + ' việc phụ</span>' : "") +
       '</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><span style="font-size:12px;font-weight:900;color:#4f46e5;background:#eef2ff;border:1px solid #c7d2fe;border-radius:999px;padding:3px 9px">Bài tập</span><span style="font-size:12px;color:var(--muted);font-weight:700">Bạn đã làm chưa:</span>' + [["not","Chưa làm"],["doing","Đang làm"],["done","Đã làm"]].map(function(x){return '<button class="doingbtn st-'+x[0]+((localStorage.getItem("workst:"+t.id)||(localStorage.getItem("doing:"+t.id)==="1"?"doing":"not"))===x[0]?" on":"")+'" type="button" data-act="workst" data-st="'+x[0]+'">'+x[1]+'</button>'}).join("") + '<span style="font-size:12px;color:var(--muted);font-weight:700;margin-left:14px">Bạn đã check đáp án chưa:</span>' + [["not","Chưa"],["doing","Đang"],["done","Rồi"]].map(function(x){return '<button class="doingbtn ck-'+x[0]+((localStorage.getItem("checkst:"+t.id)||"not")===x[0]?" on":"")+'" type="button" data-act="checkst" data-st="'+x[0]+'">'+x[1]+'</button>'}).join("") + '</div>' + ((t.attachments||[]).length ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + t.attachments.map(function(a,ai){return '<a class="btn small" target="_blank" href="https://drive.google.com/file/d/'+esc(a.id)+'/view" style="text-decoration:none">'+(ai+1)+'. '+esc(a.name)+'</a>'}).join("") + '</div>' : "");
@@ -7932,8 +7992,10 @@ function submitAddTask() {
   const v = inp.value.trim(); if (!v) { inp.focus(); return; }
   const linkIn = document.getElementById("taskAddLink");
   const starBtn = document.getElementById("taskAddStar");
-  const subjIn = document.getElementById("taskAddSubject"); const opts = { subject: subjIn ? subjIn.value : "", desc: linkIn ? linkIn.value.trim().replace(/[,;]+/g," ") : "", star: !!(starBtn && starBtn.classList.contains("on")) };
-  inp.value = ""; if (linkIn) linkIn.value = "";
+  const subjIn = document.getElementById("taskAddSubject");
+  const placeIn = document.getElementById("taskAddPlace");
+  const opts = { subject: subjIn ? subjIn.value : "", place: placeIn ? placeIn.value.trim() : "", desc: linkIn ? linkIn.value.trim().replace(/[,;]+/g," ") : "", star: !!(starBtn && starBtn.classList.contains("on")) };
+  inp.value = ""; if (linkIn) linkIn.value = ""; if (placeIn) placeIn.value = "";
   if (starBtn) { starBtn.classList.remove("on"); starBtn.textContent = "☆"; }
   addTask(v, addTargetList(), "", opts);
 }
@@ -8980,7 +9042,7 @@ async function createUserSheet(tok) {
     data.push({ range: tab + "!Q2:Q200", values: col(fQ) });
   });
   data.push({ range: "Ghi chú!A1:C1", values: [["Thời gian", "Ghi chú", "Môn"]] });
-  data.push({ range: "Việc cần làm!A1:J1", values: [["ID", "Danh sách", "Việc cần làm", "Chi tiết", "Ngày", "Sao", "Đã xong", "Việc cha", "Thứ tự", "Ngày tạo"]] });
+  data.push({ range: "Việc cần làm!A1:M1", values: [["ID", "Danh sách", "Việc cần làm", "Chi tiết", "Ngày", "Sao", "Đã xong", "Việc cha", "Thứ tự", "Ngày tạo", "Môn", "File đính kèm", "Nơi viết"]] });
   data.push({ range: "Cấu hình!A1:J26", values: CFG });
   const rv = await fetch("https://sheets.googleapis.com/v4/spreadsheets/" + id + "/values:batchUpdate", {
     method: "POST", headers: hdr,
@@ -9019,7 +9081,7 @@ function parseFiles(txt) {
   if (!txt) return [];
   try {
     const a = JSON.parse(txt);
-    return Array.isArray(a) ? a.filter(function (f) { return f && f.id && f.n && (f.t === "pdf" || f.t === "xopp" || f.t === "nrn"); }) : [];
+    return Array.isArray(a) ? a.filter(function (f) { return f && f.id && f.n && (f.t === "pdf" || f.t === "xopp" || f.t === "nrn" || f.t === "ll"); }) : [];
   } catch (e) { return []; }
 }
 function rowToLesson(row, rowNum) {
@@ -9179,14 +9241,14 @@ function renderAddFileList() {
     const d = document.createElement("div");
     d.style.cssText = "display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#FBFCFE";
     const sz = f.linked ? "☁️ Drive" : f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(f.size / 1024)) + " KB";
-    d.innerHTML = '<span style="font-size:13px;font-weight:700;color:var(--red)">PDF</span><span style="flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(f.name) + '</span><span style="font-size:12.5px;color:var(--muted)">' + sz + '</span><button type="button" style="border:0;background:rgba(17,24,39,.75);color:#fff;width:20px;height:20px;border-radius:50%;font-size:11px;cursor:pointer;flex:none">✕</button>';
+    d.innerHTML = '<span style="font-size:13px;font-weight:700;color:var(--red)">' + String(f.t || fileKind(f.name) || "pdf").toUpperCase() + '</span><span style="flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(f.name) + '</span><span style="font-size:12.5px;color:var(--muted)">' + sz + '</span><button type="button" style="border:0;background:rgba(17,24,39,.75);color:#fff;width:20px;height:20px;border-radius:50%;font-size:11px;cursor:pointer;flex:none">✕</button>';
     d.querySelector("button").addEventListener("click", function () { addFileFiles.splice(i, 1); renderAddFileList(); });
     box.appendChild(d);
   });
 }
 function queueAddFiles(files) {
   const list = Array.prototype.slice.call(files || []).filter(function (f) { return f && fileKind(f.name); });
-  if (!list.length) { if (files && files.length) showToast("Chỉ nhận file PDF/.nrn nhé."); return false; }
+  if (!list.length) { if (files && files.length) showToast("Chỉ nhận file PDF/.nrn/.ll nhé."); return false; }
   addFileFiles = addFileFiles.concat(list);
   renderAddFileList();
   return true;
@@ -9212,22 +9274,24 @@ async function uploadAddFiles(rowNum, tok) {
 }
 document.getElementById("fFileLinkBtn").addEventListener("click", async function () {
   const inp = document.getElementById("fFileLink");
-  const m = (inp.value || "").match(/[-\w]{25,}/);
-  if (!m) { showToast("Link Drive chưa đúng, dán lại nhé."); return; }
-  const id = m[0];
-  if (addFileFiles.some(function (f) { return f.id === id; })) { showToast("File này gắn rồi."); return; }
+  const v = (inp.value || "").trim();
+  if (!v) { showToast("Dán link Drive của file hoặc thư mục nhé."); return; }
   try {
-    const tok = typeof getToken === "function" ? getToken() : null;
-    const r = await fetch("https://www.googleapis.com/drive/v3/files/" + id + "?fields=name,mimeType", { headers: tok ? { Authorization: "Bearer " + tok } : {} });
-    const j = await r.json();
-    const name = j.name || "File Drive";
-    const kind = fileKind(name) || (j.mimeType === "application/pdf" ? "pdf" : null);
-    if (!kind) { showToast("Chỉ gắn file .nrn / PDF nhé."); return; }
-    addFileFiles.push({ linked: 1, id: id, name: name, t: kind });
+    let tok;
+    try { tok = await tokenOrSignIn(); } catch (e) { showToast("Cần đăng nhập Google."); return; }
+    const got = await driveItemsFromLink(v, tok);
+    if (!got.items.length) { showToast("Trong thư mục chưa có file .nrn / PDF / .ll nào."); return; }
+    let added = 0;
+    got.items.forEach(function (f) {
+      if (addFileFiles.some(function (x) { return x.id === f.id; })) return;
+      addFileFiles.push({ linked: 1, id: f.id, name: f.name, t: f.t });
+      added++;
+    });
+    if (!added) { showToast("Các file này gắn rồi."); return; }
     inp.value = "";
     renderAddFileList();
-    showToast("Đã gắn ☁️ " + name);
-  } catch (e) { showToast("Chưa đọc được link, thử lại nhé."); }
+    showToast(got.folder ? "Đã gắn " + added + " file trong thư mục Drive ☁️" : "Đã gắn ☁️ " + got.items[0].name);
+  } catch (e) { showToast("Chưa gắn được link: " + (e.message || e)); }
 });
 document.getElementById("fFileInput").addEventListener("change", function () { queueAddFiles(this.files); this.value = ""; });
 document.getElementById("fFileDrop").addEventListener("click", function () { document.getElementById("fFileInput").click(); });
@@ -9686,7 +9750,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=381").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=382").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9757,10 +9821,10 @@ ov.querySelector("#nrnReload").onclick=async function(){if(!meta||!meta.id){aler
 
 </script>
 <script>
-document.addEventListener("click",async function(e){const a=e.target.closest("a");if(!a)return;const direct=/\.(pdf|nrn)(\?|#|$)/i.test(a.href);if(direct){e.preventDefault();const isNrn2=/\.nrn/i.test(a.href);fetch(a.href).then(r=>{if(!r.ok)throw 0;return r.blob()}).catch(()=>{window.open(a.href,"_blank");throw 0}).then(b=>{if(isNrn2)openNrnFile(new File([b],"file.nrn"));else{const u=URL.createObjectURL(b);const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#111;z-index:9999";ov.innerHTML='<button class="btn" style="position:absolute;top:12px;right:12px;z-index:2" onclick="this.parentElement.remove()">Đóng</button><iframe src="'+u+'" style="width:100%;height:100%;border:0"></iframe>';document.body.appendChild(ov)}});return}if(!a.href.includes("drive.google.com/file/d/"))return;if(!a)return; const isNrn=a.dataset.kind==="nrn"||a.textContent.toLowerCase().includes(".nrn"); const isPdf=a.dataset.kind==="pdf"||a.textContent.toLowerCase().includes(".pdf"); if(!isNrn && !isPdf)return;const href=a.href;const m=href.match(/drive\.google\.com\/file\/d\/([\w-]+)/);if(!m)return;e.preventDefault();e.stopPropagation();try{const tok=typeof getToken==="function"?getToken():null;const r=await fetch("https://www.googleapis.com/drive/v3/files/"+m[1]+"?alt=media",{headers:tok?{Authorization:"Bearer "+tok}:{}});if(r.status===401||r.status===403){const t2=await signIn();const r2=await fetch("https://www.googleapis.com/drive/v3/files/"+m[1]+"?alt=media",{headers:{Authorization:"Bearer "+t2}});if(!r2.ok)throw new Error("Drive trả lỗi "+r2.status);const blob=await r2.blob();if(isNrn)openNrnFile(new File([blob],"file.nrn"),{id:m[1]});else{const u=URL.createObjectURL(blob);const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#111;z-index:9999";ov.innerHTML='<button class="btn" style="position:absolute;top:12px;right:12px;z-index:2" onclick="this.parentElement.remove()">Đóng</button><iframe src="'+u+'" style="width:100%;height:100%;border:0"></iframe>';document.body.appendChild(ov)}return}if(!r.ok)throw new Error("Drive trả lỗi "+r.status);const blob=await r.blob();if(isNrn)openNrnFile(new File([blob],"file.nrn"),{id:m[1]});else{const u=URL.createObjectURL(blob);const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#111;z-index:9999";ov.innerHTML='<button class="btn" style="position:absolute;top:12px;right:12px;z-index:2" onclick="this.parentElement.remove()">Đóng</button><iframe src="'+u+'" style="width:100%;height:100%;border:0"></iframe>';document.body.appendChild(ov)}}catch(err){alert("Chưa mở được file .nrn từ Drive: "+err.message)}},true);
+document.addEventListener("click",async function(e){const a=e.target.closest("a");if(!a)return;const direct=/\.(pdf|nrn|ll)(\?|#|$)/i.test(a.href);if(direct){e.preventDefault();const isNrn2=/\.(nrn|ll)/i.test(a.href);fetch(a.href).then(r=>{if(!r.ok)throw 0;return r.blob()}).catch(()=>{window.open(a.href,"_blank");throw 0}).then(b=>{if(isNrn2)openNrnFile(new File([b],"file.nrn"));else{const u=URL.createObjectURL(b);const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#111;z-index:9999";ov.innerHTML='<button class="btn" style="position:absolute;top:12px;right:12px;z-index:2" onclick="this.parentElement.remove()">Đóng</button><iframe src="'+u+'" style="width:100%;height:100%;border:0"></iframe>';document.body.appendChild(ov)}});return}if(!a.href.includes("drive.google.com/file/d/"))return;if(!a)return; const isNrn=a.dataset.kind==="nrn"||(a.textContent.toLowerCase().includes(".nrn")||a.textContent.toLowerCase().includes(".ll")); const isPdf=a.dataset.kind==="pdf"||a.textContent.toLowerCase().includes(".pdf"); if(!isNrn && !isPdf)return;const href=a.href;const m=href.match(/drive\.google\.com\/file\/d\/([\w-]+)/);if(!m)return;e.preventDefault();e.stopPropagation();try{const tok=typeof getToken==="function"?getToken():null;const r=await fetch("https://www.googleapis.com/drive/v3/files/"+m[1]+"?alt=media",{headers:tok?{Authorization:"Bearer "+tok}:{}});if(r.status===401||r.status===403){const t2=await signIn();const r2=await fetch("https://www.googleapis.com/drive/v3/files/"+m[1]+"?alt=media",{headers:{Authorization:"Bearer "+t2}});if(!r2.ok)throw new Error("Drive trả lỗi "+r2.status);const blob=await r2.blob();if(isNrn)openNrnFile(new File([blob],"file.nrn"),{id:m[1]});else{const u=URL.createObjectURL(blob);const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#111;z-index:9999";ov.innerHTML='<button class="btn" style="position:absolute;top:12px;right:12px;z-index:2" onclick="this.parentElement.remove()">Đóng</button><iframe src="'+u+'" style="width:100%;height:100%;border:0"></iframe>';document.body.appendChild(ov)}return}if(!r.ok)throw new Error("Drive trả lỗi "+r.status);const blob=await r.blob();if(isNrn)openNrnFile(new File([blob],"file.nrn"),{id:m[1]});else{const u=URL.createObjectURL(blob);const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#111;z-index:9999";ov.innerHTML='<button class="btn" style="position:absolute;top:12px;right:12px;z-index:2" onclick="this.parentElement.remove()">Đóng</button><iframe src="'+u+'" style="width:100%;height:100%;border:0"></iframe>';document.body.appendChild(ov)}}catch(err){alert("Chưa mở được file .nrn từ Drive: "+err.message)}},true);
 </script>
 <script>
-async function styleNrnLinks2(){for(const a of document.querySelectorAll("a[href*='drive.google.com/file/d/']:not([data-checked])")){a.dataset.checked="1";const m=a.href.match(/(?:file\/d\/|id=)([\w-]+)/);if(!m)continue;try{const tok=typeof getToken==="function"?getToken():null;const r=await fetch("https://www.googleapis.com/drive/v3/files/"+m[1]+"?fields=name,mimeType",{headers:tok?{Authorization:"Bearer "+tok}:{}});const j=await r.json();if(j.name&&j.name.toLowerCase().endsWith(".nrn")){a.dataset.nrn="1";a.dataset.kind="nrn";a.innerHTML="✏️ "+(j.name||"Xem bản vẽ tay");a.style.cssText="background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:999px;padding:4px 10px;font-weight:800"}else if(j.mimeType==="application/pdf"||(j.name&&j.name.toLowerCase().endsWith(".pdf"))){a.dataset.kind="pdf";a.innerHTML="📄 "+(j.name||"Xem đề");a.style.cssText="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:999px;padding:4px 10px;font-weight:800"}else{a.dataset.kind="other";if(!a.textContent.includes("."))a.innerHTML="Mở link";a.removeAttribute("style");delete a.dataset.nrn}}catch(e){}}}
+async function styleNrnLinks2(){for(const a of document.querySelectorAll("a[href*='drive.google.com/file/d/']:not([data-checked])")){a.dataset.checked="1";const m=a.href.match(/(?:file\/d\/|id=)([\w-]+)/);if(!m)continue;try{const tok=typeof getToken==="function"?getToken():null;const r=await fetch("https://www.googleapis.com/drive/v3/files/"+m[1]+"?fields=name,mimeType",{headers:tok?{Authorization:"Bearer "+tok}:{}});const j=await r.json();if(j.name&&(j.name.toLowerCase().endsWith(".nrn")||j.name.toLowerCase().endsWith(".ll"))){a.dataset.nrn="1";a.dataset.kind="nrn";a.innerHTML="✏️ "+(j.name||"Xem bản vẽ tay");a.style.cssText="background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:999px;padding:4px 10px;font-weight:800"}else if(j.mimeType==="application/pdf"||(j.name&&j.name.toLowerCase().endsWith(".pdf"))){a.dataset.kind="pdf";a.innerHTML="📄 "+(j.name||"Xem đề");a.style.cssText="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:999px;padding:4px 10px;font-weight:800"}else{a.dataset.kind="other";if(!a.textContent.includes("."))a.innerHTML="Mở link";a.removeAttribute("style");delete a.dataset.nrn}}catch(e){}}}
 new MutationObserver(styleNrnLinks2).observe(document.body,{childList:true,subtree:true});styleNrnLinks2();
 </script>
 <script>
@@ -9832,13 +9896,24 @@ document.addEventListener("click",function(e){
   var kind=b.dataset.kind;
   document.querySelectorAll("#kindPick button,#eKindPick button").forEach(function(x){x.className=""});
   b.className=kind==="Câu sai"?"on-sai":"on-kho";
+  var subjEl=document.getElementById(b.closest("#eKindPick")?"eSubject":"fSubject");
+  var subj=subjEl?subjEl.value:"";
   var n=1;
-  try{var nums=(typeof lessons!=="undefined"?lessons:[]).map(function(L){var m=L.topic.match(new RegExp(kind+"\\s*(\\d+)"));return m?+m[1]:0});n=Math.max.apply(null,nums.concat([0]))+1}catch(err){}
+  try{var nums=(typeof lessons!=="undefined"?lessons:[]).filter(function(L){return !subj||L.subject===subj}).map(function(L){var m=String(L.topic||"").match(new RegExp("^"+kind+"\\s*(\\d+)$"));return m?+m[1]:0});n=Math.max.apply(null,nums.concat([0]))+1}catch(err){}
   var ft=document.getElementById(b.closest("#eKindPick")?"eTopic":"fTopic"); if(ft)ft.value=kind+" "+n;
   return;
  }
  var f=e.target.closest("#kindFilter button");
  if(f){document.querySelectorAll("#kindFilter button").forEach(function(x){x.classList.remove("on")});f.classList.add("on");if(typeof renderAll==="function")renderAll()}
+});
+document.addEventListener("change",function(e){
+  if(e.target.id!=="fSubject"&&e.target.id!=="eSubject")return;
+  var pickId=e.target.id==="eSubject"?"eKindPick":"kindPick";
+  var topicId=e.target.id==="eSubject"?"eTopic":"fTopic";
+  var on=document.querySelector("#"+pickId+" button.on-sai,#"+pickId+" button.on-kho");
+  var ft=document.getElementById(topicId);
+  if(!on||!ft||!/^(Câu sai|Câu khó) \d+$/.test(ft.value.trim()))return;
+  on.click();
 });
 })();
 </script>
@@ -9948,5 +10023,156 @@ document.addEventListener("wheel",function(e){
  e.preventDefault();
 },{passive:false});
 </script>
-<style>.tabbar{display:grid!important;grid-template-columns:repeat(5,1fr)!important}.tabbar .tabbtn{width:100%!important}</style><style>body.theme-stocking .tabbtn.active .sock{animation:fgSock 2.6s ease-in-out infinite alternate!important}</style><style>body.theme-stocking .tabbtn.active .sock{animation:fgKick .86s ease-in-out both!important}</style><style>.u080ov{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(244,242,238,.72);backdrop-filter:blur(8px)}.u080{width:min(340px,92vw);height:390px;display:flex;flex-direction:column;align-items:center;padding:26px;border-radius:30px;background:#fff;box-shadow:0 30px 60px -36px rgba(40,30,80,.3)}.u080-core{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#B7A4FF 40%,#5B3FD9);animation:u080b 2.2s ease-in-out infinite;margin:50px}@keyframes u080b{50%{transform:scale(1.08)}}.u080-t{font-size:18px;font-weight:850}.u080-sub{color:#8E8A97;font-size:13px}</style><script>window.addEventListener("load",function(){var o=document.createElement("div");o.className="u080ov";o.innerHTML="<div class=u080><div class=u080-core></div><div class=u080-t>Đang cập nhật</div><p class=u080-sub>Chờ một chút nhé</p></div>";document.body.appendChild(o);setTimeout(function(){if(typeof tokenOrSilent==="function")tokenOrSilent().then(function(t){if(t&&typeof refreshWithToken==="function")return refreshWithToken(t)}).finally(function(){o.querySelector(".u080-t").textContent="Cập nhật xong";setTimeout(function(){o.remove()},2500)});else o.remove()},300)});</script></body>
+<style>.tabbar{display:grid!important;grid-template-columns:repeat(5,1fr)!important}.tabbar .tabbtn{width:100%!important}</style><style>body.theme-stocking .tabbtn.active .sock{animation:fgSock 2.6s ease-in-out infinite alternate!important}</style><style>body.theme-stocking .tabbtn.active .sock{animation:fgKick .86s ease-in-out both!important}</style><!-- Lucian UX/UI Prompt #080 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#080 -->
+<style>
+.u080ov{--ux-page:#F4F2EE;--ux-surface:#FFFFFF;--ux-surface-2:#F5F3EF;--ux-ink:#16151B;--ux-ink-3:#8E8A97;--ux-line:rgba(22,21,27,.09);--ux-accent:#6A57F2;--ux-mint:#119C72;--ux-shadow-strong:rgba(40,30,80,.3);--ux-ease:cubic-bezier(.2,.8,.2,1);--ux-spring:cubic-bezier(.34,1.45,.64,1);position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(244,242,238,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+@media (prefers-color-scheme:dark){.u080ov{--ux-page:#07080D;--ux-surface:#13141C;--ux-surface-2:#1A1B25;--ux-ink:#F4F0E8;--ux-ink-3:rgba(244,240,232,.42);--ux-line:rgba(255,255,255,.08);--ux-accent:#B7A4FF;--ux-mint:#7EE8C0;--ux-shadow-strong:rgba(0,0,0,.72);background:rgba(7,8,13,.72)}}
+.u080ov,.u080ov *,.u080ov *::before,.u080ov *::after{box-sizing:border-box}
+.u080{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ux-ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;position:relative;width:min(340px,92vw);height:390px;display:flex;flex-direction:column;align-items:center;padding:26px 24px 22px;border-radius:30px;background:radial-gradient(80% 60% at 50% 35%,color-mix(in srgb,var(--ux-accent) 14%,transparent),transparent 70%),var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line),0 30px 60px -36px var(--ux-shadow-strong);overflow:hidden}
+.u080-sys{position:relative;width:230px;height:200px;flex:none}
+.u080-o{position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);transform:rotate(var(--t)) scaleY(.38);transition:transform .7s var(--ux-ease),opacity .5s}
+.u080-o::before{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ux-ink) 14%,transparent)}
+.u080-p{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c);transition:opacity .4s}
+.u080.is-done .u080-p{opacity:0}
+.u080-core{position:absolute;z-index:1;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#B7A4FF 40%,#5B3FD9);box-shadow:0 0 30px color-mix(in srgb,var(--ux-accent) 60%,transparent);animation:u080-breath 2.2s ease-in-out infinite;display:grid;place-items:center;transition:background .5s,width .6s var(--ux-spring),height .6s var(--ux-spring),margin .6s var(--ux-spring)}
+@keyframes u080-breath{50%{transform:scale(1.08);box-shadow:0 0 44px color-mix(in srgb,var(--ux-accent) 70%,transparent)}}
+.u080-core svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.u080-core path{stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .5s var(--ux-ease) .35s}
+.u080-wave{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:2px solid var(--ux-mint);opacity:0}
+.u080.is-done .u080-o{transform:rotate(var(--t)) scaleY(.38) scale(0);opacity:0}
+.u080.is-done .u080-core{width:84px;height:84px;margin:-42px 0 0 -42px;background:var(--ux-mint);box-shadow:0 0 0 0 transparent;animation:none}
+.u080.is-done .u080-core path{stroke-dashoffset:0}
+.u080.is-done .u080-wave{animation:u080-wave 1.1s var(--ux-ease) .3s 2}
+@keyframes u080-wave{from{transform:scale(1);opacity:.7}to{transform:scale(2.4);opacity:0}}
+.u080.is-paused .u080-core{animation-play-state:paused}
+.u080-msg{width:100%;text-align:center}
+.u080-t{position:relative;height:26px;width:100%;margin-top:14px;text-align:center}
+.u080-t b{position:absolute;left:0;right:0;font-size:18px;font-weight:850;letter-spacing:-.04em;transition:opacity .3s,transform .45s var(--ux-spring)}
+.u080-t b.out{opacity:0;transform:translateY(-10px)}
+.u080-t b.in{opacity:0;transform:translateY(10px)}
+.u080-sub{margin:4px 0 0;font-size:13px;font-weight:650;color:var(--ux-ink-3);font-variant-numeric:tabular-nums}
+.u080-b{margin-top:auto;height:46px;padding:0 20px;border:0;border-radius:999px;background:var(--ux-surface-2);color:var(--ux-ink);font:inherit;font-size:14px;font-weight:750;cursor:pointer;transition:transform .3s var(--ux-spring),background-color .3s,color .3s}
+.u080-b:active{transform:scale(.95)}
+.u080-b:focus-visible{outline:2px solid var(--ux-accent);outline-offset:2px}
+.u080.is-done .u080-b{background:var(--ux-ink);color:var(--ux-page)}
+@media (prefers-reduced-motion:reduce){.u080ov,.u080ov *,.u080ov *::before,.u080ov *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+</style>
+<script>
+(function () {
+  var ov = document.createElement("div");
+  ov.className = "u080ov";
+  ov.innerHTML = '<div class="ux u080" role="dialog" aria-label="Đang cập nhật Bảng học">' +
+    '<div class="u080-sys" aria-hidden="true">' +
+    '<div class="u080-o" style="--d:210px;--t:-18deg"></div>' +
+    '<div class="u080-o" style="--d:150px;--t:24deg"></div>' +
+    '<div class="u080-o" style="--d:100px;--t:-58deg"></div>' +
+    '<span class="u080-wave"></span>' +
+    '<span class="u080-core"><svg viewBox="0 0 34 34"><path d="M9 17.5l5.5 5.5L25.5 12"/></svg></span></div>' +
+    '<div class="u080-msg" role="status" aria-live="polite"><div class="u080-t"><b>Đang kết nối</b></div><p class="u080-sub">Chờ một chút nhé</p></div>' +
+    '<button class="u080-b" type="button">Hủy</button></div>';
+  document.body.appendChild(ov);
+  var root = ov.querySelector(".u080");
+  var tWrap = root.querySelector(".u080-t"), sub = root.querySelector(".u080-sub"), btn = root.querySelector(".u080-b");
+  var rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var sys = root.querySelector(".u080-sys"), core = root.querySelector(".u080-core");
+  var O = [[105, -18, 5.5, "#22C3A6", 12], [75, 24, 3.6, "#FF6B8B", 10], [50, -58, 2.2, "#FFB547", 9]];
+  var planets = [];
+  O.forEach(function (o, i) {
+    [0, Math.PI].forEach(function (ph, k) {
+      var p = document.createElement("i");
+      p.className = "u080-p";
+      p.style.setProperty("--c", o[3]);
+      p.style.setProperty("--s", (k ? o[4] - 4 : o[4]) + "px");
+      if (k) p.style.opacity = ".7";
+      sys.insertBefore(p, core);
+      planets.push({ el: p, o: o, ph: ph + i });
+    });
+  });
+  var state = "run", step = -1, t0 = performance.now(), syncDone = false, syncOk = false, syncDoneAt = 0, orbitT = 0, lastF = performance.now(), raf = 0, closeTimer = 0;
+  function totalLessons() {
+    try { return (typeof lessons !== "undefined" && lessons && lessons.length) || 0; } catch (e) { return 0; }
+  }
+  function orbit(now) {
+    if (!root.isConnected) return;
+    if (state === "run" && !rm) orbitT += (now - lastF) / 1000;
+    lastF = now;
+    planets.forEach(function (p) {
+      var o = p.o, a = p.ph + orbitT * Math.PI * 2 / o[2], tl = o[1] * Math.PI / 180;
+      var x = Math.cos(a) * o[0], y = Math.sin(a) * o[0] * 0.38;
+      var rx = x * Math.cos(tl) - y * Math.sin(tl), ry = x * Math.sin(tl) + y * Math.cos(tl);
+      p.el.style.transform = "translate(" + (115 + rx).toFixed(1) + "px," + (100 + ry).toFixed(1) + "px)";
+      p.el.style.zIndex = Math.sin(a) < 0 ? 0 : 2;
+    });
+    if (state !== "done") requestAnimationFrame(orbit);
+  }
+  var STEPS = [[0, "Đang kết nối"], [0.18, "Đang cập nhật bài học"], [0.86, "Sắp xong rồi"]];
+  function title(txt) {
+    var old = tWrap.querySelector("b:not(.out)"), b = document.createElement("b");
+    b.textContent = txt; b.className = "in";
+    tWrap.appendChild(b); void b.offsetWidth; b.className = "";
+    if (old) { old.className = "out"; setTimeout(function () { old.remove(); }, 450); }
+  }
+  function finish() {
+    if (!syncOk) {
+      state = "stop";
+      root.classList.add("is-paused");
+      title("Chưa cập nhật được");
+      sub.textContent = "Bấm cập nhật lại nhé";
+      btn.textContent = "Cập nhật lại";
+      return;
+    }
+    state = "done";
+    root.classList.add("is-done");
+    title("Cập nhật xong");
+    var total = totalLessons();
+    sub.textContent = total ? total + " bài · vừa cập nhật" : "Vừa cập nhật";
+    btn.textContent = "Cập nhật lại";
+    closeTimer = setTimeout(function () { ov.remove(); }, rm ? 500 : 2300);
+  }
+  function tick(now) {
+    if (!root.isConnected || state !== "run") return;
+    var elapsed = now - t0;
+    var dur = rm ? 1200 : syncDone ? Math.max(2600, syncDoneAt + 700) : 5200;
+    var p = Math.min(syncDone ? 1 : 0.92, elapsed / dur);
+    var s = 0;
+    STEPS.forEach(function (x, i) { if (p >= x[0]) s = i; });
+    if (s !== step) { step = s; title(STEPS[s][1]); }
+    var total = totalLessons();
+    sub.textContent = s === 0 ? "Chờ một chút nhé" : total ? "Bài " + Math.round(Math.min(1, Math.max(0, (p - 0.18) / 0.8)) * total) + " / " + total : "Đang đồng bộ dữ liệu";
+    if (syncDone && p >= 1) { finish(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+  function runSync() {
+    syncDone = false; syncOk = false; syncDoneAt = 0;
+    var started = performance.now();
+    function mark(ok) {
+      syncDone = true; syncOk = !!ok; syncDoneAt = performance.now() - started;
+    }
+    if (typeof tokenOrSilent !== "function") { mark(false); return; }
+    tokenOrSilent().then(function (tok) {
+      if (!tok || typeof refreshWithToken !== "function") { mark(false); return null; }
+      return refreshWithToken(tok).then(function () { mark(true); });
+    }).catch(function () { mark(false); });
+  }
+  function start() {
+    cancelAnimationFrame(raf);
+    clearTimeout(closeTimer);
+    root.classList.remove("is-done", "is-paused");
+    state = "run"; step = -1; t0 = performance.now(); orbitT = 0; lastF = performance.now();
+    btn.textContent = "Hủy";
+    runSync();
+    raf = requestAnimationFrame(tick);
+    requestAnimationFrame(orbit);
+  }
+  btn.addEventListener("click", function () {
+    if (state === "run") { state = "stop"; cancelAnimationFrame(raf); ov.remove(); }
+    else start();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && ov.isConnected && state === "run") { state = "stop"; cancelAnimationFrame(raf); ov.remove(); }
+  });
+  start();
+})();
+</script>
+</body>
 </html>
