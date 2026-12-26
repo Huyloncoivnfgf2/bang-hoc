@@ -3827,7 +3827,7 @@ function placeChipHTML(L) {
   const raw = String(L.notebook || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   if (!raw) return "";
   const known = raw.match(/^(Vở|Giấy|Máy tính|NoteRenderer|Máy|Ipad|iPad|Tablet)(\b|\s|[-–—:,.])/i);
-  const place = known ? known[1] : (raw.length <= 24 ? raw : "");
+  const place = known ? known[1].charAt(0).toUpperCase() + known[1].slice(1) : (raw.length <= 24 ? raw : "");
   if (!place) return "";
   return '<span class="placechip" title="Nơi viết">' + esc(place) + '</span>';
 }
@@ -9915,7 +9915,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=402").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=403").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
