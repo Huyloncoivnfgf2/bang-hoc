@@ -2816,7 +2816,7 @@
   .task-add-row1{display:flex;gap:8px;align-items:stretch}
   .task-add-row1 #taskAddInput{flex:1;min-width:0}
   .task-add-row2{display:grid;grid-template-columns:110px minmax(150px,1fr) minmax(180px,1.2fr) auto auto 150px;gap:8px;align-items:stretch}
-  .task-add-row2 .taskin{min-width:0;width:100%}
+  .task-add-row2>*{box-sizing:border-box;min-width:0}.task-add-row2 .taskin{min-width:0;width:100%;max-width:100%}
   .task-add-row2 select{max-width:none}
   @media(max-width:760px){.task-add-row2{grid-template-columns:1fr 1fr}.task-add-row2 #taskAddLink{grid-column:1/-1}.task-add-row2 #taskAddBtn{grid-column:1/-1}}
   #taskAddBtn{padding:8px 14px}
@@ -3214,7 +3214,7 @@ body .tabbar .tabbtn{flex:1 1 0!important}
         <div class="task-add-row2">
           <select class="taskin" id="taskAddSubject"><option value="">Môn</option><option>TOÁN</option><option>LÝ</option><option>HÓA</option><option>SỬ</option><option>VĂN</option></select>
           <input class="taskin" id="taskAddPlace" list="taskPlaceList" placeholder="📍 Nơi viết: vở / giấy / máy…" autocomplete="off"><datalist id="taskPlaceList"><option value="Vở"></option><option value="Giấy"></option><option value="Máy tính"></option><option value="NoteRenderer"></option></datalist>
-          <input class="taskin" id="taskAddLink" placeholder="🔗 Dán nhiều link, cách nhau dấu cách" autocomplete="off">
+          <input class="taskin" id="taskAddLink" placeholder="🔗 Dán nhiều link…" autocomplete="off">
           <button class="btn small" id="taskAddAttach" type="button" data-act="attach">📎 File / ảnh</button><input type="file" id="taskAddFiles" multiple hidden>
           <button class="btn primary small" id="taskAddBtn" type="button">+ Thêm việc</button>
           <select id="taskSortSel" aria-label="Sắp xếp việc" class="taskin">
@@ -9780,7 +9780,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=395").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=396").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
