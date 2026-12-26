@@ -2830,12 +2830,12 @@
   .fg-pixeltransfer .label strong{font-size:2.3em;letter-spacing:-.065em;color:#ffce42}
   .fg-pixeltransfer .label span{font-size:.92em;letter-spacing:.08em;color:#bbbcff}
   .fg-pixeltransfer .track{position:relative;margin:4.4em 0 1.15em}
-  .fg-pixeltransfer .ship{position:absolute;bottom:100%;width:4.8em;left:0;translate:-50% 0;transition:left .55s}
+  .fg-pixeltransfer .ship{position:absolute;bottom:100%;width:4.8em;left:0;translate:-50% 0;transition:left .733s}
   .fg-pixeltransfer .ship svg{width:100%;display:block}
-  .fg-pixeltransfer .jet{animation:pixelJet .23s steps(2) infinite}
+  .fg-pixeltransfer .jet{animation:pixelJet .307s steps(2) infinite}
   @keyframes pixelJet{50%{transform:translateX(1px);fill:#ff5739}}
   .fg-pixeltransfer .meter{height:1.5em;background:#343565;mask:repeating-linear-gradient(to right,black 0 4%,transparent 4% 5%);-webkit-mask:repeating-linear-gradient(to right,black 0 4%,transparent 4% 5%)}
-  .fg-pixeltransfer .meter i{display:block;height:100%;width:0;background:linear-gradient(#fffba4 20%,#ffcd43 20% 77%,#ea7648 77%);transition:width .55s}
+  .fg-pixeltransfer .meter i{display:block;height:100%;width:0;background:linear-gradient(#fffba4 20%,#ffcd43 20% 77%,#ea7648 77%);transition:width .733s}
   .fg-pixeltransfer button{padding:.6em .9em;background:#eeedff;color:#151544;border:0;font:inherit;font-weight:bold;font-size:.9em;box-shadow:0 .25em #8086fb;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
   .fg-pixeltransfer button:hover{background:#ffdc6c}
   .fg-pixeltransfer button:active{scale:.96}
@@ -9862,7 +9862,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=397").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=398").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
