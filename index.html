@@ -1568,6 +1568,13 @@
   #detailBody .d-sec .dbody{padding:11px 14px; border-radius:14px; font-size:15px; line-height:1.6;
     box-shadow:0 4px 14px rgba(15,23,42,.045)}
   #detailBody .d-sec .dbody.is-empty{padding:9px 13px; font-size:13px}
+  #detailBody .d-sec.answer{position:relative;padding:12px;border-radius:20px;background:linear-gradient(135deg,#fef9c3,#dcfce7 55%,#ecfdf5);border:2px solid #facc15;box-shadow:0 10px 28px rgba(234,179,8,.28),0 0 0 4px rgba(250,204,21,.16);animation:answerGlow 2.6s ease-in-out infinite}
+  #detailBody .d-sec.answer h4{font-family:"Baloo 2",Nunito,sans-serif;font-size:17px;color:#713f12;margin:0 2px 9px}
+  #detailBody .d-sec.answer h4::before{width:10px;height:24px;background:linear-gradient(180deg,#facc15,#22c55e);box-shadow:0 0 12px rgba(250,204,21,.9)}
+  #detailBody .d-sec.answer .dbody{background:rgba(255,255,255,.92);border:1.5px solid #86efac;border-left:7px solid #16a34a;border-radius:16px;padding:14px 16px;font-size:17px;font-weight:750;line-height:1.65;color:#14532d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 6px 18px rgba(22,163,74,.16)}
+  #detailBody .d-sec.answer .dbody.is-empty{font-size:14px;font-weight:600;color:#78716c;border-left-color:#d6d3d1}
+  @keyframes answerGlow{0%,100%{box-shadow:0 10px 28px rgba(234,179,8,.24),0 0 0 4px rgba(250,204,21,.13)}50%{box-shadow:0 12px 34px rgba(234,179,8,.38),0 0 0 7px rgba(250,204,21,.22)}}
+  @media (prefers-reduced-motion:reduce){#detailBody .d-sec.answer{animation:none}}
   #detailBody .d-media{margin-top:14px; padding:13px 14px; border-radius:17px;
     border:1.5px solid color-mix(in srgb,var(--subj-bar,#5E6AD2) 34%,#fff);
     background:linear-gradient(145deg,#fff,color-mix(in srgb,var(--subj-bg,#F1F2FC) 72%,#fff));
@@ -9915,7 +9922,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=403").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=404").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
