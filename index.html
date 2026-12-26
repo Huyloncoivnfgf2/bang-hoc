@@ -7739,6 +7739,7 @@ async function firstEmptyTaskRow(token) {
 function maxTaskOrder() { let m = 0; tasks.forEach(function (t) { if ((t.order || 0) > m) m = t.order; }); return m; }
 let pixelTransferEl = null;
 let pixelTransferTimer = 0;
+let pixelTransferStarted = 0;
 function pixelTransferSet(pct, status) {
   if (!pixelTransferEl) return;
   pct = Math.max(0, Math.min(100, Math.round(pct)));
@@ -7771,10 +7772,13 @@ function pixelTransferShow() {
     '</section></div>';
   document.body.appendChild(ov);
   pixelTransferEl = ov;
+  pixelTransferStarted = Date.now();
   requestAnimationFrame(function () { ov.classList.add("show"); pixelTransferSet(8, "Đang chuẩn bị…"); });
 }
 function pixelTransferDone(ok) {
   if (!pixelTransferEl) return;
+  const wait = Math.max(0, 2200 - (Date.now() - pixelTransferStarted));
+  if (wait > 0) { clearTimeout(pixelTransferTimer); pixelTransferTimer = setTimeout(function () { pixelTransferDone(ok); }, wait); return; }
   pixelTransferSet(ok ? 100 : 0, ok ? "Đã thêm việc ✓" : "Chưa thêm được");
   const btn = pixelTransferEl.querySelector("button");
   if (btn) { btn.disabled = false; btn.textContent = ok ? "Xong ✓" : "Đóng"; btn.onclick = function () { pixelTransferHide(); }; btn.focus(); }
@@ -9862,7 +9866,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=398").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=399").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
