@@ -9752,7 +9752,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=386").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=387").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9946,7 +9946,7 @@ document.body.appendChild(brass);
   function em(){try{return localStorage.getItem("sb-worker-email")||localStorage.getItem("sb-last-email")||"";}catch(e){return "";}}
   window.workerToken=function(){
     var e=em(); if(!e) return Promise.resolve(null);
-    return fetch(W+"/token?email="+encodeURIComponent(e)).then(function(r){return r.ok?r.json():null;}).then(function(j){
+    return fetch(W+"/token?email="+encodeURIComponent(e),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){
       if(j&&j.access_token){try{localStorage.setItem("sb-gtoken",JSON.stringify({t:j.access_token,exp:Date.now()+(j.expires_in-60)*1000}));}catch(x){} return j.access_token;}
       return null;
     }).catch(function(){return null;});
@@ -10152,18 +10152,18 @@ document.addEventListener("wheel",function(e){
       syncDone = true; syncOk = !!ok; syncDoneAt = performance.now() - started;
     }
     if (typeof tokenOrSilent !== "function") { mark(false); return; }
-    tokenOrSilent().then(function (tok) {
-      if (!tok || typeof refreshWithToken !== "function") { mark(false); return null; }
-      return refreshWithToken(tok).then(function (ok) {
-        if (ok) { mark(true); return null; }
+    var attempt = function (n) {
+      return tokenOrSilent().then(function (tok) {
+        if (!tok || typeof refreshWithToken !== "function") return false;
+        return refreshWithToken(tok);
+      }).catch(function () { return false; }).then(function (ok) {
+        if (ok) return true;
         if (typeof clearToken === "function") clearToken();
-        if (!window.workerToken) { mark(false); return null; }
-        return window.workerToken().then(function (tok2) {
-          if (!tok2) { mark(false); return null; }
-          return refreshWithToken(tok2).then(function (ok2) { mark(!!ok2); });
-        });
+        if (n >= 3) return false;
+        return new Promise(function (resolve) { setTimeout(resolve, n * 2000); }).then(function () { return attempt(n + 1); });
       });
-    }).catch(function () { mark(false); });
+    };
+    attempt(1).then(function (ok) { mark(!!ok); });
   }
   function start() {
     cancelAnimationFrame(raf);
