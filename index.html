@@ -4427,7 +4427,14 @@ function renderToday() {
       return ((recallNum(a) == null ? 999 : recallNum(a)) - (recallNum(b) == null ? 999 : recallNum(b))) || (overdueDays(b) - overdueDays(a));
     });
     return { name: name, items: items, maxOver: Math.max.apply(null, items.map(overdueDays)) };
-  }).sort(function (a, b) { return b.maxOver - a.maxOver; });
+  }).sort(function (a, b) {
+    if (board === "ex") {
+      const order = ["TOÁN", "LÝ", "HÓA", "VĂN", "SỬ", "ĐỊA"];
+      const ia = order.indexOf(a.name), ib = order.indexOf(b.name);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || b.maxOver - a.maxOver;
+    }
+    return b.maxOver - a.maxOver;
+  });
 
   /* Dải thông báo: mỗi môn 6 bài cần ôn nhất hôm nay (groupList đã xếp quên nhất lên đầu trong từng môn) */
   const notice = document.getElementById("todayNotice");
@@ -9927,7 +9934,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=407").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=408").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
