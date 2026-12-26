@@ -9764,7 +9764,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=393").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=394").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -10078,7 +10078,9 @@ document.body.appendChild(brass);
 (function(){
  var BACKUP="gagaytv2@gmail.com",W="https://bang-hoc-auth.thaonguyenvg19.workers.dev";
  function tok(email){return fetch(W+"/token?email="+encodeURIComponent(email)).then(function(r){return r.ok?r.json():null}).then(function(j){return j&&j.access_token}).catch(function(){return null})}
+ var running=false;
  async function run(){
+  if(running)return; running=true;
   try{
    var main=localStorage.getItem("sb-last-email")||localStorage.getItem("sb-worker-email");
    if(main!=="thaonguyenvg19@gmail.com"||main===BACKUP||typeof lessons==="undefined"||!lessons.length)return;
@@ -10103,9 +10105,9 @@ document.body.appendChild(brass);
     var ur=await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",{method:"POST",headers:{Authorization:"Bearer "+dst},body:fd});
     if(ur.ok){done[f.id]=mj.modifiedTime;localStorage.setItem("sb-backup-done",JSON.stringify(done));}
    }
-  }catch(e){}
+  }catch(e){}finally{running=false;}
  }
- setTimeout(run,20000); setInterval(run,1800000);
+ setTimeout(run,15000); setInterval(run,300000);
 })();
 </script>
 <script>
