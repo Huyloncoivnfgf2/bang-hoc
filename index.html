@@ -5743,7 +5743,7 @@ async function saveFiles(L) {
   if (!r.ok) throw new Error("sheet-save-" + r.status);
   syncMediaState();
 }
-async function uploadFileResumable(tok, folderId, file) {
+async function uploadFileResumable(tok, folderId, file, onProgress) {
   const r = await fetch(DRIVE_UPLOAD + "?uploadType=resumable&fields=id", {
     method: "POST",
     headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": file.type || "application/octet-stream", "X-Upload-Content-Length": String(file.size) },
@@ -5752,11 +5752,26 @@ async function uploadFileResumable(tok, folderId, file) {
   if (!r.ok) throw new Error("drive-init-" + r.status);
   const loc = r.headers.get("Location");
   if (!loc) throw new Error("drive-nolocation");
-  const r2 = await fetch(loc, { method: "PUT", body: file });
-  if (!r2.ok) throw new Error("drive-put-" + r2.status);
-  const j = await r2.json();
-  if (!j.id) throw new Error("drive-noid");
-  return j.id;
+  const CHUNK = 4 * 1024 * 1024;
+  let offset = 0;
+  while (offset < file.size || file.size === 0) {
+    const end = Math.min(file.size, offset + CHUNK);
+    const part = file.slice(offset, end);
+    const r2 = await fetch(loc, { method: "PUT", headers: { "Content-Range": "bytes " + offset + "-" + (end - 1) + "/" + file.size }, body: part });
+    if (r2.status === 308) {
+      const range = r2.headers.get("Range") || "";
+      const m = range.match(/-(\d+)$/);
+      offset = m ? Number(m[1]) + 1 : end;
+      if (onProgress) onProgress(Math.min(file.size, offset), file.size);
+      continue;
+    }
+    if (!r2.ok) throw new Error("drive-put-" + r2.status);
+    const j = await r2.json();
+    if (!j.id) throw new Error("drive-noid");
+    if (onProgress) onProgress(file.size, file.size);
+    return j.id;
+  }
+  throw new Error("drive-noid");
 }
 function fileKind(name) {
   const n = (name || "").toLowerCase();
@@ -7811,8 +7826,16 @@ async function addTask(title, listName, parentId, opts) {
     if (pendingTaskFiles.length) {
       const folderId = await ensurePhotoFolder(tok);
       t.attachments = [];
-      let fileIdx = 0;
-      for (const f of pendingTaskFiles) { t.attachments.push({ id: await uploadFileResumable(tok, folderId, f), name: f.name }); fileIdx++; if (showPixel) pixelTransferSet(72 + Math.round(20 * fileIdx / pendingTaskFiles.length), "Đã tải " + fileIdx + "/" + pendingTaskFiles.length + " file…"); }
+      const totalBytes = pendingTaskFiles.reduce(function (a, f) { return a + (f.size || 0); }, 0) || 1;
+      let doneBytes = 0, fileIdx = 0;
+      for (const f of pendingTaskFiles) {
+        const fid = await uploadFileResumable(tok, folderId, f, function (sent) {
+          if (showPixel) pixelTransferSet(72 + Math.round(20 * Math.min(1, (doneBytes + sent) / totalBytes)), "Đang tải " + f.name + "…");
+        });
+        t.attachments.push({ id: fid, name: f.name });
+        doneBytes += f.size || 0; fileIdx++;
+        if (showPixel) pixelTransferSet(72 + Math.round(20 * doneBytes / totalBytes), "Đã tải " + fileIdx + "/" + pendingTaskFiles.length + " file…");
+      }
       pendingTaskFiles = [];
       const ab = document.getElementById("taskAddAttach"); if (ab) ab.textContent = "📎 File / ảnh";
       renderPendingTaskFiles();
@@ -9866,7 +9889,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=399").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=400").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
