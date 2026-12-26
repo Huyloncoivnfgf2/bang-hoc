@@ -2620,6 +2620,10 @@
 @media (prefers-reduced-motion:reduce){.taskpager button,.taskstar{transition:none;animation:none}}
 
 #tasksList.page-in .taskrow{animation:taskPageIn .55s cubic-bezier(.34,1.4,.64,1) both}
+#tasksList .taskrow,#tasksDone .taskrow{background:rgba(255,255,255,.88);border:1.5px solid rgba(148,163,184,.35);border-radius:18px;padding:14px 14px 12px;margin:0 0 12px;box-shadow:0 8px 22px rgba(15,23,42,.07)}
+#tasksList .tasktitle,#tasksDone .tasktitle{display:block;font-size:16.5px;font-weight:800;line-height:1.45;color:#1e293b;letter-spacing:.005em}
+#tasksDone .taskdone .tasktitle{text-decoration:none;color:#334155}
+#tasksList .taskrow:hover,#tasksDone .taskrow:hover{border-color:rgba(99,102,241,.45);box-shadow:0 12px 28px rgba(15,23,42,.10)}
 #tasksList.page-in .taskrow:nth-child(2){animation-delay:35ms}
 #tasksList.page-in .taskrow:nth-child(3){animation-delay:70ms}
 #tasksList.page-in .taskrow:nth-child(4){animation-delay:105ms}
@@ -8138,7 +8142,7 @@ function renderTasks() {
     else {
       let dh = '<button class="taskdonehead" type="button" id="tasksDoneToggle">Đã hoàn thành (' + done.length + ') ' + (tasksDoneOpen ? "▾" : "▸") + '</button>';
       if (tasksDoneOpen) {
-        done.forEach(function (t, i) { dh += taskRowHTML(t, false, i + 1); });
+        done.slice().reverse().forEach(function (t, i) { dh += taskRowHTML(t, false, done.length - i); });
         dh += '<button class="btn small" type="button" id="taskClearDone" style="margin-top:8px">Xoá hết việc đã xong</button>';
       }
       dbox.innerHTML = dh;
@@ -9922,7 +9926,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=404").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=405").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
