@@ -588,6 +588,12 @@
   body .row-topic{display:block; -webkit-line-clamp:unset; overflow:visible; overflow-wrap:break-word; font-size:13px; line-height:1.35; text-align:center; font-weight:500}
   body .row-sub{justify-content:center; margin-top:4px; gap:5px}
   body .subj{font-size:11px; padding:2px 7px; border-radius:6px}
+  body .row .subj{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;letter-spacing:.04em;transform:rotate(-2deg);box-shadow:0 3px 0 rgba(124,92,255,.28),inset 0 0 0 1px rgba(255,255,255,.85)}
+  .placechip{display:inline-flex;align-items:center;font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:11px;line-height:1;padding:4px 9px;border-radius:999px;color:#7c2d12;background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1.5px solid #fdba74;box-shadow:0 3px 0 rgba(249,115,22,.28);white-space:nowrap;transform:rotate(2deg);animation:placePop .45s cubic-bezier(.34,1.8,.64,1) both}
+  body .row:hover .placechip{animation:placeWiggle .55s ease-in-out}
+  @keyframes placePop{0%{transform:rotate(2deg) scale(.6);opacity:0}70%{transform:rotate(-2deg) scale(1.12)}100%{transform:rotate(2deg) scale(1);opacity:1}}
+  @keyframes placeWiggle{0%,100%{transform:rotate(2deg)}35%{transform:rotate(-4deg) translateY(-2px)}70%{transform:rotate(5deg)}}
+  @media (prefers-reduced-motion:reduce){.placechip,body .row:hover .placechip{animation:none}}
   body .badge, body .duetxt{display:none}
   body .recallbox{width:auto; text-align:center}
   body .recallbox .pct{font-size:13px; font-weight:600}
@@ -3817,6 +3823,14 @@ function badgeHTML(L) {
   if (L.status === "Hôm nay cần ôn") return '<span class="badge badge-today">Hôm nay cần ôn</span>';
   return '<span class="badge badge-wait">Chờ đặt lịch</span>';
 }
+function placeChipHTML(L) {
+  const raw = String(L.notebook || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  if (!raw) return "";
+  const known = raw.match(/^(Vở|Giấy|Máy tính|NoteRenderer|Máy|Ipad|iPad|Tablet)(\b|\s|[-–—:,.])/i);
+  const place = known ? known[1] : (raw.length <= 24 ? raw : "");
+  if (!place) return "";
+  return '<span class="placechip" title="Nơi viết">' + esc(place) + '</span>';
+}
 function rowHTML(L, i, displayTopic) {
   const s = subjStyle(L.subject);
   const rc = recallNum(L);
@@ -3835,6 +3849,7 @@ function rowHTML(L, i, displayTopic) {
       '<span class="row-topic">' + esc(displayTopic || L.topic) + '</span>' +
       '<span class="row-sub">' +
         '<span class="subj" style="background:' + s.bg + ';color:' + s.fg + '">' + esc(L.subject) + '</span>' +
+        placeChipHTML(L) +
         badgeHTML(L) +
         '<span class="duetxt">' + dueText(L) + '</span>' +
       '</span>' +
@@ -9900,7 +9915,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=401").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=402").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
