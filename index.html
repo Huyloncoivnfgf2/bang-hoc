@@ -5827,24 +5827,34 @@ async function uploadFiles(L, fileList) {
   const btn = document.getElementById("btnAddFile");
   const oldLabel = btn ? btn.textContent : "";
   if (btn) btn.disabled = true;
+  pixelTransferShow("ĐANG TẢI FILE", "Đã tải file ✓");
   try {
     let tok;
-    try { tok = await tokenOrSignIn(); } catch (e) { showToast("Cần đăng nhập Google để thêm file."); return; }
-    if (!tok) { showToast("Cần đăng nhập Google để thêm file."); return; }
+    try { tok = await tokenOrSignIn(); } catch (e) { pixelTransferDone(false); showToast("Cần đăng nhập Google để thêm file."); return; }
+    if (!tok) { pixelTransferDone(false); showToast("Cần đăng nhập Google để thêm file."); return; }
+    pixelTransferSet(12, "Đã kết nối Google…");
     let folderId;
     try { folderId = await ensurePhotoFolder(tok); }
     catch (e) { clearToken(); tok = await signIn(); folderId = await ensurePhotoFolder(tok); }
     let done = 0;
+    const totalBytes = files.reduce(function (a, f) { return a + (f.size || 0); }, 0) || 1;
+    let doneBytes = 0;
     for (const f of files) {
       if (btn) btn.textContent = "⏳ Đang tải file " + (done + 1) + "/" + files.length + "…";
-      const id = await uploadFileResumable(tok, folderId, f);
+      const id = await uploadFileResumable(tok, folderId, f, function (sent) {
+        pixelTransferSet(12 + Math.round(80 * Math.min(1, (doneBytes + sent) / totalBytes)), "Đang tải " + f.name + "…");
+      });
       L.files.push({ t: fileKind(f.name), id: id, n: f.name });
+      doneBytes += f.size || 0;
       done++;
+      pixelTransferSet(12 + Math.round(80 * doneBytes / totalBytes), "Đã tải " + done + "/" + files.length + " file…");
       renderFiles(L);
     }
     await saveFiles(L);
+    pixelTransferDone(true);
     showToast("Đã thêm " + done + " file vào bài này 📎");
   } catch (e) {
+    pixelTransferDone(false);
     showToast("Chưa thêm được file: " + (e.message || e));
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = oldLabel; }
@@ -7769,14 +7779,15 @@ function pixelTransferSet(pct, status) {
   if (span && status) span.textContent = status;
   if (meter) meter.setAttribute("aria-valuenow", String(pct));
 }
-function pixelTransferShow() {
+function pixelTransferShow(title, doneText) {
   pixelTransferHide(true);
   const ov = document.createElement("div");
   ov.className = "fg-pixeltransfer";
   ov.setAttribute("role", "dialog");
   ov.setAttribute("aria-modal", "true");
-  ov.setAttribute("aria-label", "Đang thêm việc");
-  ov.innerHTML = '<div class="art"><section><div class="label"><b>ĐANG THÊM VIỆC</b><strong>0%</strong></div>' +
+  ov.setAttribute("aria-label", title || "Đang thêm việc");
+  ov.dataset.doneText = doneText || "Đã thêm việc ✓";
+  ov.innerHTML = '<div class="art"><section><div class="label"><b>' + (title || "ĐANG THÊM VIỆC") + '</b><strong>0%</strong></div>' +
     '<div class="track"><div class="ship" aria-hidden="true"><svg viewBox="0 0 22 15" shape-rendering="crispEdges">' +
     '<path fill="#fb5446" d="M4 6V4H7V2H5V0H10V2H12V4H16V11H12V13H10V15H5V13H7V11H4Z"/>' +
     '<path fill="#fffed8" d="M6 5H16V6H19V7H21V9H19V10H16V11H6Z"/>' +
@@ -7794,7 +7805,7 @@ function pixelTransferDone(ok) {
   if (!pixelTransferEl) return;
   const wait = Math.max(0, 2200 - (Date.now() - pixelTransferStarted));
   if (wait > 0) { clearTimeout(pixelTransferTimer); pixelTransferTimer = setTimeout(function () { pixelTransferDone(ok); }, wait); return; }
-  pixelTransferSet(ok ? 100 : 0, ok ? "Đã thêm việc ✓" : "Chưa thêm được");
+  pixelTransferSet(ok ? 100 : 0, ok ? (pixelTransferEl.dataset.doneText || "Đã thêm việc ✓") : "Chưa xong, thử lại nhé");
   const btn = pixelTransferEl.querySelector("button");
   if (btn) { btn.disabled = false; btn.textContent = ok ? "Xong ✓" : "Đóng"; btn.onclick = function () { pixelTransferHide(); }; btn.focus(); }
   clearTimeout(pixelTransferTimer);
@@ -9889,7 +9900,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=400").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=401").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
