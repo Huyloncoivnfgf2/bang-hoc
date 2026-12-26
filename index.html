@@ -2820,6 +2820,28 @@
   .task-add-row2 select{max-width:none}
   @media(max-width:760px){.task-add-row2{grid-template-columns:1fr 1fr}.task-add-row2 #taskAddLink{grid-column:1/-1}.task-add-row2 #taskAddBtn{grid-column:1/-1}}
   #taskAddBtn{padding:8px 14px}
+  .fg-pixeltransfer{position:fixed;inset:0;z-index:9998;overflow:hidden;container-type:size;color:#fffddc;background:radial-gradient(#ffffff6b 1px,transparent 1.3px) 0 0/3.1em 3.1em,linear-gradient(#170f48,#4045bb);isolation:isolate;opacity:0;transition:opacity .25s}
+  .fg-pixeltransfer.show{opacity:1}
+  .fg-pixeltransfer,.fg-pixeltransfer *,.fg-pixeltransfer *::before,.fg-pixeltransfer *::after{box-sizing:border-box}
+  .fg-pixeltransfer .art{position:absolute;inset:0;display:grid;place-items:center;font:520 min(3.125cqw,4.6cqh)/1.3 Inter,system-ui,sans-serif;letter-spacing:-.025em;--rate:1}
+  .fg-pixeltransfer section{width:min(26em,92vw);position:relative;padding:1.55em;background:#100e34;font-family:Consolas,monospace;box-shadow:.34em .42em #080722,0 0 0 .17em #aaadff,inset 0 0 0 .28em #343875}
+  .fg-pixeltransfer .label{display:flex;justify-content:space-between;align-items:center;gap:1em}
+  .fg-pixeltransfer .label b{font-size:1.3em}
+  .fg-pixeltransfer .label strong{font-size:2.3em;letter-spacing:-.065em;color:#ffce42}
+  .fg-pixeltransfer .label span{font-size:.92em;letter-spacing:.08em;color:#bbbcff}
+  .fg-pixeltransfer .track{position:relative;margin:4.4em 0 1.15em}
+  .fg-pixeltransfer .ship{position:absolute;bottom:100%;width:4.8em;left:0;translate:-50% 0;transition:left .55s}
+  .fg-pixeltransfer .ship svg{width:100%;display:block}
+  .fg-pixeltransfer .jet{animation:pixelJet .23s steps(2) infinite}
+  @keyframes pixelJet{50%{transform:translateX(1px);fill:#ff5739}}
+  .fg-pixeltransfer .meter{height:1.5em;background:#343565;mask:repeating-linear-gradient(to right,black 0 4%,transparent 4% 5%);-webkit-mask:repeating-linear-gradient(to right,black 0 4%,transparent 4% 5%)}
+  .fg-pixeltransfer .meter i{display:block;height:100%;width:0;background:linear-gradient(#fffba4 20%,#ffcd43 20% 77%,#ea7648 77%);transition:width .55s}
+  .fg-pixeltransfer button{padding:.6em .9em;background:#eeedff;color:#151544;border:0;font:inherit;font-weight:bold;font-size:.9em;box-shadow:0 .25em #8086fb;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  .fg-pixeltransfer button:hover{background:#ffdc6c}
+  .fg-pixeltransfer button:active{scale:.96}
+  .fg-pixeltransfer button:disabled{opacity:.75;cursor:wait}
+  .fg-pixeltransfer :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+  @media (prefers-reduced-motion:reduce){.fg-pixeltransfer .jet{animation:none}.fg-pixeltransfer .ship,.fg-pixeltransfer .meter i{transition:none}}
   body .row{will-change:auto;content-visibility:auto;contain-intrinsic-size:150px;backdrop-filter:none;-webkit-backdrop-filter:none}
   .card,.tabbar{backdrop-filter:none;-webkit-backdrop-filter:none}
   body .row{contain:layout paint style;box-shadow:0 4px 12px rgba(31,31,30,.07)}
@@ -7715,27 +7737,87 @@ async function firstEmptyTaskRow(token) {
   throw new Error("Tab Việc cần làm đã đầy 500 dòng.");
 }
 function maxTaskOrder() { let m = 0; tasks.forEach(function (t) { if ((t.order || 0) > m) m = t.order; }); return m; }
+let pixelTransferEl = null;
+let pixelTransferTimer = 0;
+function pixelTransferSet(pct, status) {
+  if (!pixelTransferEl) return;
+  pct = Math.max(0, Math.min(100, Math.round(pct)));
+  const ship = pixelTransferEl.querySelector(".ship");
+  const bar = pixelTransferEl.querySelector(".meter i");
+  const strong = pixelTransferEl.querySelector(".label strong");
+  const span = pixelTransferEl.querySelector(".pt-status");
+  const meter = pixelTransferEl.querySelector(".meter");
+  if (ship) ship.style.left = pct + "%";
+  if (bar) bar.style.width = pct + "%";
+  if (strong) strong.textContent = pct + "%";
+  if (span && status) span.textContent = status;
+  if (meter) meter.setAttribute("aria-valuenow", String(pct));
+}
+function pixelTransferShow() {
+  pixelTransferHide(true);
+  const ov = document.createElement("div");
+  ov.className = "fg-pixeltransfer";
+  ov.setAttribute("role", "dialog");
+  ov.setAttribute("aria-modal", "true");
+  ov.setAttribute("aria-label", "Đang thêm việc");
+  ov.innerHTML = '<div class="art"><section><div class="label"><b>ĐANG THÊM VIỆC</b><strong>0%</strong></div>' +
+    '<div class="track"><div class="ship" aria-hidden="true"><svg viewBox="0 0 22 15" shape-rendering="crispEdges">' +
+    '<path fill="#fb5446" d="M4 6V4H7V2H5V0H10V2H12V4H16V11H12V13H10V15H5V13H7V11H4Z"/>' +
+    '<path fill="#fffed8" d="M6 5H16V6H19V7H21V9H19V10H16V11H6Z"/>' +
+    '<path fill="#6e89ff" d="M13 6H16V9H13ZM6 9H12V11H6Z"/>' +
+    '<path class="jet" fill="#ffbe33" d="M0 7H3V6H5V10H3V9H0Z"/></svg></div>' +
+    '<div class="meter" role="progressbar" aria-label="Tiến độ thêm việc" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>' +
+    '<div class="label"><span class="pt-status">Đang chuẩn bị…</span><button type="button" disabled>Đang lưu…</button></div>' +
+    '</section></div>';
+  document.body.appendChild(ov);
+  pixelTransferEl = ov;
+  requestAnimationFrame(function () { ov.classList.add("show"); pixelTransferSet(8, "Đang chuẩn bị…"); });
+}
+function pixelTransferDone(ok) {
+  if (!pixelTransferEl) return;
+  pixelTransferSet(ok ? 100 : 0, ok ? "Đã thêm việc ✓" : "Chưa thêm được");
+  const btn = pixelTransferEl.querySelector("button");
+  if (btn) { btn.disabled = false; btn.textContent = ok ? "Xong ✓" : "Đóng"; btn.onclick = function () { pixelTransferHide(); }; btn.focus(); }
+  clearTimeout(pixelTransferTimer);
+  pixelTransferTimer = setTimeout(function () { pixelTransferHide(); }, ok ? 900 : 2600);
+}
+function pixelTransferHide(now) {
+  clearTimeout(pixelTransferTimer);
+  if (!pixelTransferEl) return;
+  const ov = pixelTransferEl;
+  pixelTransferEl = null;
+  if (now) { ov.remove(); return; }
+  ov.classList.remove("show");
+  setTimeout(function () { ov.remove(); }, 260);
+}
 async function addTask(title, listName, parentId, opts) {
   title = (title || "").trim(); if (!title) return;
+  const showPixel = !!(opts && opts.pixelTransfer);
+  if (showPixel) pixelTransferShow();
   const tok = await tasksToken();
-  if (!tok) { showNotice("Cần đăng nhập Google trước khi thêm việc."); return; }
+  if (!tok) { if (showPixel) pixelTransferDone(false); showNotice("Cần đăng nhập Google trước khi thêm việc."); return; }
   try {
+    if (showPixel) pixelTransferSet(28, "Đã kết nối Google…");
     const row = await firstEmptyTaskRow(tok);
+    if (showPixel) pixelTransferSet(48, "Đang ghi việc vào Sheet…");
     const t = { row: row, id: newTaskId(), list: listName || DEFAULT_TASK_LIST, title: title, desc: (opts && opts.desc) || "", date: "", star: !!(opts && opts.star), subject: (opts && opts.subject) || "", place: (opts && opts.place) || "", done: false, parent: parentId || "", order: maxTaskOrder() + 1, created: todayDMYVN() };
     await writeNoteCells(tok, [{ range: TASKS_TAB + "!A" + row + ":M" + row, values: taskRowValues(t) }]);
+    if (showPixel) pixelTransferSet(72, pendingTaskFiles.length ? "Đang tải file đính kèm…" : "Sắp xong rồi…");
     tasks.push(t);
     if (pendingTaskFiles.length) {
       const folderId = await ensurePhotoFolder(tok);
       t.attachments = [];
-      for (const f of pendingTaskFiles) t.attachments.push({ id: await uploadFileResumable(tok, folderId, f), name: f.name });
+      let fileIdx = 0;
+      for (const f of pendingTaskFiles) { t.attachments.push({ id: await uploadFileResumable(tok, folderId, f), name: f.name }); fileIdx++; if (showPixel) pixelTransferSet(72 + Math.round(20 * fileIdx / pendingTaskFiles.length), "Đã tải " + fileIdx + "/" + pendingTaskFiles.length + " file…"); }
       pendingTaskFiles = [];
       const ab = document.getElementById("taskAddAttach"); if (ab) ab.textContent = "📎 File / ảnh";
       renderPendingTaskFiles();
       await writeNoteCells(tok, [{ range: TASKS_TAB + "!L" + t.row, values: [[JSON.stringify(t.attachments)]] }]);
     }
     saveTasksCache(); renderTasks();
+    if (showPixel) pixelTransferDone(true);
     showToast("Đã thêm việc.");
-  } catch (e) { showNotice("Không thêm được việc (" + (e.message || e) + ")."); loadTasks(true); }
+  } catch (e) { if (showPixel) pixelTransferDone(false); showNotice("Không thêm được việc (" + (e.message || e) + ")."); loadTasks(true); }
 }
 function harvestTaskDetails(t) {
   const ti = document.getElementById("tdTitle-" + t.id);
@@ -8021,7 +8103,7 @@ function submitAddTask() {
   const starBtn = document.getElementById("taskAddStar");
   const subjIn = document.getElementById("taskAddSubject");
   const placeIn = document.getElementById("taskAddPlace");
-  const opts = { subject: subjIn ? subjIn.value : "", place: placeIn ? placeIn.value.trim() : "", desc: linkIn ? linkIn.value.trim().replace(/[,;]+/g," ") : "", star: !!(starBtn && starBtn.classList.contains("on")) };
+  const opts = { pixelTransfer: true, subject: subjIn ? subjIn.value : "", place: placeIn ? placeIn.value.trim() : "", desc: linkIn ? linkIn.value.trim().replace(/[,;]+/g," ") : "", star: !!(starBtn && starBtn.classList.contains("on")) };
   inp.value = ""; if (linkIn) linkIn.value = ""; if (placeIn) placeIn.value = "";
   if (starBtn) { starBtn.classList.remove("on"); starBtn.textContent = "☆"; }
   addTask(v, addTargetList(), "", opts);
@@ -9780,7 +9862,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=396").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=397").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
