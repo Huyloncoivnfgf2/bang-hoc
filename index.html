@@ -9753,7 +9753,7 @@ new MutationObserver(function (muts) {
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js?v=391").then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=392").then(function (reg) {
         const checkUpdate = function () { reg.update().catch(function () {}); };
         checkUpdate();
         setInterval(checkUpdate, 3600000);
@@ -9944,12 +9944,12 @@ document.body.appendChild(brass);
   var W="https://bang-hoc-auth.thaonguyenvg19.workers.dev";
   var q=new URLSearchParams(location.search);
   if(q.get("auth")&&q.get("auth").toLowerCase()!=="gagaytv2@gmail.com"){try{localStorage.setItem("sb-last-email",q.get("auth").toLowerCase());localStorage.setItem("sb-worker-email",q.get("auth").toLowerCase());}catch(e){}} history.replaceState(null,"",location.pathname);
-  function em(){try{return localStorage.getItem("sb-worker-email")||localStorage.getItem("sb-last-email")||"";}catch(e){return "";}}
+  function em(){try{var last=localStorage.getItem("sb-last-email")||"";var worker=localStorage.getItem("sb-worker-email")||"";if(last&&worker&&last!==worker){localStorage.setItem("sb-worker-email",last);return last;}return last||worker;}catch(e){return "";}}
   window.workerToken=function(){
     var e=em(); if(!e) return Promise.resolve(null);
     return fetch(W+"/token?email="+encodeURIComponent(e),{cache:"no-store"}).then(function(r){window.__workerStatus=r.status;return r.json().catch(function(){return null;});}).then(function(j){window.__workerError=j&&j.error?j.error:"";
       if(j&&j.access_token){try{localStorage.setItem("sb-gtoken",JSON.stringify({t:j.access_token,exp:Date.now()+(j.expires_in-60)*1000}));}catch(x){}
-        return fetch("https://oauth2.googleapis.com/tokeninfo?access_token="+encodeURIComponent(j.access_token)).then(function(r){return r.json();}).then(function(info){window.__workerScope=info.scope||"";window.__workerEmail=info.email||"";return j.access_token;}).catch(function(){return j.access_token;});
+        return j.access_token;
       }
       return null;
     }).catch(function(){return null;});
@@ -9987,7 +9987,7 @@ document.body.appendChild(brass);
  function tok(email){return fetch(W+"/token?email="+encodeURIComponent(email)).then(function(r){return r.ok?r.json():null}).then(function(j){return j&&j.access_token}).catch(function(){return null})}
  async function run(){
   try{
-   var main=localStorage.getItem("sb-worker-email")||localStorage.getItem("sb-last-email");
+   var main=localStorage.getItem("sb-last-email")||localStorage.getItem("sb-worker-email");
    if(main!=="thaonguyenvg19@gmail.com"||main===BACKUP||typeof lessons==="undefined"||!lessons.length)return;
    var src=await tok(main),dst=await tok(BACKUP); if(!src||!dst)return;
    var files=[]; lessons.forEach(function(L){(L.files||[]).forEach(function(f){if(f.linked)files.push(f)})});
@@ -10122,7 +10122,7 @@ document.addEventListener("wheel",function(e){
       state = "stop"; failed = true;
       root.classList.add("is-paused");
       title("Chưa cập nhật được");
-      sub.textContent = (window.__lastSyncError ? window.__lastSyncError + (window.__workerScope ? " · quyền: " + window.__workerScope.replace("https://www.googleapis.com/auth/","").split(" https://www.googleapis.com/auth/").join(", ") : "") + (window.__workerEmail ? " · " + window.__workerEmail : "") : null) || (window.__workerStatus ? "Máy tự cập nhật trả lỗi " + window.__workerStatus + (window.__workerError ? " (" + window.__workerError + ")" : "") : "Quyền tự cập nhật đã hết, đăng nhập lại 1 lần nhé");
+      sub.textContent = window.__lastSyncError || (window.__workerStatus ? "Máy tự cập nhật trả lỗi " + window.__workerStatus + (window.__workerError ? " (" + window.__workerError + ")" : "") : "Quyền tự cập nhật đã hết, đăng nhập lại 1 lần nhé");
       btn.textContent = "Đăng nhập lại";
       enterBtn.style.display = "";
       return;
