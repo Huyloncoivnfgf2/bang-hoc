@@ -7714,7 +7714,7 @@ document.getElementById("noteForm").addEventListener("submit", async function (e
 /* ===== Tabs ===== */
 /* ===== Việc cần làm - lưu ở tab "Việc cần làm" trong Sheet (kiểu Google Tasks) ===== */
 const TASKS_TAB = "Việc cần làm";
-const TASK_HEADERS = ["ID", "Danh sách", "Việc cần làm", "Chi tiết", "Ngày", "Sao", "Đã xong", "Việc cha", "Thứ tự", "Ngày tạo", "Môn", "File đính kèm", "Nơi viết"];
+const TASK_HEADERS = ["ID", "Danh sách", "Việc cần làm", "Chi tiết", "Ngày", "Sao", "Đã xong", "Việc cha", "Thứ tự", "Ngày tạo", "Môn", "File đính kèm", "Nơi viết", "Ghi chú nhanh"];
 const DEFAULT_TASK_LIST = "Việc cần làm của tôi";
 let tasks = [];
 let tasksLoaded = false;
@@ -7766,7 +7766,7 @@ function taskCmp(a, b) {
   return o || (a.row - b.row);
 }
 async function fetchTasks(token) {
-  const r = await fetch(SHEETS_API + encodeURIComponent(TASKS_TAB + "!A2:M500"), { headers: { Authorization: "Bearer " + token } });
+  const r = await fetch(SHEETS_API + encodeURIComponent(TASKS_TAB + "!A2:N500"), { headers: { Authorization: "Bearer " + token } });
   if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
   const j = await r.json();
   const out = [];
@@ -7784,7 +7784,7 @@ async function fetchTasks(token) {
       done: String(row[6] || "").trim() === "1",
       parent: row[7] == null ? "" : String(row[7]).trim(),
       order: parseFloat(row[8]) || 0,
-      created: row[9] == null ? "" : String(row[9]), subject: row[10] == null ? "" : String(row[10]).trim(), attachments: (function () { try { return JSON.parse(row[11] || "[]"); } catch (e) { return []; } })(), place: row[12] == null ? "" : String(row[12]).trim()
+      created: row[9] == null ? "" : String(row[9]), subject: row[10] == null ? "" : String(row[10]).trim(), attachments: (function () { try { return JSON.parse(row[11] || "[]"); } catch (e) { return []; } })(), place: row[12] == null ? "" : String(row[12]).trim(), quickNote: row[13] == null ? "" : String(row[13])
     });
   });
   const ids = {}; out.forEach(function (t) { ids[t.id] = 1; });
@@ -7798,7 +7798,7 @@ async function ensureTasksTab(token) {
     body: JSON.stringify({ requests: [{ addSheet: { properties: { title: TASKS_TAB, gridProperties: { frozenRowCount: 1 } } } }] })
   });
   if (!r.ok) throw new Error("HTTP " + r.status + " khi tạo tab Việc cần làm");
-  await writeNoteCells(token, [{ range: TASKS_TAB + "!A1:M1", values: [TASK_HEADERS] }]);
+  await writeNoteCells(token, [{ range: TASKS_TAB + "!A1:N1", values: [TASK_HEADERS] }]);
 }
 async function loadTasks(force) {
   if (tasksLoaded && !force) { renderTasks(); return; }
@@ -7821,7 +7821,7 @@ async function tasksToken() {
   return tok;
 }
 function taskRowValues(t) {
-  return [[t.id, t.list, t.title, t.desc || "", t.date || "", t.star ? 1 : "", t.done ? 1 : "", t.parent || "", t.order || 0, t.created || "", t.subject || "", JSON.stringify(t.attachments || []), t.place || ""]];
+  return [[t.id, t.list, t.title, t.desc || "", t.date || "", t.star ? 1 : "", t.done ? 1 : "", t.parent || "", t.order || 0, t.created || "", t.subject || "", JSON.stringify(t.attachments || []), t.place || "", t.quickNote || ""]];
 }
 async function firstEmptyTaskRow(token) {
   const r = await fetch(SHEETS_API + encodeURIComponent(TASKS_TAB + "!A2:A500"), { headers: { Authorization: "Bearer " + token } });
@@ -7903,7 +7903,7 @@ async function addTask(title, listName, parentId, opts) {
     const row = await firstEmptyTaskRow(tok);
     if (showPixel) pixelTransferSet(48, "Đang ghi việc vào Sheet…");
     const t = { row: row, id: newTaskId(), list: listName || DEFAULT_TASK_LIST, title: title, desc: (opts && opts.desc) || "", date: "", star: !!(opts && opts.star), subject: (opts && opts.subject) || "", place: (opts && opts.place) || "", done: false, parent: parentId || "", order: maxTaskOrder() + 1, created: todayDMYVN() };
-    await writeNoteCells(tok, [{ range: TASKS_TAB + "!A" + row + ":M" + row, values: taskRowValues(t) }]);
+    await writeNoteCells(tok, [{ range: TASKS_TAB + "!A" + row + ":N" + row, values: taskRowValues(t) }]);
     if (showPixel) pixelTransferSet(72, pendingTaskFiles.length ? "Đang tải file đính kèm…" : "Sắp xong rồi…");
     tasks.push(t);
     if (pendingTaskFiles.length) {
@@ -7950,7 +7950,7 @@ function harvestTaskDetails(t) {
     { range: TASKS_TAB + "!C" + t.row, values: [[t.title]] },
     { range: TASKS_TAB + "!D" + t.row, values: [[t.desc]] },
     { range: TASKS_TAB + "!E" + t.row, values: [[t.date]] },
-    { range: TASKS_TAB + "!B" + t.row, values: [[t.list]] }, { range: TASKS_TAB + "!K" + t.row, values: [[t.subject || ""]] }, { range: TASKS_TAB + "!M1", values: [["Nơi viết"]] }, { range: TASKS_TAB + "!M" + t.row, values: [[t.place || ""]] }
+    { range: TASKS_TAB + "!B" + t.row, values: [[t.list]] }, { range: TASKS_TAB + "!K" + t.row, values: [[t.subject || ""]] }, { range: TASKS_TAB + "!M1", values: [["Nơi viết", "Ghi chú nhanh"]] }, { range: TASKS_TAB + "!M" + t.row, values: [[t.place || ""]] }
   ].concat(moved ? subtasksOf(t.id).map(function (x) { x.list = t.list; return { range: TASKS_TAB + "!B" + x.row, values: [[t.list]] }; }) : []);
 }
 async function toggleTaskDone(id) {
@@ -7991,7 +7991,7 @@ async function deleteTask(id) {
   tasks = tasks.filter(function (x) { return !drop[x.id]; });
   if (expandedTaskId === id) expandedTaskId = null;
   saveTasksCache(); renderTasks();
-  try { await writeNoteCells(tok, data); showToast("Đã xoá việc.", async function(){ await writeNoteCells(tok, all.map(function(x){return {range:TASKS_TAB+"!A"+x.row+":M"+x.row, values:taskRowValues(x)}})); tasks=tasks.concat(all); saveTasksCache(); renderTasks(); loadTasks(true); }); }
+  try { await writeNoteCells(tok, data); showToast("Đã xoá việc.", async function(){ await writeNoteCells(tok, all.map(function(x){return {range:TASKS_TAB+"!A"+x.row+":N"+x.row, values:taskRowValues(x)}})); tasks=tasks.concat(all); saveTasksCache(); renderTasks(); loadTasks(true); }); }
   catch (e) { showNotice("Không xoá được (" + (e.message || e) + ")."); loadTasks(true); }
 }
 async function moveTask(id, dir) {
@@ -8038,7 +8038,7 @@ async function deleteTaskList(name) {
   taskLists = taskLists.filter(function (x) { return x !== name; });
   taskView = "__ALL__"; expandedTaskId = null;
   saveTasksCache(); renderTasks();
-  try { if (data.length) await writeNoteCells(tok, data); showToast("Đã xoá danh sách.", async function(){ await writeNoteCells(tok,inList.map(function(x){return{range:TASKS_TAB+"!A"+x.row+":M"+x.row,values:taskRowValues(x)}})); tasks=tasks.concat(inList); if(taskLists.indexOf(name)<0)taskLists.push(name); saveTasksCache(); renderTasks(); }); }
+  try { if (data.length) await writeNoteCells(tok, data); showToast("Đã xoá danh sách.", async function(){ await writeNoteCells(tok,inList.map(function(x){return{range:TASKS_TAB+"!A"+x.row+":N"+x.row,values:taskRowValues(x)}})); tasks=tasks.concat(inList); if(taskLists.indexOf(name)<0)taskLists.push(name); saveTasksCache(); renderTasks(); }); }
   catch (e) { showNotice("Không xoá được (" + (e.message || e) + ")."); loadTasks(true); }
 }
 async function clearDoneTasks() {
@@ -8051,7 +8051,7 @@ async function clearDoneTasks() {
   tasks.forEach(function (t) { if (drop[t.id]) data.push({ range: TASKS_TAB + "!A" + t.row + ":J" + t.row, values: [["", "", "", "", "", "", "", "", "", ""]] }); });
   tasks = tasks.filter(function (t) { return !drop[t.id]; });
   saveTasksCache(); renderTasks();
-  try { await writeNoteCells(tok, data); showToast("Đã xoá hết việc đã xong.", async function(){ const gone=tasks; const all=[]; doneTops.forEach(function(t){all.push(t); subtasksOf(t.id).forEach(function(x){all.push(x)})}); await writeNoteCells(tok,all.map(function(x){return{range:TASKS_TAB+"!A"+x.row+":M"+x.row,values:taskRowValues(x)}})); loadTasks(true); }); }
+  try { await writeNoteCells(tok, data); showToast("Đã xoá hết việc đã xong.", async function(){ const gone=tasks; const all=[]; doneTops.forEach(function(t){all.push(t); subtasksOf(t.id).forEach(function(x){all.push(x)})}); await writeNoteCells(tok,all.map(function(x){return{range:TASKS_TAB+"!A"+x.row+":N"+x.row,values:taskRowValues(x)}})); loadTasks(true); }); }
   catch (e) { showNotice("Không xoá được (" + (e.message || e) + ")."); loadTasks(true); }
 }
 function updateTasksBadge() {
@@ -8117,6 +8117,7 @@ function taskRowHTML(t, isSub, num) {
         (t.subject ? '<span class="tasksubj tasksubj-' + esc(t.subject) + '">' + ({TOÁN:'∑',LÝ:'⚡',HÓA:'🧪',SỬ:'🏺',VĂN:'✎'}[t.subject] || '✦') + ' ' + esc(t.subject) + '</span>' : "") + (taskView === "__ALL__" || taskView === "__STAR__" ? '<span class="tasklistchip">' + esc(t.list) + '</span>' : "") +
         (di ? '<span class="taskdate ' + di.cls + '">📅 ' + esc(di.text) + '</span>' : "") +
         (t.place ? '<span class="tasklistchip" style="background:#fff7ed;color:#c2410c;border:1px solid #fed7aa">📍 Nơi viết: ' + esc(t.place) + '</span>' : "") +
+        '<button type="button" data-act="quicknote" title="Ghi chú nhanh ngay cạnh việc, Enter để lưu" style="border:1px solid '+(t.quickNote?'#fde68a':'#e5e7eb')+';background:'+(t.quickNote?'#fef9c3':'#fff')+';color:#854d0e;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;cursor:pointer">📝 '+(t.quickNote?esc(t.quickNote):'Note')+'</button><span class="qnote-edit" style="display:none;gap:6px;align-items:center"><input class="qnote-in" value="'+esc(t.quickNote||"")+'" placeholder="Gõ note rồi Enter…" style="border:1.5px solid #facc15;border-radius:999px;padding:5px 12px;font-size:13px;min-width:180px;outline:none"><button type="button" data-act="quicknotesave" style="border:none;background:#eab308;color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;cursor:pointer">Lưu</button></span>' +
         (t.desc ? ((t.desc.match(/https?:\/\/\S+/g)||[]).length ? (t.desc.match(/https?:\/\/\S+/g)||[]).map(function(u){return '<a class="tasklink" href="' + esc(u) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Mở link</a>'}).join(" ") : '<span class="taskdescprev">' + esc(t.desc.length > 60 ? t.desc.slice(0, 60) + "…" : t.desc) + '</span>') : "") +
         (subs.length ? '<span class="tasksubcnt">' + (subs.length - openSubs) + "/" + subs.length + ' việc phụ</span>' : "") +
       '</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><span style="font-size:12px;font-weight:900;color:#4f46e5;background:#eef2ff;border:1px solid #c7d2fe;border-radius:999px;padding:3px 9px">Bài tập</span><span style="font-size:12px;color:var(--muted);font-weight:700">Bạn đã làm chưa:</span>' + [["not","Chưa làm"],["doing","Đang làm"],["done","Đã làm"]].map(function(x){return '<button class="doingbtn st-'+x[0]+((localStorage.getItem("workst:"+t.id)||(localStorage.getItem("doing:"+t.id)==="1"?"doing":"not"))===x[0]?" on":"")+'" type="button" data-act="workst" data-st="'+x[0]+'">'+x[1]+'</button>'}).join("") + '<span style="font-size:12px;color:var(--muted);font-weight:700;margin-left:14px">Bạn đã check đáp án chưa:</span>' + [["not","Chưa"],["doing","Đang"],["done","Rồi"]].map(function(x){return '<button class="doingbtn ck-'+x[0]+((localStorage.getItem("checkst:"+t.id)||"not")===x[0]?" on":"")+'" type="button" data-act="checkst" data-st="'+x[0]+'">'+x[1]+'</button>'}).join("") + '</div>' + ((t.attachments||[]).length ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + t.attachments.map(function(a,ai){return '<a class="btn small" target="_blank" href="https://drive.google.com/file/d/'+esc(a.id)+'/view" style="text-decoration:none">'+(ai+1)+'. '+esc(a.name)+'</a>'}).join("") + '</div>' : "");
@@ -8224,6 +8225,16 @@ function submitSubtask(parentId) {
   const p = taskById(parentId);
   addTask(v, p ? p.list : DEFAULT_TASK_LIST, parentId);
 }
+async function saveQuickNote(id, val) {
+  const t = taskById(id); if (!t) return;
+  t.quickNote = String(val || "").trim();
+  saveTasksCache(); renderTasks();
+  try {
+    const tok = await taskToken(); if (!tok) throw new Error("chưa đăng nhập");
+    await writeNoteCells(tok, [{ range: TASKS_TAB + "!N" + t.row, values: [[t.quickNote]] }]);
+    showToast(t.quickNote ? "Đã lưu note 📝" : "Đã xoá note.");
+  } catch (e) { showNotice("Chưa lưu được note lên Sheet (" + (e.message || e) + "), note vẫn hiện trên máy này."); }
+}
 function onTaskClick(e) {
   const b = e.target.closest ? e.target.closest("[data-act]") : null; if (!b) return;
   const rowEl = e.target.closest("[data-id]"); if (!rowEl) return;
@@ -8231,7 +8242,9 @@ function onTaskClick(e) {
   const act = b.getAttribute("data-act");
   if (act === "done") toggleTaskDone(id);
   else if (act === "workst") { const k="workst:"+id; const st=b.getAttribute("data-st"); const cur=localStorage.getItem(k); if(cur===st)localStorage.removeItem(k);else localStorage.setItem(k,st); localStorage.removeItem("doing:"+id); const row=b.closest(".taskrow"); if(row)row.querySelectorAll('[data-act="workst"]').forEach(function(x){x.classList.toggle("on",cur!==st&&x.getAttribute("data-st")===st)}); }
-  else if (act === "checkst") { const k="checkst:"+id; const st=b.getAttribute("data-st"); const cur=localStorage.getItem(k); if(cur===st)localStorage.removeItem(k);else localStorage.setItem(k,st); const row=b.closest(".taskrow"); if(row)row.querySelectorAll('[data-act="checkst"]').forEach(function(x){x.classList.toggle("on",cur!==st&&x.getAttribute("data-st")===st)}); } else if (act === "star") { b.classList.add("burst"); setTimeout(function () { toggleTaskStar(id); }, 120); }
+  else if (act === "checkst") { const k="checkst:"+id; const st=b.getAttribute("data-st"); const cur=localStorage.getItem(k); if(cur===st)localStorage.removeItem(k);else localStorage.setItem(k,st); const row=b.closest(".taskrow"); if(row)row.querySelectorAll('[data-act="checkst"]').forEach(function(x){x.classList.toggle("on",cur!==st&&x.getAttribute("data-st")===st)}); } else if (act === "quicknote") { const ed=b.parentNode.querySelector(".qnote-edit"); if(ed){ed.style.display="inline-flex";const ii=ed.querySelector(".qnote-in");ii.focus();ii.select();ii.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();saveQuickNote(id,ii.value)}else if(ev.key==="Escape"){renderTasks()}};} }
+  else if (act === "quicknotesave") { const ii=b.parentNode.querySelector(".qnote-in"); saveQuickNote(id,ii?ii.value:""); }
+  else if (act === "star") { b.classList.add("burst"); setTimeout(function () { toggleTaskStar(id); }, 120); }
   else if (act === "expand") { expandedTaskId = expandedTaskId === id ? null : id; renderTasks(); }
   else if (act === "attach") { const fi = document.getElementById("tdAttach-" + id); if (fi) fi.click(); }
   else if (act === "save") saveTaskDetails(id);
@@ -9261,7 +9274,7 @@ async function createUserSheet(tok) {
     data.push({ range: tab + "!Q2:Q200", values: col(fQ) });
   });
   data.push({ range: "Ghi chú!A1:C1", values: [["Thời gian", "Ghi chú", "Môn"]] });
-  data.push({ range: "Việc cần làm!A1:M1", values: [["ID", "Danh sách", "Việc cần làm", "Chi tiết", "Ngày", "Sao", "Đã xong", "Việc cha", "Thứ tự", "Ngày tạo", "Môn", "File đính kèm", "Nơi viết"]] });
+  data.push({ range: "Việc cần làm!A1:N1", values: [["ID", "Danh sách", "Việc cần làm", "Chi tiết", "Ngày", "Sao", "Đã xong", "Việc cha", "Thứ tự", "Ngày tạo", "Môn", "File đính kèm", "Nơi viết", "Ghi chú nhanh"]] });
   data.push({ range: "Cấu hình!A1:J26", values: CFG });
   const rv = await fetch("https://sheets.googleapis.com/v4/spreadsheets/" + id + "/values:batchUpdate", {
     method: "POST", headers: hdr,
