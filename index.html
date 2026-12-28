@@ -10255,7 +10255,7 @@ document.body.appendChild(brass);
    var main=localStorage.getItem("sb-last-email")||localStorage.getItem("sb-worker-email");
    if(main!=="thaonguyenvg19@gmail.com"||main===BACKUP||typeof lessons==="undefined"||!lessons.length)return;
    var src=await tok(main),dst=await tok(BACKUP); if(!src||!dst)return;
-   var files=[]; lessons.forEach(function(L){(L.files||[]).forEach(function(f){if(f.linked)files.push(f)})});
+   var files=[],seenF={}; lessons.forEach(function(L){(L.files||[]).forEach(function(f){if(f.linked&&!seenF[f.id]){seenF[f.id]=1;files.push(f)}})});
    if(!files.length)return;
    var done=JSON.parse(localStorage.getItem("sb-backup-done")||"{}");
    var q="name='BangHoc-SaoLuu' and mimeType='application/vnd.google-apps.folder' and trashed=false";
@@ -10263,21 +10263,36 @@ document.body.appendChild(brass);
    var lj=await lr.json(); var folder=lj.files&&lj.files[0]&&lj.files[0].id;
    if(!folder){var cr=await fetch("https://www.googleapis.com/drive/v3/files",{method:"POST",headers:{Authorization:"Bearer "+dst,"Content-Type":"application/json"},body:JSON.stringify({name:"BangHoc-SaoLuu",mimeType:"application/vnd.google-apps.folder"})});folder=(await cr.json()).id;}
    if(!folder)return;
+   async function prune(f,baseName){
+    var lr2=await fetch("https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent("'"+folder+"' in parents and trashed=false")+"&fields=files(id,name,createdTime,appProperties)&pageSize=1000",{headers:{Authorization:"Bearer "+dst}});
+    if(!lr2.ok)return; var lj2=await lr2.json();
+    var mine=(lj2.files||[]).filter(function(x){return (x.appProperties&&x.appProperties.banghocSource===f.id)||(baseName&&x.name.indexOf(baseName+" - sao luu ")===0)});
+    mine.sort(function(a,b){return String(b.createdTime).localeCompare(String(a.createdTime))});
+    for(var k=3;k<mine.length;k++){await fetch("https://www.googleapis.com/drive/v3/files/"+mine[k].id,{method:"DELETE",headers:{Authorization:"Bearer "+dst}});}
+   }
    for(var i=0;i<files.length;i++){var f=files[i];
     var mr=await fetch("https://www.googleapis.com/drive/v3/files/"+f.id+"?fields=modifiedTime,name",{headers:{Authorization:"Bearer "+src}});
     if(!mr.ok)continue; var mj=await mr.json();
-    if(done[f.id]===mj.modifiedTime)continue;
-    var br=await fetch("https://www.googleapis.com/drive/v3/files/"+f.id+"?alt=media",{headers:{Authorization:"Bearer "+src}});
-    if(!br.ok)continue; var blob=await br.blob();
-    var stamp=mj.modifiedTime.replace(/[:T]/g,"-").slice(0,16);
-    var name=(mj.name||f.n).replace(/(\.[^.]+)$/," - sao luu "+stamp+"$1");
-    var fd=new FormData();fd.append("metadata",new Blob([JSON.stringify({name:name,parents:[folder]})],{type:"application/json"}));fd.append("file",blob);
-    var ur=await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",{method:"POST",headers:{Authorization:"Bearer "+dst},body:fd});
-    if(ur.ok){done[f.id]=mj.modifiedTime;localStorage.setItem("sb-backup-done",JSON.stringify(done));}
+    var fullName=mj.name||f.n||"file";
+    var baseName=fullName.replace(/\.[^.]+$/,"");
+    if(done[f.id]!==mj.modifiedTime){
+     var br=await fetch("https://www.googleapis.com/drive/v3/files/"+f.id+"?alt=media",{headers:{Authorization:"Bearer "+src}});
+     if(br.ok){var blob=await br.blob();
+      var d=new Date(mj.modifiedTime);
+      var pad=function(n){return String(n).padStart(2,"0")};
+      var stamp=pad(d.getDate())+"-"+pad(d.getMonth()+1)+"-"+d.getFullYear()+" "+pad(d.getHours())+"-"+pad(d.getMinutes());
+      var name=fullName.replace(/(\.[^.]+)$/," - sao luu "+stamp+"$1");
+      if(name===fullName)name=fullName+" - sao luu "+stamp;
+      var fd=new FormData();fd.append("metadata",new Blob([JSON.stringify({name:name,parents:[folder],appProperties:{banghocSource:f.id,banghocModified:mj.modifiedTime}})],{type:"application/json"}));fd.append("file",blob);
+      var ur=await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",{method:"POST",headers:{Authorization:"Bearer "+dst},body:fd});
+      if(ur.ok){done[f.id]=mj.modifiedTime;localStorage.setItem("sb-backup-done",JSON.stringify(done));}
+     }
+    }
+    await prune(f,baseName);
    }
   }catch(e){}finally{running=false;}
  }
- setTimeout(run,15000); setInterval(run,300000);
+ window.__bangHocBackupNow=run; setTimeout(run,15000); setInterval(run,120000);
 })();
 </script>
 <script>
