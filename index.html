@@ -5154,16 +5154,17 @@ function decorateNotes() {
         a.removeAttribute("style");
       } else if (!seen[m[1]] && !a.dataset.noteImgChecked) {
         a.dataset.noteImgChecked = "1";
+        const img = document.createElement("img");
+        img.className = "note-photo"; img.alt = "Ảnh ghi chú";
+        img.src = "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1200";
+        a.parentNode.insertBefore(img, a.nextSibling);
         (async function () {
           try {
             const tok = await tokenOrSilent(); if (!tok) return;
             const r = await fetch(DRIVE_API + "/" + m[1] + "?fields=name,mimeType", { headers: { Authorization: "Bearer " + tok } });
             if (!r.ok) return; const j = await r.json();
-            if (!/^image\//.test(j.mimeType || "")) return;
-            const img = document.createElement("img");
-            img.className = "note-photo"; img.alt = "Ảnh ghi chú";
+            if (!/^image\//.test(j.mimeType || "")) { img.remove(); return; }
             img.src = await fetchImgObjectUrl(m[1]);
-            a.parentNode.insertBefore(img, a.nextSibling);
           } catch (e) {}
         })();
       } else if (seen[m[1]] || /image\.(png|jpe?g|webp|gif)/i.test(a.textContent)) {
