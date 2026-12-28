@@ -5174,6 +5174,7 @@ function decorateNotes() {
     });
   });
 }
+setInterval(function(){try{decorateNotes()}catch(e){}},2000);
 function renderNotes() {
   const box = document.getElementById("notesList");
   if (!box) return;
