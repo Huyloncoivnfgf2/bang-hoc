@@ -822,6 +822,9 @@
   .note-iconbtn:active{transform:scale(.96)}
   .note-iconbtn.danger{background:rgba(253,236,236,.94)}
   .note-entry .note-text{padding:15px 17px 17px; font-size:15.5px; line-height:1.72}
+  .note-entry .note-text a:not(:has(img)){display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#eef2ff;color:#4338ca!important;font-weight:800;font-size:14px;text-decoration:none!important;border:1px solid #c7d2fe;margin:2px 0}
+  .note-entry .note-text a:not(:has(img)):hover{background:#e0e7ff}
+  .note-entry .note-photo{display:block;max-width:min(560px,100%);width:auto;height:auto;border-radius:16px;border:1px solid #e2e8f0;box-shadow:0 10px 28px rgba(15,23,42,.14);margin:10px 0 4px;cursor:zoom-in;background:#f8fafc}
   .note-entry .note-text li::marker{color:var(--note-ink); font-weight:800}
   .note-entry .note-text ul, .note-entry .note-text ol{margin:2px 0; padding-left:23px}
   .note-entry .note-text li{margin:5px 0}
@@ -5138,6 +5141,24 @@ function wireNoteEditChips() {
   if (ec) buildSubjChips(ec, editingNoteSubject, function (v) { editingNoteSubject = v; wireNoteEditChips(); }, false);
 }
 
+function decorateNotes() {
+  document.querySelectorAll("#notesList .note-text").forEach(function (box) {
+    const seen = {};
+    box.querySelectorAll("a[href*='drive.google.com/file/d/']").forEach(function (a) {
+      const m = a.href.match(/file\/d\/([\w-]+)/); if (!m) return;
+      const img = a.querySelector("img");
+      if (img) {
+        seen[m[1]] = 1;
+        img.className = "note-photo"; img.removeAttribute("style"); img.alt = "Ảnh ghi chú";
+        fetchImgObjectUrl(m[1]).then(function (u) { img.src = u; }).catch(function () {});
+        a.removeAttribute("style");
+      } else if (seen[m[1]] || /image\.(png|jpe?g|webp|gif)/i.test(a.textContent)) {
+        const wrap = a.closest("div");
+        if (wrap && wrap.textContent.trim().length < 80) wrap.remove(); else a.remove();
+      }
+    });
+  });
+}
 function renderNotes() {
   const box = document.getElementById("notesList");
   if (!box) return;
@@ -5172,6 +5193,7 @@ function renderNotes() {
   }).join("");
   if (!box.innerHTML) box.innerHTML = '<div class="empty">Không có ghi chú nào trong mục này.</div>';
   wireNoteEditChips();
+  decorateNotes();
   typesetNotes();
 }
 function isRichNote(text) { return /<(b|strong|i|em|u|span|font|div|p|table|thead|tbody|tr|td|th|ul|ol|li)(\s|>|\/)/i.test(text || ""); }
@@ -10036,7 +10058,7 @@ async function uploadNoteFiles(tok, isEdit) {
     const url = "https://drive.google.com/file/d/" + id + "/view";
     const name = noteFileName(f.name);
     if (f.type && f.type.indexOf("image/") === 0) {
-      out += '<div><a href="' + url + '" target="_blank"><img src="https://drive.google.com/thumbnail?id=' + id + '&sz=w1000" alt="' + name + '" style="width:120px;height:120px;object-fit:cover;border-radius:14px"></a></div><div>' + (i + 1) + '. <a href="' + url + '" target="_blank">🖼️ ' + name + '</a></div>';
+      out += '<div><a href="' + url + '" target="_blank"><img src="https://drive.google.com/thumbnail?id=' + id + '&sz=w1200" alt="Ảnh ghi chú"></a></div>';
     } else {
       out += '<div>' + (i + 1) + '. <a href="' + url + '" target="_blank">📎 ' + name + '</a></div>';
     }
