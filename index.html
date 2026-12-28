@@ -10071,13 +10071,14 @@ document.addEventListener("paste", function (e) {
   const files = Array.from((e.clipboardData && e.clipboardData.files) || []);
   if (!files.length) return;
   const inEdit = e.target && e.target.closest && e.target.closest(".note-editing");
+  const inNotes = e.target && e.target.closest && e.target.closest("#pane-notes");
   if (inEdit) { window.pendingNoteEditFiles = (window.pendingNoteEditFiles || []).concat(files); renderNoteEditFiles(); }
-  else { window.pendingNoteFiles = (window.pendingNoteFiles || []).concat(files); renderNoteFiles(); }
+  else if (inNotes) { window.pendingNoteFiles = (window.pendingNoteFiles || []).concat(files); renderNoteFiles(); }
 });
 </script>
 
 <script>
-async function fixNoteImgs(){for(const a of document.querySelectorAll(".note-text a[href*='drive.google.com/file/d/']:not([data-imgdone])")){if(!/\.(png|jpe?g|gif|webp)/i.test(a.textContent))continue;a.dataset.imgdone="1";const m=a.href.match(/file\/d\/([\w-]+)/);if(!m)continue;const img=document.createElement("img");img.alt=a.textContent;a.parentNode.insertBefore(img,a)}for(const img of document.querySelectorAll(".note-text img:not([data-fixed])")){img.dataset.fixed="1";let m=(img.src||"").match(/thumbnail\?id=([\w-]+)/);if(!m&&img.nextElementSibling&&img.nextElementSibling.href)m=img.nextElementSibling.href.match(/file\/d\/([\w-]+)/);img.style.cssText="width:220px;max-width:100%;height:auto;border-radius:14px;cursor:zoom-in;display:block;margin:8px 0";img.onclick=function(){img.style.width=img.style.width==="100%"?"220px":"100%"};if(!m)continue;try{const tok=typeof getToken==="function"?getToken():null;if(!tok)continue;const r=await fetch("https://www.googleapis.com/drive/v3/files/"+m[1]+"?alt=media",{headers:{Authorization:"Bearer "+tok}});if(r.ok){img.src=URL.createObjectURL(await r.blob())}}catch(e){}}}
+async function fixNoteImgs(){for(const a of document.querySelectorAll(".note-text a[href*='drive.google.com/file/d/']:not([data-imgdone])")){if(!/\.(png|jpe?g|gif|webp)/i.test(a.textContent))continue;a.dataset.imgdone="1";const m=a.href.match(/file\/d\/([\w-]+)/);if(!m)continue;const img=document.createElement("img");img.alt=a.textContent;a.parentNode.insertBefore(img,a)}for(const img of document.querySelectorAll(".note-text img:not([data-fixed])")){img.dataset.fixed="1";let m=(img.src||"").match(/thumbnail\?id=([\w-]+)/);if(!m&&img.nextElementSibling&&img.nextElementSibling.href)m=img.nextElementSibling.href.match(/file\/d\/([\w-]+)/);img.className="note-photo";img.removeAttribute("style");img.onclick=function(){img.style.maxWidth=img.style.maxWidth==="100%"?"min(560px,100%)":"100%"};if(!m)continue;try{const tok=typeof getToken==="function"?getToken():null;if(!tok)continue;const r=await fetch("https://www.googleapis.com/drive/v3/files/"+m[1]+"?alt=media",{headers:{Authorization:"Bearer "+tok}});if(r.ok){img.src=URL.createObjectURL(await r.blob())}}catch(e){}}}
 new MutationObserver(fixNoteImgs).observe(document.body,{childList:true,subtree:true});fixNoteImgs();
 </script>
 
