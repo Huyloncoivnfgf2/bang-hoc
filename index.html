@@ -8230,7 +8230,7 @@ async function saveQuickNote(id, val) {
   t.quickNote = String(val || "").trim();
   saveTasksCache(); renderTasks();
   try {
-    const tok = await taskToken(); if (!tok) throw new Error("chưa đăng nhập");
+    const tok = await tasksToken(); if (!tok) throw new Error("chưa đăng nhập");
     await writeNoteCells(tok, [{ range: TASKS_TAB + "!N" + t.row, values: [[t.quickNote]] }]);
     showToast(t.quickNote ? "Đã lưu note 📝" : "Đã xoá note.");
   } catch (e) { showNotice("Chưa lưu được note lên Sheet (" + (e.message || e) + "), note vẫn hiện trên máy này."); }
