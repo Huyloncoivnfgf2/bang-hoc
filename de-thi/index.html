@@ -274,4 +274,17 @@ subjBtns.forEach(function(b,i){b.onclick=function(){view.subj=i;apply()}});
 setTimeout(apply,50);
 })();
 </script>
+<script>
+document.querySelectorAll('a[href]').forEach(function(a){
+ var t=a.textContent||'';
+ if(!/Đáp án|Chữa|chữa|lời giải/i.test(t))return;
+ if(/nguồn:/i.test(t))return;
+ var src='';
+ try{var h=new URL(a.href).hostname.replace(/^www\./,'');
+  var map={'toanmath.com':'toanmath','youtube.com':'YouTube','youtu.be':'YouTube','drive.google.com':'Google Drive','facebook.com':'Facebook','tiktok.com':'TikTok','dethi247.com':'dethi247','tailieuonthi.org':'tailieuonthi','thuvienhoclieu.com':'thuvienhoclieu','loigiaihay.com':'loigiaihay','vietjack.com':'VietJack','hocmai.vn':'HOCMAI','moon.vn':'Moon.vn'};
+  src=map[h]||h;
+ }catch(e){}
+ if(src&&!/Thầy|thầy|Cô /.test(t))a.textContent=t.replace(/\s*↗\s*$/,'')+' (nguồn: '+src+') ↗';
+});
+</script>
 </body>
