@@ -10738,7 +10738,7 @@ canvas=document.createElement('canvas');canvas.id='laserCanvas';
 canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;touch-action:none';
 host.style.position=host.style.position||'relative';host.appendChild(canvas);ctx=canvas.getContext('2d');
 canvas.addEventListener('pointerdown',function(e){if(!laserOn)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);cur=[pos(e)];strokes.push(cur);draw()});
-canvas.addEventListener('pointermove',function(e){if(!laserOn||!cur)return;cur.push(pos(e));draw()});
+var raf=0;canvas.addEventListener('pointermove',function(e){if(!laserOn||!cur)return;cur.push(pos(e));if(!raf)raf=requestAnimationFrame(function(){raf=0;draw()})});
 canvas.addEventListener('pointerup',function(){cur=null;save()});}
 function contentEl(){var nrn=document.querySelector('[data-laser-key]');if(nrn)return nrn;var fb=document.getElementById('fileBody');var fo=document.getElementById('fileOverlay');
 if(fo.classList.contains('open')||fo.style.display==='flex')return fb;return document.getElementById('imgFrameWrap')}
@@ -10754,7 +10754,7 @@ var w=Math.max(el.scrollWidth,r.width),h=Math.max(el.scrollHeight,r.height);
 ctx.lineCap='round';ctx.lineJoin='round';
 strokes.forEach(function(st){if(st.length<2)return;
 [[14,'rgba(255,45,85,.28)'],[6,'rgba(255,45,85,.75)'],[2.5,'#fff']].forEach(function(p){
-ctx.beginPath();ctx.lineWidth=p[0];ctx.strokeStyle=p[1];ctx.shadowColor='#ff2d55';ctx.shadowBlur=p[0]===6?14:0;
+ctx.beginPath();ctx.lineWidth=p[0];ctx.strokeStyle=p[1];ctx.shadowBlur=0;
 st.forEach(function(pt,i){var pg2=el.querySelector&&el.querySelector('#nrnPage');var x,y;
 if(pg2){var cr=canvas.getBoundingClientRect();x=pt[0]*cr.width;y=pt[1]*cr.height}
 else{x=pt[0]*w-(el.scrollLeft||0);y=pt[1]*h-(el.scrollTop||0)}
