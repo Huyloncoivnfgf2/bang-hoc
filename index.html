@@ -10746,7 +10746,7 @@ function pos(e){var el=contentEl();var pg=el.querySelector&&el.querySelector('#n
 if(pg){var pr=pg.getBoundingClientRect();return [(e.clientX-pr.left)/pr.width,(e.clientY-pr.top)/pr.height]}
 var r=el.getBoundingClientRect();var w=Math.max(el.scrollWidth,r.width),h=Math.max(el.scrollHeight,r.height);
 return [((e.clientX-r.left)+(el.scrollLeft||0))/w,((e.clientY-r.top)+(el.scrollTop||0))/h]}
-function draw(){if(!canvas)return;var el=contentEl(),r=canvas.parentNode&&canvas.parentNode.id==='nrnPage'?canvas.getBoundingClientRect():el.getBoundingClientRect();
+function draw(){if(!canvas)return;var el=contentEl(),r=(canvas.parentNode&&(canvas.parentNode.id==='nrnPage'||canvas.parentNode.id==='fileBody'))?canvas.getBoundingClientRect():el.getBoundingClientRect();
 var dpr=Math.min(2,window.devicePixelRatio||1);
 if(canvas.width!==Math.round(r.width*dpr)){canvas.width=r.width*dpr;canvas.height=r.height*dpr}
 ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);
@@ -10756,13 +10756,13 @@ strokes.forEach(function(st){if(st.length<2)return;
 [[14,'rgba(255,45,85,.28)'],[6,'rgba(255,45,85,.75)'],[2.5,'#fff']].forEach(function(p){
 ctx.beginPath();ctx.lineWidth=p[0];ctx.strokeStyle=p[1];ctx.shadowBlur=0;
 st.forEach(function(pt,i){var pg2=el.querySelector&&el.querySelector('#nrnPage');var x,y;
-if(pg2){var cr=canvas.getBoundingClientRect();x=pt[0]*cr.width;y=pt[1]*cr.height}
+if(pg2||el.id==='fileBody'){var cr=canvas.getBoundingClientRect();x=pt[0]*cr.width;y=pt[1]*cr.height}
 else{x=pt[0]*w-(el.scrollLeft||0);y=pt[1]*h-(el.scrollTop||0)}
 i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()})});
 ctx.shadowBlur=0}
 function attach(){var el=contentEl();if(!el)return;target=el;var pg=el.querySelector&&el.querySelector('#nrnPage');
 if(pg){pg.style.position='relative';ensureCanvas(pg);canvas.style.height=pg.scrollHeight+'px'}
-else ensureCanvas(el);
+else{ensureCanvas(el);if(el.id==='fileBody')canvas.style.height=el.scrollHeight+'px'}
 key=storeKey();load();draw();el.onscroll=draw}
 function mkBtn(label,fn){var b=document.createElement('button');b.type='button';b.className='btn small';b.textContent=label;b.addEventListener('click',fn);return b}
 function toggle(btn){laserOn=!laserOn;attach();if(canvas)canvas.style.pointerEvents=laserOn?'auto':'none';
