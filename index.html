@@ -10769,7 +10769,7 @@ else{ensureCanvas(el);if(el.id==='fileBody')canvas.style.height=el.scrollHeight+
 key=storeKey();load();draw();el.onscroll=draw}
 function mkBtn(label,fn){var b=document.createElement('button');b.type='button';b.className='btn small';b.textContent=label;b.addEventListener('click',fn);return b}
 function toggle(btn){laserOn=!laserOn;attach();if(canvas)canvas.style.pointerEvents=laserOn?'auto':'none';
-btn.textContent=laserOn?'🔴 Laser đang bật':'🔴 Laser';btn.style.background=laserOn?'#ff2d55':'';btn.style.color=laserOn?'#fff':''}
+setTimeout(function(){if(canvas)canvas.style.pointerEvents=laserOn?'auto':'none'},60);btn.textContent=laserOn?'🔴 Laser đang bật':'🔴 Laser';btn.style.background=laserOn?'#ff2d55':'';btn.style.color=laserOn?'#fff':''}
 function erase(){attach();if(!strokes.length)return;if(confirm('Xoá hết vòng laser của file này?')){strokes=[];save();draw()}}
 var nav=document.querySelector('#fileOverlay .pdfnav');
 if(nav){var b1=mkBtn('🔴 Laser',function(){toggle(b1)});nav.appendChild(b1);nav.appendChild(mkBtn('🧽 Xoá laser',erase))}
