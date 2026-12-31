@@ -10746,7 +10746,7 @@ function pos(e){var el=contentEl();var pg=el.querySelector&&el.querySelector('#n
 if(pg){var pr=pg.getBoundingClientRect();return [(e.clientX-pr.left)/pr.width,(e.clientY-pr.top)/pr.height]}
 var r=el.getBoundingClientRect();var w=Math.max(el.scrollWidth,r.width),h=Math.max(el.scrollHeight,r.height);
 return [((e.clientX-r.left)+(el.scrollLeft||0))/w,((e.clientY-r.top)+(el.scrollTop||0))/h]}
-function draw(){if(!canvas)return;var el=contentEl(),r=el.getBoundingClientRect();
+function draw(){if(!canvas)return;var el=contentEl(),r=canvas.parentNode&&canvas.parentNode.id==='nrnPage'?canvas.getBoundingClientRect():el.getBoundingClientRect();
 var dpr=Math.min(2,window.devicePixelRatio||1);
 if(canvas.width!==Math.round(r.width*dpr)){canvas.width=r.width*dpr;canvas.height=r.height*dpr}
 ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);
