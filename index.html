@@ -10756,12 +10756,14 @@ strokes.forEach(function(st){if(st.length<2)return;
 [[14,'rgba(255,45,85,.28)'],[6,'rgba(255,45,85,.75)'],[2.5,'#fff']].forEach(function(p){
 ctx.beginPath();ctx.lineWidth=p[0];ctx.strokeStyle=p[1];ctx.shadowColor='#ff2d55';ctx.shadowBlur=p[0]===6?14:0;
 st.forEach(function(pt,i){var pg2=el.querySelector&&el.querySelector('#nrnPage');var x,y;
-if(pg2){var pr2=pg2.getBoundingClientRect();x=pt[0]*pr2.width+pr2.left-r.left;y=pt[1]*pr2.height+pr2.top-r.top}
+if(pg2){var cr=canvas.getBoundingClientRect();x=pt[0]*cr.width;y=pt[1]*cr.height}
 else{x=pt[0]*w-(el.scrollLeft||0);y=pt[1]*h-(el.scrollTop||0)}
 i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()})});
 ctx.shadowBlur=0}
-function attach(){var el=contentEl();if(!el)return;target=el;ensureCanvas(el);key=storeKey();load();draw();
-el.onscroll=draw}
+function attach(){var el=contentEl();if(!el)return;target=el;var pg=el.querySelector&&el.querySelector('#nrnPage');
+if(pg){pg.style.position='relative';ensureCanvas(pg);canvas.style.height=pg.scrollHeight+'px'}
+else ensureCanvas(el);
+key=storeKey();load();draw();el.onscroll=draw}
 function mkBtn(label,fn){var b=document.createElement('button');b.type='button';b.className='btn small';b.textContent=label;b.addEventListener('click',fn);return b}
 function toggle(btn){laserOn=!laserOn;attach();if(canvas)canvas.style.pointerEvents=laserOn?'auto':'none';
 btn.textContent=laserOn?'🔴 Laser đang bật':'🔴 Laser';btn.style.background=laserOn?'#ff2d55':'';btn.style.color=laserOn?'#fff':''}
