@@ -10794,5 +10794,10 @@ else if(e.touches.length===1&&sc>1&&!document.querySelector('.laserBtn')?.textCo
 ov.addEventListener('touchend',function(){if(sc<=1.02){sc=1;tx=0;ty=0;apply()}window.dispatchEvent(new Event('resize'))});
 }).observe(document.body,{childList:true});})();
 </script>
-<style>@media (max-width:640px){body .tabbar,body.theme-newyear .tabbar,body.theme-tet .tabbar{display:flex!important;overflow:hidden!important;gap:2px!important;padding:4px!important;margin-bottom:12px!important}body .tabbtn{flex:1 1 0!important;min-width:0!important;font-size:11px!important;line-height:1.15!important;padding:8px 1px!important;gap:2px!important;white-space:normal!important;text-align:center}body .tabbtn .cnt{font-size:10px!important;padding:0 5px!important}}</style></body>
+<style>@media (max-width:640px){body .tabbar,body.theme-newyear .tabbar,body.theme-tet .tabbar{display:flex!important;overflow:hidden!important;gap:2px!important;padding:4px!important;margin-bottom:12px!important}body .tabbtn{flex:1 1 0!important;min-width:0!important;font-size:11px!important;line-height:1.15!important;padding:8px 1px!important;gap:2px!important;white-space:normal!important;text-align:center}body .tabbtn .cnt{font-size:10px!important;padding:0 5px!important}}</style><script>
+(function(){let t=null;function auto(ed,pvId){const pv=document.getElementById(pvId);if(!pv)return;const txt=ed.innerText||"";if(txt.indexOf("$")<0){pv.style.display="none";pv.innerHTML="";return}pv.innerHTML='<div class="note-text rich">'+noteDisplayHtml(ed.innerHTML)+'</div>';pv.style.display="";typesetEl(pv);if(!window.renderMathInElement)setTimeout(function(){typesetEl(pv)},700)}
+document.addEventListener("input",function(e){const ed=e.target&&e.target.closest?e.target.closest("#noteInput,#noteEditText"):null;if(!ed)return;clearTimeout(t);t=setTimeout(function(){auto(ed,ed.id==="noteInput"?"notePreview":"noteEditPreview")},250)});
+document.addEventListener("paste",function(e){const ed=e.target&&e.target.closest?e.target.closest("#noteInput,#noteEditText"):null;if(!ed)return;setTimeout(function(){auto(ed,ed.id==="noteInput"?"notePreview":"noteEditPreview")},60)})})();
+</script>
+</body>
 </html>
