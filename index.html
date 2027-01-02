@@ -10817,7 +10817,7 @@ document.addEventListener("input",function(e){const ed=e.target&&e.target.closes
 document.addEventListener("paste",function(e){const ed=e.target&&e.target.closest?e.target.closest("#noteInput,#noteEditText"):null;if(!ed)return;setTimeout(function(){auto(ed,ed.id==="noteInput"?"notePreview":"noteEditPreview")},60)})})();
 </script>
 <style>
-.couplet{position:fixed;top:50%;transform:translateY(-50%);z-index:2;writing-mode:vertical-rl;background:linear-gradient(180deg,#b91c1c,#7f1d1d);color:#fde68a;border:3px solid #f59e0b;border-radius:14px;padding:26px 10px;font-family:"Baloo 2",serif;font-weight:800;font-size:25px;letter-spacing:6px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;pointer-events:none}
+.couplet{position:fixed;top:50%;transform:translateY(-50%);z-index:2;writing-mode:vertical-rl;text-orientation:upright;background:linear-gradient(180deg,#b91c1c,#7f1d1d);color:#fde68a;border:3px solid #f59e0b;border-radius:14px;padding:26px 10px;font-family:"Baloo 2",serif;font-weight:800;font-size:21px;letter-spacing:3px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;pointer-events:none}
 body.theme-tet .couplet{display:block!important}
 .couplet.left{left:18px}.couplet.right{right:18px}
 @media (max-width:900px){.couplet{display:none!important}}
