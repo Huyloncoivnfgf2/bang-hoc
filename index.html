@@ -4548,59 +4548,63 @@ function renderAll_Tabs(animate) {
 }
 
 /* ===== Chi tiết bài ===== */
-/* ===== FSRS-6: lõi chép nguyên văn từ script trong Sheet (fsrs-gop.gs) ===== */
+/* ===== FSRS-7: 34 tham số mặc định, S dài hạn cột M, S ngắn hạn cột V ===== */
+const FSRS7_W = [0.1104, 2.2395, 3.9221, 11.7841, 6.1686, 0.6457, 3.6807, 1.9795, 0.0, 1.3826, 0.7024, 0.5999, 0.8146, 0.6398, 1.0, 1.3207, 0.6707, 3.8668, 0.4416, 0.0934, 1.8631, 0.6162, 1.0869, 0.1567, 0.0801, 0.2421, 0.9464, 0.1433, 0.7145, 0.0, 0.5667, 0.3734, 0.5333, 0.3048];
 function fsrsClampD(d) { return Math.min(Math.max(d, 1), 10); }
 function fsrsClampS(s) { return Math.max(s, 0.001); }
-function fsrsFactorDecay(w) {
-  const decay = -w[20];
-  const factor = Math.pow(0.9, 1 / decay) - 1;
-  return { decay: decay, factor: factor };
+function fsrsParts(w, sl, ss, d, t) {
+  const ds = w[23] * Math.pow(ss, w[33] - 0.3);
+  const fs = Math.pow(w[25], -1 / ds) - 1;
+  const rs = Math.pow(1 + fs * t / ss, -ds);
+  const dl = w[24];
+  const fl = Math.pow(w[26], -1 / dl) - 1;
+  const rl = Math.pow(1 + fl * t / sl * Math.exp((w[32] - 0.3) * (d - 5)), -dl);
+  const ws = w[27] * Math.pow(ss, -w[29]);
+  const wl = w[28] * Math.pow(sl, w[30]) * Math.exp((w[31] - 0.5) * (d - 5));
+  return { rs: rs, rl: rl, r: (ws * rs + wl * rl) / (ws + wl) };
 }
-function fsrsRetrievability(w, stability, elapsedDays) {
-  const fd = fsrsFactorDecay(w);
-  return Math.pow(1 + fd.factor * Math.max(0, elapsedDays) / stability, fd.decay);
+function fsrsRetrievability(w, sl, ss, d, elapsedDays) {
+  const sLong = fsrsClampS(sl);
+  const sShort = fsrsClampS(ss == null ? 0.8 * sLong : ss);
+  return fsrsParts(w, sLong, sShort, d == null ? 5 : d, Math.max(0, elapsedDays)).r;
+}
+function fsrsIntervalDays(w, sl, ss, d, retention, maxDays) {
+  let lo = 0, hi = maxDays || 90;
+  if (fsrsRetrievability(w, sl, ss, d, hi) >= retention) return hi;
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    if (fsrsRetrievability(w, sl, ss, d, mid) > retention) lo = mid; else hi = mid;
+  }
+  return Math.max(1, Math.min(maxDays || 90, Math.round((lo + hi) / 2)));
 }
 function fsrsFirstReview(w, rating) {
-  return {
-    s: fsrsClampS(w[rating - 1]),
-    d: fsrsClampD(w[4] - Math.exp(w[5] * (rating - 1)) + 1)
-  };
+  const sl = fsrsClampS(w[rating - 1]);
+  return { s: sl, ss: fsrsClampS(0.8 * sl), d: fsrsClampD(w[4] - Math.exp(w[5] * (rating - 1)) + 1) };
 }
-function fsrsNextDifficulty(w, d, rating) {
+function fsrsNextDifficulty(w, d, rating, r) {
   const d0Easy = w[4] - Math.exp(w[5] * 3) + 1;
-  const delta = -(w[6] * (rating - 3));
-  const arg2 = d + (10 - d) * delta / 9;
-  return fsrsClampD(w[7] * d0Easy + (1 - w[7]) * arg2);
+  const l = rating === 1 ? r + 0.1 : 1;
+  const delta = -w[6] * (rating - 3) * (10 - d) / 9 * l;
+  return fsrsClampD(0.01 * d0Easy + 0.99 * (d + delta));
 }
-function fsrsShortTermStability(w, s, rating) {
-  let inc = Math.exp(w[17] * (rating - 3 + w[18])) * Math.pow(s, -w[19]);
-  if (rating >= 2) inc = Math.max(inc, 1);
-  return fsrsClampS(s * inc);
-}
-function fsrsNextStability(w, d, s, r, rating) {
-  let next;
+function fsrsNextStability(w, a, s, d, r, rating) {
   if (rating === 1) {
-    const longTerm = w[11] * Math.pow(d, -w[12]) * (Math.pow(s + 1, w[13]) - 1) * Math.exp((1 - r) * w[14]);
-    const shortTerm = s / Math.exp(w[17] * w[18]);
-    next = Math.min(longTerm, shortTerm);
-  } else {
-    const hard = rating === 2 ? w[15] : 1;
-    const easy = rating === 4 ? w[16] : 1;
-    next = s * (1 + Math.exp(w[8]) * (11 - d) * Math.pow(s, -w[9]) * (Math.exp((1 - r) * w[10]) - 1) * hard * easy);
+    return fsrsClampS(Math.min(s, w[a + 3] * (Math.pow(s + 1, w[a + 4]) - 1) * Math.exp((1 - r) * w[a + 5])));
   }
-  return fsrsClampS(next);
+  const h = rating === 2 ? w[a + 6] : 1;
+  const e = rating === 4 ? w[a + 7] : 1;
+  const inc = 1 + Math.exp(w[a] - 1.5) * (11 - d) * Math.pow(s, -w[a + 1]) * (Math.exp((1 - r) * w[a + 2]) - 1) * h * e;
+  return fsrsClampS(s * Math.max(1, inc));
 }
 function fsrsReview(w, state, rating, elapsedDays) {
   if (!state) return fsrsFirstReview(w, rating);
-  const t = Math.max(0, elapsedDays);
-  let s;
-  if (t < 1) {
-    s = fsrsShortTermStability(w, state.s, rating);
-  } else {
-    const r = fsrsRetrievability(w, state.s, t);
-    s = fsrsNextStability(w, state.d, state.s, r, rating);
-  }
-  return { s: s, d: fsrsNextDifficulty(w, state.d, rating) };
+  const sl = fsrsClampS(state.s);
+  const ss = fsrsClampS(state.ss == null ? 0.8 * sl : state.ss);
+  const parts = fsrsParts(w, sl, ss, state.d, Math.max(0, elapsedDays));
+  let nextLong = fsrsNextStability(w, 7, sl, state.d, parts.r, rating);
+  let nextShort = fsrsNextStability(w, 15, ss, state.d, parts.rs, rating);
+  if (rating === 1) nextShort = Math.min(nextShort, 0.8 * nextLong);
+  return { s: nextLong, ss: fsrsClampS(nextShort), d: fsrsNextDifficulty(w, state.d, rating, parts.r) };
 }
 
 const GRADE_LIST = [
@@ -4639,17 +4643,17 @@ async function submitReview(row, grade) { const tabAtGrade = SR_TAB;
     if (!tok) { try { tok = await signIn(); } catch (e) { throw new Error("Cần đăng nhập Google để ghi nhận ôn bài."); } }
     if (!tok) throw new Error("Chưa có quyền ghi vào Sheet.");
     const hdr = { Authorization: "Bearer " + tok, "Content-Type": "application/json" };
-    const wRows = await sheetsGetRaw(tok, "Cấu hình!J6:J26");
+    const wRows = await sheetsGetRaw(tok, "Cấu hình!J6:J39");
     const w = wRows.map(function (x) { return Number(x[0]); });
-    if (w.length !== 21 || w.some(function (x) { return isNaN(x); })) throw new Error("Không đọc được tham số FSRS ở tab Cấu hình.");
-    const rowsRaw = await sheetsGetRaw(tok, SR_TAB + "!A" + row + ":R" + row);
+    if (w.length !== 34 || w.some(function (x) { return isNaN(x); })) throw new Error("Không đọc được tham số FSRS ở tab Cấu hình.");
+    const rowsRaw = await sheetsGetRaw(tok, SR_TAB + "!A" + row + ":V" + row);
     const raw = rowsRaw[0] || [];
     const num = function (v) { return (v === "" || v == null || isNaN(Number(v))) ? null : Number(v); };
-    const sVal = num(raw[12]), dVal = num(raw[13]);
+    const sVal = num(raw[12]), dVal = num(raw[13]), ssVal = num(raw[21]);
     const today = todaySerialVN();
     let state = null, elapsed = 0;
     if (sVal != null && dVal != null) {
-      state = { s: sVal, d: dVal };
+      state = { s: sVal, ss: ssVal, d: dVal };
       const eVal = num(raw[4]);
       if (eVal != null) elapsed = today - eVal;
     }
@@ -4663,7 +4667,8 @@ async function submitReview(row, grade) { const tabAtGrade = SR_TAB;
       { range: SR_TAB + "!F" + row, values: [[count + 1]] },
       { range: SR_TAB + "!M" + row, values: [[Math.round(res.s * 10000) / 10000]] },
       { range: SR_TAB + "!N" + row, values: [[Math.round(res.d * 10000) / 10000]] },
-      { range: SR_TAB + "!R" + row, values: [[oldHist ? oldHist + "\n" + entry : entry]] }
+      { range: SR_TAB + "!R" + row, values: [[oldHist ? oldHist + "\n" + entry : entry]] },
+      { range: SR_TAB + "!V" + row, values: [[Math.round(res.ss * 10000) / 10000]] }
     ];
     const r2 = await fetch("https://sheets.googleapis.com/v4/spreadsheets/" + SR_SHEET_ID + "/values:batchUpdate", {
       method: "POST", headers: hdr,
@@ -4674,7 +4679,7 @@ async function submitReview(row, grade) { const tabAtGrade = SR_TAB;
     msg.style.color = "";
     msg.innerHTML = "✔ Đã ghi nhận - mức <b>" + grade.label + "</b>, Ổn định S mới " + (Math.round(res.s * 100) / 100) + ". Trang đang tải lại dữ liệu mới nhất.";
     document.getElementById("gradeDone").style.display = "";
-    showToast("Đã ghi nhận ôn bài ✔", async function(){ const undo=[{range:tabAtGrade+"!C"+row,values:[[raw[2]||""]]},{range:tabAtGrade+"!E"+row,values:[[raw[4]||""]]},{range:tabAtGrade+"!F"+row,values:[[raw[5]||""]]},{range:tabAtGrade+"!M"+row,values:[[raw[12]||""]]},{range:tabAtGrade+"!N"+row,values:[[raw[13]||""]]},{range:tabAtGrade+"!R"+row,values:[[oldHist]]}]; await fetch("https://sheets.googleapis.com/v4/spreadsheets/"+SR_SHEET_ID+"/values:batchUpdate",{method:"POST",headers:hdr,body:JSON.stringify({valueInputOption:"USER_ENTERED",data:undo})}); await refreshWithToken(tok); });
+    showToast("Đã ghi nhận ôn bài ✔", async function(){ const undo=[{range:tabAtGrade+"!C"+row,values:[[raw[2]||""]]},{range:tabAtGrade+"!E"+row,values:[[raw[4]||""]]},{range:tabAtGrade+"!F"+row,values:[[raw[5]||""]]},{range:tabAtGrade+"!M"+row,values:[[raw[12]||""]]},{range:tabAtGrade+"!N"+row,values:[[raw[13]||""]]},{range:tabAtGrade+"!R"+row,values:[[oldHist]]},{range:tabAtGrade+"!V"+row,values:[[raw[21]||""]]}]; await fetch("https://sheets.googleapis.com/v4/spreadsheets/"+SR_SHEET_ID+"/values:batchUpdate",{method:"POST",headers:hdr,body:JSON.stringify({valueInputOption:"USER_ENTERED",data:undo})}); await refreshWithToken(tok); });
     refreshWithToken(tok);
   } catch (e) {
     msg.className = "review-msg is-error";
@@ -6806,7 +6811,7 @@ async function deleteNote(row) { const oldNote = notes.find(function(n){return n
 /* ===== Flashcard nhớ lẻ: FSRS riêng từng thẻ, lưu tab Sheet "Nhớ lẻ" ===== */
 const FLASH_TAB = "Nhớ lẻ";
 const FLASH_HEADERS = ["Mặt trước", "Mặt sau", "Ngày ôn (serial)", "S", "D", "Ôn lần cuối (serial)", "Số lần ôn", "Lịch sử", "Môn", "Cờ", "Tag", "Hình ảnh"];
-const FLASH_W = [0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542];
+const FLASH_W = FSRS7_W;
 let flashCards = [];
 let flashLoaded = false;
 let flashCurrent = null;
@@ -6815,16 +6820,13 @@ let flashOptimized = localStorage.getItem("sb-flash-optimized") === "1";
 let flashSubject = "";
 let flashDeck = null;
 const FLASH_RETENTION = 0.95;
-function flashIntervalDays(rating, sVal, subject) {
-  // compat FSRS-6: khoảng Review tính trực tiếp từ stability, không ép Good/Easy, không ép Khó/Rất khó 1 ngày
-  const fd = fsrsFactorDecay(FLASH_W);
+function flashIntervalDays(rating, sVal, subject, ssVal, dVal) {
   const cfg = (typeof FLASH_PRESETS !== "undefined" && FLASH_PRESETS[presetForDeck(subject)]) || { retention: FLASH_RETENTION, maxInterval: 90 };
-  const days = Math.round(sVal / fd.factor * (Math.pow(cfg.retention, 1 / fd.decay) - 1));
-  return Math.max(1, Math.min(cfg.maxInterval, days || 1));
+  return fsrsIntervalDays(FLASH_W, sVal, ssVal, dVal, cfg.retention, cfg.maxInterval);
 }
 function flashRecall(c) {
   if (c.s == null || c.last == null) return 0;
-  return fsrsRetrievability(FLASH_W, c.s, Math.max(0, todaySerialVN() - c.last));
+  return fsrsRetrievability(FLASH_W, c.s, null, c.d, Math.max(0, todaySerialVN() - c.last));
 }
 async function fetchFlashCards(token) {
   const r = await fetch(SHEETS_API + encodeURIComponent(FLASH_TAB + "!A2:L500") + "?valueRenderOption=UNFORMATTED_VALUE",
@@ -7284,7 +7286,7 @@ function renderFlash() {
       const state = (c.s != null && c.d != null) ? { s: c.s, d: c.d } : null;
       const elapsed = c.last != null ? todaySerialVN() - c.last : 0;
       const res = fsrsReview(FLASH_W, state, g.rating, elapsed);
-      const days = flashIntervalDays(g.rating, res.s, c.subject);
+      const days = flashIntervalDays(g.rating, res.s, c.subject, res.ss, res.d);
       const label = (g.rating === 1 && c.reps < 2) ? ((FLASH_PRESETS[presetForDeck(c.subject)]||FLASH_PRESETS['Mặc định']).learningSteps[0] + ' phút') : (!state && g.rating === 2) ? hardStepMinutes(c.subject) + ' phút' : days + ' ngày';
       return '<button class="flash-grade" type="button" style="--gc:' + g.color + ';--gs:' + g.soft +
         '" onclick="gradeFlash(' + g.rating + ')">' + g.emoji + ' ' + g.label + '<small>' + label + '</small></button>';
@@ -7588,7 +7590,7 @@ async function gradeFlash(rating) {
     const state = (c.s != null && c.d != null) ? { s: c.s, d: c.d } : null;
     const elapsed = c.last != null ? today - c.last : 0;
     const res = fsrsReview(FLASH_W, state, rating, elapsed);
-    const days = flashIntervalDays(rating, res.s, c.subject);
+    const days = flashIntervalDays(rating, res.s, c.subject, res.ss, res.d);
     const stepMinutes = (!state && rating === 2) ? hardStepMinutes(c.subject) : (rating === 1 && c.reps < 2 ? (FLASH_PRESETS[presetForDeck(c.subject)]||FLASH_PRESETS['Mặc định']).learningSteps[0] : null);
     const dueSerial = stepMinutes != null ? today + (Date.now() % 86400000) / 86400000 + stepMinutes / 1440 : today + days;
     const entry = todayDMYVN() + ": " + grade.label + " → S " + (Math.round(res.s * 100) / 100);
@@ -9252,25 +9254,40 @@ async function createUserSheet(tok) {
   const id = jc.spreadsheetId;
   const sheetIds = {};
   (jc.sheets || []).forEach(function (sh) { sheetIds[sh.properties.title] = sh.properties.sheetId; });
-  const HEADERS = ["Chủ đề bài đã học", "Môn học", "Mức độ nhớ", "Ngày học", "Ôn lần cuối", "Số lần ôn", "Ngày ôn", "Trạng thái", "Đã ôn", "Nơi viết", "Ghi chú lỗi sai", "Đáp án / Gợi ý", "Ổn định S (ngày)", "Độ khó D (FSRS)", "% nhớ dự đoán", "", "Khoảng ôn FSRS (ngày)", "Lịch sử ôn", "Ảnh", "Tài liệu", "Ảnh bài làm"];
+  const HEADERS = ["Chủ đề bài đã học", "Môn học", "Mức độ nhớ", "Ngày học", "Ôn lần cuối", "Số lần ôn", "Ngày ôn", "Trạng thái", "Đã ôn", "Nơi viết", "Ghi chú lỗi sai", "Đáp án / Gợi ý", "Ổn định S (ngày)", "Độ khó D (FSRS)", "% nhớ dự đoán", "", "Khoảng ôn FSRS (ngày)", "Lịch sử ôn", "Ảnh", "Tài liệu", "Ảnh bài làm", "Ổn định S ngắn hạn (FSRS-7)"];
+  function fR(r, tExpr, slExpr, ssExpr, dExpr) {
+    const J = function (i) { return "'Cấu hình'!$J$" + (6 + i); };
+    return "LET(sl," + slExpr + ",ss," + ssExpr + ",dd," + dExpr + ",tt," + tExpr + ",ds," + J(23) + "*POWER(ss," + J(33) + "-3/10),fs,POWER(" + J(25) + ",-1/ds)-1,rs,POWER(1+fs*tt/ss,-ds),dl," + J(24) + ",fl,POWER(" + J(26) + ",-1/dl)-1,rl,POWER(1+fl*tt/sl*EXP((" + J(32) + "-3/10)*(dd-5)),-dl),ws," + J(27) + "*POWER(ss,-" + J(29) + "),wl," + J(28) + "*POWER(sl," + J(30) + ")*EXP((" + J(31) + "-5/10)*(dd-5)),(ws*rs+wl*rl)/(ws+wl))".replace(/,/g,";");
+  }
   function fG(r) { return "=IF(OR(A" + r + "=\"\";D" + r + "=\"\");\"\";IF(M" + r + "<>\"\";IF(E" + r + "=\"\";D" + r + ";E" + r + ")+Q" + r + ";IF(C" + r + "=\"\";\"\";IF(C" + r + "=\"Mới học\";D" + r + ";IFERROR(IF(E" + r + "=\"\";D" + r + ";E" + r + ")+INDEX('Cấu hình'!$B$2:$G$5;MATCH(C" + r + ";'Cấu hình'!$A$2:$A$5;0);MIN(MAX(N(F" + r + ");1);6));\"\")))))"; }
   function fH(r) { return "=IF(A" + r + "=\"\";\"\";IF(I" + r + "=TRUE;\"Đã hoàn thành\";IF(G" + r + "=\"\";\"Chờ đặt lịch\";IF(G" + r + "<TODAY();\"Trễ hạn\";IF(G" + r + "=TODAY();\"Hôm nay cần ôn\";\"Chờ đặt lịch\")))))"; }
-  function fO(r) { return "=IF(A" + r + "=\"\";\"\";IF(M" + r + "<>\"\";POWER(1+'Cấu hình'!$J$3*MAX(0;TODAY()-IF(E" + r + "=\"\";D" + r + ";E" + r + "))/M" + r + ";-'Cấu hình'!$J$26);IF(G" + r + "=\"\";\"\";POWER(1+'Cấu hình'!$J$3*MAX(0;TODAY()-IF(E" + r + "=\"\";D" + r + ";E" + r + "))/IF(AND(E" + r + "=\"\";N(F" + r + ")=0);1077/10000;MAX(1;G" + r + "-IF(E" + r + "=\"\";D" + r + ";E" + r + ")));-'Cấu hình'!$J$26))))"; }
-  function fQ(r) { return "=IF(OR(A" + r + "=\"\";M" + r + "=\"\");\"\";IF(R" + r + "=\"\";MAX(1;MIN('Cấu hình'!$J$4;ROUND(M" + r + "/'Cấu hình'!$J$3*(POWER('Cấu hình'!$J$2;-1/'Cấu hình'!$J$26)-1);0)));IF(ISNUMBER(SEARCH(\"Khó\";INDEX(SPLIT(R" + r + ";CHAR(10);FALSE);COUNTA(SPLIT(R" + r + ";CHAR(10);FALSE)))));1;MAX(1;MIN('Cấu hình'!$J$4;ROUND(M" + r + "/'Cấu hình'!$J$3*(POWER('Cấu hình'!$J$2;-1/'Cấu hình'!$J$26)-1);0))))))"; }
+  function fO(r) { const t = "MAX(0,TODAY()-IF(E" + r + "=\"\",D" + r + ",E" + r + "))"; return "=IF(A" + r + "=\"\",\"\",IF(M" + r + "<>\"\"," + fR(r, t, "M" + r, "IF(V" + r + "=\"\",8/10*M" + r + ",V" + r + ")", "IF(N" + r + "=\"\",5,N" + r + ")") + ",IF(G" + r + "=\"\",\"\"," + fR(r, t, "IF(AND(E" + r + "=\"\",N(F" + r + ")=0),1077/10000,MAX(1,G" + r + "-IF(E" + r + "=\"\",D" + r + ",E" + r + ")))", "8/10*IF(AND(E" + r + "=\"\",N(F" + r + ")=0),1077/10000,MAX(1,G" + r + "-IF(E" + r + "=\"\",D" + r + ",E" + r + ")))", "5") + ")))"; }
+  function fQ(r) {
+    const sl = "M" + r, ss = "IF(V" + r + "=\"\",8/10*M" + r + ",V" + r + ")", dd = "IF(N" + r + "=\"\",5,N" + r + ")";
+    let lo = "lx_0", hi = "'Cấu hình'!$J$4";
+    let expr = "";
+    for (let i = 1; i <= 14; i++) {
+      const mid = "bx_" + i;
+      expr += mid + ",(" + lo + "+" + hi + ")/2,lo" + i + ",IF(" + fR(r, mid, sl, ss, dd) + ">'Cấu hình'!$J$2," + mid + "," + lo + "),hi" + i + ",IF(" + fR(r, mid, sl, ss, dd) + ">'Cấu hình'!$J$2," + hi + "," + mid + "),";
+      lo = "lx_" + i; hi = "hx_" + i;
+    }
+    const iv = ("MAX(1,MIN('Cấu hình'!$J$4,ROUND(LET(" + expr + "(lo14+hi14)/2),0)))").replace(/,/g,";");
+    return "=IF(OR(A" + r + "=\"\",M" + r + "=\"\"),\"\",IF(R" + r + "=\"\"," + iv + ",IF(ISNUMBER(SEARCH(\"Khó\",INDEX(SPLIT(R" + r + ",CHAR(10),FALSE),COUNTA(SPLIT(R" + r + ",CHAR(10),FALSE))))),1," + iv + ")))";
+  }
   function col(fn) { const a = []; for (let r = 2; r <= 200; r++) a.push([fn(r)]); return a; }
   const CFG = [
     ["Mức độ nhớ", "Lần ôn 1", "Lần ôn 2", "Lần ôn 3", "Lần ôn 4", "Lần ôn 5", "Lần ôn 6 trở lên", "", "", ""],
     ["Rất khó", 1, 1, 2, 3, 3, 3, "", "Mục tiêu nhớ FSRS (retention)", 0.9],
-    ["Khó", 3, 5, 7, 10, 10, 10, "", "Hệ số FACTOR (tự tính từ w20)", "=POWER(9/10;-1/J26)-1"],
+    ["Khó", 3, 5, 7, 10, 10, 10, "", "FSRS-7 (34 tham số)", ""],
     ["Bình thường", 7, 14, 21, 30, 30, 30, "", "Khoảng ôn tối đa (ngày) — trần an toàn", 90],
-    ["Dễ", 14, 30, 60, 90, 90, 90, "", "Tham số FSRS-6 mặc định", "Giá trị"]
+    ["Dễ", 14, 30, 60, 90, 90, 90, "", "Tham số FSRS-7 mặc định", "Giá trị"]
   ];
-  const W = [0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542];
-  const CFG_NOTES = { 7: "Đơn vị: số ngày đến lần ôn kế tiếp, tính từ cột Ôn lần cuối trong Bảng ôn tập (hoặc Ngày học nếu bài chưa ôn lần nào).", 8: "Chữ xanh là ô nhập: sửa số ở đây thì Ngày ôn tự tính lại.", 9: "Nguồn: công thức Ngày ôn mới trong Notion của người dùng (chụp màn hình ngày 8/11/2026).", 10: "Mức Mới học: Ngày ôn bằng Ngày học. Từ lần ôn thứ 4 trở đi khoảng cách không tăng thêm.", 12: "Tham số FSRS nằm ở cột I–K bên phải (J2 = Mục tiêu nhớ, J6:J26 = w0–w20). Bài nào đã có Ổn định S ở cột M thì tự chạy FSRS, chưa có thì vẫn chạy bảng cố định ở trên." };
+  const W = FSRS7_W;
+  const CFG_NOTES = { 7: "Đơn vị: số ngày đến lần ôn kế tiếp, tính từ cột Ôn lần cuối trong Bảng ôn tập (hoặc Ngày học nếu bài chưa ôn lần nào).", 8: "Chữ xanh là ô nhập: sửa số ở đây thì Ngày ôn tự tính lại.", 9: "Nguồn: công thức Ngày ôn mới trong Notion của người dùng (chụp màn hình ngày 8/11/2026).", 10: "Mức Mới học: Ngày ôn bằng Ngày học. Từ lần ôn thứ 4 trở đi khoảng cách không tăng thêm.", 12: "Tham số FSRS nằm ở cột I–K bên phải (J2 = Mục tiêu nhớ, J6:J39 = w0–w33). Bài nào đã có Ổn định S ở cột M thì tự chạy FSRS, chưa có thì vẫn chạy bảng cố định ở trên." };
   W.forEach(function (w, i) { const r = i + 6; CFG.push([CFG_NOTES[r] || "", "", "", "", "", "", "", "", "w" + i, w]); });
   const data = [];
   ["Bảng ôn tập", "Bảng bài tập"].forEach(function (tab) {
-    data.push({ range: tab + "!A1:U1", values: [HEADERS] });
+    data.push({ range: tab + "!A1:V1", values: [HEADERS] });
     data.push({ range: tab + "!G2:G200", values: col(fG) });
     data.push({ range: tab + "!H2:H200", values: col(fH) });
     data.push({ range: tab + "!O2:O200", values: col(fO) });
@@ -9278,7 +9295,7 @@ async function createUserSheet(tok) {
   });
   data.push({ range: "Ghi chú!A1:C1", values: [["Thời gian", "Ghi chú", "Môn"]] });
   data.push({ range: "Việc cần làm!A1:N1", values: [["ID", "Danh sách", "Việc cần làm", "Chi tiết", "Ngày", "Sao", "Đã xong", "Việc cha", "Thứ tự", "Ngày tạo", "Môn", "File đính kèm", "Nơi viết", "Ghi chú nhanh"]] });
-  data.push({ range: "Cấu hình!A1:J26", values: CFG });
+  data.push({ range: "Cấu hình!A1:J39", values: CFG });
   const rv = await fetch("https://sheets.googleapis.com/v4/spreadsheets/" + id + "/values:batchUpdate", {
     method: "POST", headers: hdr,
     body: JSON.stringify({ valueInputOption: "USER_ENTERED", data: data })
